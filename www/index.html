@@ -466,7 +466,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 1: 3-STEP WIN / LOSE HAND ENTRY FLOW                -->
   <!-- ========================================================= -->
-  <div id="modal-hand" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4 modal-backdrop">
+  <div id="modal-hand" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center pt-3 px-2 pb-2 sm:p-4 modal-backdrop">
     <div class="w-full max-w-[460px] bg-poker-surface border border-poker-border rounded-2xl shadow-2xl overflow-hidden modal-panel max-h-[92vh] flex flex-col">
       <!-- Modal Header -->
       <div class="px-4 py-3.5 border-b border-poker-border flex items-center justify-between bg-poker-card/70">
@@ -607,49 +607,50 @@
         </div>
 
         <!-- STEP 3: ENTER NEW STACK -->
-        <div id="hand-step-3" class="hidden py-1 space-y-4">
-          <!-- Selected Hand & Position Tags -->
-          <div class="flex items-center justify-center gap-2">
-            <span id="step3-hand-tag" class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-extrabold text-sm">AQo</span>
-            <span id="step3-pos-tag" class="px-3 py-1 rounded-lg bg-slate-800 border border-poker-border text-slate-200 font-bold text-sm">BTN</span>
-          </div>
-
-          <!-- Previous Stack Reference -->
-          <div class="p-3 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between text-xs">
-            <span class="text-slate-400">Previous Stack</span>
-            <span id="step3-prev-stack" class="font-bold text-slate-200 tabular-nums">20,000 (100.0 BB)</span>
+        <div id="hand-step-3" class="hidden py-0.5 space-y-2.5">
+          <!-- Selected Hand, Position & Previous Stack (Compact Row) -->
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border">
+            <div class="flex items-center gap-1.5">
+              <span id="step3-hand-tag" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-extrabold text-xs">AQo</span>
+              <span id="step3-pos-tag" class="px-2 py-0.5 rounded-md bg-slate-800 border border-poker-border text-slate-200 font-bold text-xs">BTN</span>
+            </div>
+            <div class="text-right text-[11px] tabular-nums">
+              <span class="text-slate-400 mr-1">Prev:</span>
+              <span id="step3-prev-stack" class="font-bold text-slate-200">20,000 (100.0 BB)</span>
+            </div>
           </div>
 
           <!-- New Total Chip Count (NO placeholder) -->
           <div>
-            <label for="input-new-chips" class="block text-xs font-semibold text-slate-300 mb-1.5">New Stack</label>
+            <label for="input-new-chips" class="block text-xs font-semibold text-slate-300 mb-1">New Stack</label>
             <input
               id="input-new-chips"
               type="number"
               inputmode="numeric"
+              enterkeyhint="done"
               min="0"
-              class="w-full px-4 py-4 rounded-xl bg-poker-bg border border-poker-border focus:border-emerald-500 text-white text-2xl font-extrabold text-center tabular-nums focus:outline-none transition-colors"
+              class="w-full px-4 py-3 rounded-xl bg-poker-bg border border-poker-border focus:border-emerald-500 text-white text-xl font-extrabold text-center tabular-nums focus:outline-none transition-colors"
             />
           </div>
 
-          <!-- Live Diff Preview -->
-          <div class="p-3.5 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between">
-            <div>
-              <div class="text-[11px] text-slate-400">New Depth</div>
-              <div id="step3-new-bb" class="text-lg font-extrabold text-amber-400 tabular-nums">— BB</div>
+          <!-- Live Diff Preview (Compact) -->
+          <div class="px-3 py-2 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-[11px] text-slate-400">New:</span>
+              <span id="step3-new-bb" class="text-sm font-extrabold text-amber-400 tabular-nums">— BB</span>
             </div>
-            <div class="text-right">
-              <div class="text-[11px] text-slate-400">Change</div>
-              <div id="step3-diff" class="text-sm font-bold text-slate-300 tabular-nums">—</div>
+            <div class="flex items-baseline gap-1.5 text-right">
+              <span class="text-[11px] text-slate-400">Diff:</span>
+              <span id="step3-diff" class="text-xs font-bold text-slate-300 tabular-nums">—</span>
             </div>
           </div>
 
-          <div id="step3-error" class="hidden p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium text-center"></div>
+          <div id="step3-error" class="hidden p-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium text-center"></div>
 
           <button
             id="btn-hand-save"
             type="button"
-            class="w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-base transition-all shadow-lg shadow-emerald-950/40"
+            class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-emerald-950/40"
           >
             Save Hand
           </button>
@@ -997,6 +998,9 @@
           const badgeClass = isCash
             ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
             : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+          const bustedBadge = sess.busted
+            ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border bg-rose-500/15 text-rose-400 border-rose-500/30">OUT</span>'
+            : '';
           const title = sess.venue ? escapeHtml(sess.venue) : sess.mode;
           const handsCount = (sess.timeline || []).filter((item) => item.type === 'hand').length;
 
@@ -1006,6 +1010,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${badgeClass}">${escapeHtml(sess.mode)}</span>
+                ${bustedBadge}
                 <span class="text-[11px] font-bold text-slate-400">LVL ${sess.level}</span>
                 <span class="text-[11px] text-slate-500">• ${formatDateShort(sess.updatedAt)}</span>
               </div>
@@ -1064,11 +1069,6 @@
         if (session.buyIn > 0) venueParts.push(`Buy-in ${formatNumber(session.buyIn)}`);
         document.getElementById('hdr-venue').textContent = venueParts.join(' • ') || session.mode;
 
-        // Prominent Blinds Banner
-        document.getElementById('hero-blinds-display').textContent =
-          `${formatNumber(session.sb)} / ${formatNumber(session.bb)} / ${formatNumber(session.ante)}`;
-
-        // Stack Depth Card
         // Prominent Blinds Banner (SB / BB only)
         document.getElementById('hero-blinds-display').textContent =
           `${formatNumber(session.sb)} / ${formatNumber(session.bb)}`;
@@ -1147,6 +1147,53 @@
             return;
           }
 
+          if (entry.type === 'adjust') {
+            const diff = entry.newStack - entry.prevStack;
+            const diffSign = diff > 0 ? '+' : '';
+            const diffBBText = `${diffSign}${formatBB(diff, entry.bb)} BB`;
+            const diffColor = diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-400';
+
+            wrapper.innerHTML = `
+              <span class="absolute -left-[15px] top-4 w-2.5 h-2.5 rounded-full bg-sky-400 ring-4 ring-poker-bg"></span>
+              <div class="p-3 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase border bg-sky-500/15 text-sky-400 border-sky-500/30">STACK UPDATE</span>
+                    <span class="text-[10px] text-slate-500 ml-auto">${escapeHtml(entry.time || '')}</span>
+                  </div>
+                  <div class="mt-1.5 flex items-center justify-between gap-2 text-xs tabular-nums">
+                    <div class="text-slate-400 min-w-0 truncate">
+                      <span>${formatNumber(entry.prevStack)}</span>
+                      <span class="mx-1 text-slate-600">→</span>
+                      <span class="font-extrabold text-white">${formatNumber(entry.newStack)}</span>
+                      <span class="text-amber-400 font-bold ml-1">(${formatBB(entry.newStack, entry.bb)} BB)</span>
+                    </div>
+                    <span class="font-bold ${diffColor} shrink-0">${diffSign}${formatNumber(diff)} (${diffBBText})</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-delete-hand="${idx}"
+                  class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
+                  aria-label="Delete entry"
+                  title="Delete entry"
+                >
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            `;
+
+            const delBtn = wrapper.querySelector('[data-delete-hand]');
+            delBtn.addEventListener('click', () => {
+              deleteHandAt(idx);
+            });
+
+            feedEl.appendChild(wrapper);
+            return;
+          }
+
           // Hand Entry
           const isWin = entry.result === 'win';
           const diff = entry.newStack - entry.prevStack;
@@ -1209,18 +1256,21 @@
         // Directly remove without confirmation
         session.timeline.splice(index, 1);
 
-        // Recalculate currentStack from the latest remaining hand, or startingStack if none left
+        // Recalculate currentStack from the latest remaining hand or stack update, or startingStack if none left
         let latestStack = session.startingStack;
         for (let i = session.timeline.length - 1; i >= 0; i--) {
-          if (session.timeline[i].type === 'hand') {
+          if (session.timeline[i].type === 'hand' || session.timeline[i].type === 'adjust') {
             latestStack = session.timeline[i].newStack;
             break;
           }
         }
         session.currentStack = latestStack;
+        if (latestStack > 0) {
+          session.busted = false;
+        }
         touchActiveSession();
         renderGameDashboard();
-        showToast('Hand deleted');
+        showToast('Entry deleted');
       }
 
       // =========================================================
@@ -1342,7 +1392,7 @@
         if (valStr === '' || isNaN(Number(valStr)) || Number(valStr) < 0) {
           newBBEl.textContent = '— BB';
           diffEl.textContent = '—';
-          diffEl.className = 'text-sm font-bold text-slate-400 tabular-nums';
+          diffEl.className = 'text-xs font-bold text-slate-400 tabular-nums';
           return;
         }
 
@@ -1353,11 +1403,11 @@
         newBBEl.textContent = `${formatBB(newVal, session.bb)} BB`;
         diffEl.textContent = `${sign}${formatNumber(diff)} (${sign}${formatBB(diff, session.bb)} BB)`;
         if (diff > 0) {
-          diffEl.className = 'text-sm font-bold text-emerald-400 tabular-nums';
+          diffEl.className = 'text-xs font-bold text-emerald-400 tabular-nums';
         } else if (diff < 0) {
-          diffEl.className = 'text-sm font-bold text-rose-400 tabular-nums';
+          diffEl.className = 'text-xs font-bold text-rose-400 tabular-nums';
         } else {
-          diffEl.className = 'text-sm font-bold text-slate-300 tabular-nums';
+          diffEl.className = 'text-xs font-bold text-slate-300 tabular-nums';
         }
       }
 
@@ -1545,15 +1595,30 @@
           const valStr = document.getElementById('input-edit-stack').value.trim();
           if (valStr === '' || isNaN(Number(valStr)) || Number(valStr) < 0) return;
 
-          session.currentStack = Math.round(Number(valStr));
+          const newStack = Math.round(Number(valStr));
+          const prevStack = session.currentStack;
+
+          if (newStack !== prevStack) {
+            session.timeline.push({
+              type: 'adjust',
+              level: session.level,
+              prevStack,
+              newStack,
+              bb: session.bb,
+              time: formatTimeNow(),
+            });
+          }
+
+          session.currentStack = newStack;
+          if (newStack > 0) {
+            session.busted = false;
+          }
           touchActiveSession();
           renderGameDashboard();
           closeModal('modal-edit-stack');
           showToast('Stack depth updated');
         });
 
-        // Main Tracker: Edit Blinds (from Banner or Big Blind card)
-        document.getElementById('btn-edit-blinds-banner').addEventListener('click', openEditBlindsModal);
         // Main Tracker: Edit Blinds (from Banner)
         document.getElementById('btn-edit-blinds-banner').addEventListener('click', openEditBlindsModal);
         document.getElementById('btn-blinds-close').addEventListener('click', () => closeModal('modal-edit-blinds'));
@@ -1588,7 +1653,10 @@
           const inp = document.getElementById('input-edit-avg');
           inp.value = session.averageStack > 0 ? session.averageStack : '';
           openModal('modal-edit-avg');
-          setTimeout(() => inp.focus(), 80);
+          setTimeout(() => {
+            inp.focus();
+            inp.select();
+          }, 80);
         });
 
         document.getElementById('btn-avg-close').addEventListener('click', () => closeModal('modal-edit-avg'));
@@ -1603,6 +1671,7 @@
           closeModal('modal-edit-avg');
           showToast('Average stack updated');
         });
+
         // Main Tracker: Next Level Modal (BB empty, Average Stack pre-filled if set)
         document.getElementById('btn-next-level').addEventListener('click', () => {
           const session = getActiveSession();
@@ -1680,6 +1749,12 @@
 
         // Step 3: Live preview & Save Hand
         document.getElementById('input-new-chips').addEventListener('input', updateStep3LivePreview);
+        document.getElementById('input-new-chips').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('btn-hand-save').click();
+          }
+        });
 
         document.getElementById('btn-hand-save').addEventListener('click', () => {
           const session = getActiveSession();
@@ -1711,6 +1786,21 @@
           });
 
           session.currentStack = newStack;
+
+          // If busted (LOSE with 0 chips left), close the session and return to Home
+          if (handFlow.result === 'lose' && newStack === 0) {
+            session.busted = true;
+            touchActiveSession();
+            closeModal('modal-hand');
+            activeSessionId = null;
+            currentScreen = 'home';
+            saveStorage();
+            renderScreen();
+            showToast('Eliminated — Session closed');
+            return;
+          }
+
+          session.busted = false;
           touchActiveSession();
           renderGameDashboard();
           closeModal('modal-hand');
