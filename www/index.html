@@ -70,28 +70,6 @@
       border-radius: 9999px;
     }
 
-    /* 13x13 Hand Grid */
-    .hand-grid {
-      display: grid;
-      grid-template-columns: repeat(13, minmax(0, 1fr));
-      gap: 2px;
-    }
-
-    .hand-cell {
-      aspect-ratio: 1 / 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      user-select: none;
-      transition: transform 0.1s ease, filter 0.1s ease;
-    }
-
-    .hand-cell:active {
-      transform: scale(0.92);
-    }
-
     /* Visual Poker Table */
     .poker-table-outer {
       background: radial-gradient(ellipse at center, #14533d 0%, #0d3a2a 58%, #08251b 100%);
@@ -144,118 +122,119 @@
   <div id="app" class="w-full max-w-[480px] mx-auto min-h-screen flex flex-col relative">
 
     <!-- ========================================================= -->
-    <!-- SCREEN 1: HOME SCREEN                                     -->
+    <!-- SCREEN 1: HOME (MODE SELECT + SAVED SESSIONS)             -->
     <!-- ========================================================= -->
-    <section id="screen-home" class="flex-1 flex flex-col px-5 py-8">
-      <!-- Brand Header -->
+    <section id="screen-home" class="flex-1 flex flex-col px-4 pt-8 pb-8">
+      <!-- App Header -->
       <div class="text-center mb-7">
-        <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-amber-500/10 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-950/40">
-          <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C9 7 4 10.5 4 14.5C4 17.5 6.4 19.5 9 19.5C10.3 19.5 11.3 18.9 12 18C12.7 18.9 13.7 19.5 15 19.5C17.6 19.5 20 17.5 20 14.5C20 10.5 15 7 12 2ZM10.5 20.5L9.5 22H14.5L13.5 20.5H10.5Z"/>
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-amber-500/10 border border-emerald-500/30 mb-3 shadow-lg shadow-emerald-950/30">
+          <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C9.5 6.2 4 9.5 4 14.2 4 17 6.1 19 8.5 19c1.3 0 2.4-.6 3.1-1.5-.1 1.6-.6 3.1-1.6 4.5h4c-1-1.4-1.5-2.9-1.6-4.5.7.9 1.8 1.5 3.1 1.5 2.4 0 4.5-2 4.5-4.8C20 9.5 14.5 6.2 12 2z" />
           </svg>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-white">Poker Stack Tracker</h1>
-        <p class="mt-1 text-xs text-slate-400">Live stack depth &amp; hand tracker</p>
+        <h1 class="text-2xl font-black tracking-tight text-white">Poker Stack Tracker</h1>
+        <p class="text-xs text-slate-400 mt-1">Live BB Depth &amp; Hand Flow</p>
       </div>
 
-      <!-- Primary Start Session Buttons -->
+      <!-- Mode Selection Buttons -->
       <div class="grid grid-cols-2 gap-3 mb-7">
         <button
-          id="btn-start-cash"
+          id="btn-mode-tournament"
           type="button"
-          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-emerald-500/60 transition-all shadow-lg shadow-black/30 active:scale-[0.98] flex flex-col items-center text-center"
+          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-amber-500/50 transition-all text-left flex flex-col justify-between min-h-[112px] active:scale-[0.98]"
         >
-          <div class="w-11 h-11 mb-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-17h10l1 5a6 6 0 01-12 0l1-5zM4 6h3m10 0h3" />
+            </svg>
+          </div>
+          <div class="mt-3">
+            <div class="text-sm font-extrabold text-white group-hover:text-amber-300 transition-colors">Tournament</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Levels &amp; blind jumps</div>
+          </div>
+        </button>
+
+        <button
+          id="btn-mode-cash"
+          type="button"
+          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-emerald-500/50 transition-all text-left flex flex-col justify-between min-h-[112px] active:scale-[0.98]"
+        >
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <span class="text-base font-bold text-white group-hover:text-emerald-300 transition-colors">Cash Game</span>
-        </button>
-
-        <button
-          id="btn-start-tournament"
-          type="button"
-          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-amber-500/60 transition-all shadow-lg shadow-black/30 active:scale-[0.98] flex flex-col items-center text-center"
-        >
-          <div class="w-11 h-11 mb-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V4H7v8zm-2-6H4a1 1 0 00-1 1v2a3 3 0 003 3h1m12-6h1a1 1 0 011 1v2a3 3 0 01-3 3h-1" />
-            </svg>
+          <div class="mt-3">
+            <div class="text-sm font-extrabold text-white group-hover:text-emerald-300 transition-colors">Cash Game</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Fixed stakes session</div>
           </div>
-          <span class="text-base font-bold text-white group-hover:text-amber-300 transition-colors">Tournament</span>
         </button>
       </div>
 
-      <!-- Saved Sessions List -->
+      <!-- Saved Sessions Section -->
       <div class="flex-1 flex flex-col">
-        <div class="flex items-center justify-between mb-3 px-0.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Sessions</h2>
-          <span id="home-sessions-count" class="text-[11px] font-medium text-slate-500 tabular-nums">0</span>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Sessions</h2>
+          <span id="home-sessions-count" class="text-[11px] font-bold text-slate-500 tabular-nums">0</span>
         </div>
 
-        <div id="sessions-list" class="space-y-2.5">
-          <!-- Saved session cards rendered by JS -->
+        <div id="home-sessions-empty" class="flex-1 flex flex-col items-center justify-center py-10 px-4 rounded-2xl bg-poker-surface/60 border border-dashed border-poker-border text-center">
+          <p class="text-xs font-semibold text-slate-400">No saved sessions yet</p>
+          <p class="text-[11px] text-slate-500 mt-1">Select Tournament or Cash Game above to begin.</p>
         </div>
 
-        <div id="sessions-empty" class="hidden py-10 px-4 rounded-2xl bg-poker-surface/60 border border-dashed border-poker-border text-center">
-          <p class="text-xs text-slate-500">No saved sessions yet.</p>
-        </div>
+        <div id="home-sessions-list" class="space-y-2.5 hidden"></div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- SCREEN 2: SESSION SETUP SCREEN                            -->
+    <!-- SCREEN 2: SESSION SETUP                                   -->
     <!-- ========================================================= -->
-    <section id="screen-setup" class="hidden flex-1 flex flex-col px-5 py-6">
+    <section id="screen-setup" class="hidden flex-1 flex flex-col px-4 pt-4 pb-8">
       <!-- Top Bar -->
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center justify-between mb-5">
         <button
           id="btn-setup-back"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 -ml-2 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-poker-card transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-xs font-bold text-slate-300"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
           Back
         </button>
-        <span id="setup-mode-badge" class="px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-amber-500/15 text-amber-400 border border-amber-500/30">
+        <span id="setup-mode-badge" class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
           Tournament
         </span>
       </div>
 
-      <h2 class="text-xl font-extrabold text-white mb-5">Session Setup</h2>
+      <h2 class="text-xl font-black text-white mb-4">Session Setup</h2>
 
-      <!-- Setup Form (ALL inputs strictly empty, NO placeholders) -->
+      <div id="setup-error" class="hidden mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
+
       <form id="form-setup" class="space-y-4 flex-1 flex flex-col" novalidate>
-        <div id="setup-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
-
-        <!-- Venue -->
         <div>
           <label for="input-venue" class="block text-xs font-semibold text-slate-300 mb-1.5">Venue</label>
           <input
             id="input-venue"
             type="text"
             autocomplete="off"
-            class="w-full px-4 py-3 rounded-xl bg-poker-card border border-poker-border text-white text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+            class="w-full px-3.5 py-3 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-sm font-semibold focus:outline-none transition-colors"
           />
         </div>
 
-        <!-- Buy-in -->
-        <div>
-          <label for="input-buyin" class="block text-xs font-semibold text-slate-300 mb-1.5">Buy-in</label>
-          <input
-            id="input-buyin"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            class="w-full px-4 py-3 rounded-xl bg-poker-card border border-poker-border text-white text-sm tabular-nums focus:outline-none focus:border-emerald-500 transition-colors"
-          />
-        </div>
-
-        <!-- Starting Stack & Average Stack -->
         <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-buyin" class="block text-xs font-semibold text-slate-300 mb-1.5">Buy-In</label>
+            <input
+              id="input-buyin"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              class="w-full px-3.5 py-3 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-sm font-bold tabular-nums focus:outline-none transition-colors"
+            />
+          </div>
+
           <div>
             <label for="input-starting-stack" class="block text-xs font-semibold text-slate-300 mb-1.5">Starting Stack *</label>
             <input
@@ -263,65 +242,60 @@
               type="number"
               inputmode="numeric"
               min="1"
-              class="w-full px-4 py-3 rounded-xl bg-poker-card border border-poker-border text-white text-sm tabular-nums focus:outline-none focus:border-emerald-500 transition-colors"
-            />
-          </div>
-          <div>
-            <label for="input-avg-stack" class="block text-xs font-semibold text-slate-300 mb-1.5">
-              Average Stack <span id="avg-optional-tag" class="text-slate-500 font-normal hidden">(Optional)</span>
-            </label>
-            <input
-              id="input-avg-stack"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              class="w-full px-4 py-3 rounded-xl bg-poker-card border border-poker-border text-white text-sm tabular-nums focus:outline-none focus:border-emerald-500 transition-colors"
+              required
+              class="w-full px-3.5 py-3 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-sm font-bold tabular-nums focus:outline-none transition-colors"
             />
           </div>
         </div>
 
-        <!-- Starting Blinds (Auto-Calc from Big Blind) -->
-        <div class="p-3.5 rounded-2xl bg-poker-surface/80 border border-poker-border space-y-3">
+        <div>
+          <label for="input-avg-stack" class="block text-xs font-semibold text-slate-300 mb-1.5">Average Stack</label>
+          <input
+            id="input-avg-stack"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            class="w-full px-3.5 py-3 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-sm font-bold tabular-nums focus:outline-none transition-colors"
+          />
+        </div>
+
+        <!-- Starting Blinds (BB Primary -> Auto SB = 1/2 BB, No Ante) -->
+        <div class="p-3.5 rounded-2xl bg-poker-surface border border-poker-border space-y-3">
           <div class="flex items-center justify-between">
-            <label for="input-bb" class="text-xs font-semibold text-slate-300">Starting Blinds *</label>
+            <span class="text-xs font-bold text-slate-200">Starting Blinds</span>
             <span class="text-[10px] font-semibold text-amber-400/90">Auto: SB = ½ BB</span>
           </div>
 
-          <!-- Primary Input: Big Blind (BB) -->
-          <div>
-            <label for="input-bb" class="block text-[11px] font-bold text-amber-400 mb-1">Big Blind (BB) *</label>
-            <input
-              id="input-bb"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              class="w-full px-4 py-3 rounded-xl bg-poker-card border border-amber-500/50 text-white text-base font-extrabold text-center tabular-nums focus:outline-none focus:border-amber-400 transition-colors"
-            />
-          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="input-bb" class="block text-[11px] font-bold text-amber-400 mb-1">Big Blind (BB) *</label>
+              <input
+                id="input-bb"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                required
+                class="w-full px-3 py-3 rounded-xl bg-poker-card border border-amber-500/50 focus:border-amber-400 text-white text-base font-extrabold text-center tabular-nums focus:outline-none transition-colors"
+              />
+            </div>
 
-          <!-- Secondary Auto-Calculated Field: SB (editable) -->
-          <div>
-            <label for="input-sb" class="block text-[11px] text-slate-400 mb-1 text-center font-semibold">Small Blind (SB)</label>
-            <input
-              id="input-sb"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              class="w-full px-3 py-2.5 rounded-xl bg-poker-card border border-poker-border text-white text-sm text-center font-semibold tabular-nums focus:outline-none focus:border-emerald-500 transition-colors"
-            />
+            <div>
+              <label for="input-sb" class="block text-[11px] font-semibold text-slate-400 mb-1">Small Blind (SB)</label>
+              <input
+                id="input-sb"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                class="w-full px-3 py-3 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-base font-bold text-center tabular-nums focus:outline-none transition-colors"
+              />
+            </div>
           </div>
         </div>
 
-        <!-- Live Starting BB Preview -->
-        <div class="p-3.5 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-between text-xs">
-          <span class="text-slate-400 font-medium">Starting Depth</span>
-          <span id="setup-bb-preview-val" class="font-extrabold text-amber-400 tabular-nums text-sm">— BB</span>
-        </div>
-
-        <div class="pt-4 mt-auto">
+        <div class="pt-3 mt-auto">
           <button
             type="submit"
-            class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-950/50 transition-all"
+            class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-emerald-950/40"
           >
             Start Session
           </button>
@@ -330,141 +304,122 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SCREEN 3: MAIN TRACKER SCREEN                             -->
+    <!-- SCREEN 3: ACTIVE GAME DASHBOARD                           -->
     <!-- ========================================================= -->
-    <section id="screen-game" class="hidden flex-1 flex flex-col pb-10">
-      <!-- Sticky Top Header Bar -->
-      <header class="sticky top-0 z-20 bg-poker-bg/95 backdrop-blur-md border-b border-poker-border/80 px-4 py-3">
-        <div class="grid grid-cols-[auto_1fr_auto] items-center gap-2">
-          <!-- Home Button (Left) -->
-          <button
-            id="btn-home"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-xs font-bold text-slate-200 hover:text-white transition-colors"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
-            Home
-          </button>
-
-          <!-- Level Badge & Venue Subtitle (Center) -->
-          <div class="text-center min-w-0 px-1">
-            <span id="hdr-level-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-extrabold tracking-wider uppercase">
-              LEVEL 1
-            </span>
-            <div id="hdr-venue" class="text-[11px] text-slate-400 truncate mt-0.5"></div>
-          </div>
-
-          <!-- Next Level Button (Right) -->
-          <button
-            id="btn-next-level"
-            type="button"
-            class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 text-xs font-extrabold tracking-wide transition-all shadow-md shadow-amber-950/30"
-          >
-            Next Level
-          </button>
-        </div>
-      </header>
-
-      <!-- Main Dashboard Content -->
-      <div class="px-4 pt-4 space-y-3.5">
-
-        <!-- 1. PROMINENT BLINDS BANNER (CLICKABLE TO EDIT) -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col px-3.5 pt-3 pb-8">
+      <!-- Top Bar: Home | Title + Level | Next Level -->
+      <div class="flex items-center justify-between gap-2 mb-3">
         <button
-          id="btn-edit-blinds-banner"
+          id="btn-game-home"
           type="button"
-          class="w-full text-center p-4 rounded-2xl bg-gradient-to-b from-poker-card to-poker-surface border border-poker-border hover:border-amber-500/50 transition-all shadow-lg shadow-black/30"
-          title="Edit Blinds"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-xs font-bold text-slate-200 shrink-0"
         >
-          <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 mb-1">
-            Blinds (SB / BB)
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Home
+        </button>
+
+        <div class="min-w-0 text-center flex-1">
+          <div id="game-venue-title" class="text-xs font-bold text-slate-300 truncate">Tournament</div>
+          <div class="flex items-center justify-center gap-1.5 mt-0.5">
+            <span id="game-level-badge" class="text-[11px] font-extrabold text-amber-400 uppercase tracking-wider">Level 1</span>
+            <span id="game-mode-dot" class="text-slate-600 text-[10px]">•</span>
+            <span id="game-mode-label" class="text-[10px] font-semibold text-slate-400">Tournament</span>
           </div>
-          <div id="hero-blinds-display" class="text-3xl sm:text-4xl font-black tracking-tight text-white tabular-nums leading-tight">
-            100 / 200
+        </div>
+
+        <button
+          id="btn-next-level"
+          type="button"
+          class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-extrabold text-amber-300 shrink-0"
+        >
+          Next Lvl
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Large Blinds Banner (Clickable to Edit Blinds, NO pencil icon, NO Ante) -->
+      <button
+        id="btn-edit-blinds-banner"
+        type="button"
+        class="w-full py-4 px-4 rounded-2xl bg-gradient-to-b from-poker-card to-poker-surface border border-poker-border hover:border-amber-500/40 transition-colors text-center mb-2.5 active:scale-[0.995]"
+      >
+        <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 mb-1">Blinds (SB / BB)</div>
+        <div id="game-blinds-display" class="text-3xl sm:text-4xl font-black tracking-tight text-white tabular-nums">
+          100 / 200
+        </div>
+      </button>
+
+      <!-- Horizontal Stack Depth & Average Stack Cards (Both clickable, NO pencil icons) -->
+      <div class="space-y-2 mb-2.5">
+        <!-- Stack Depth Strip -->
+        <button
+          id="btn-edit-stack-card"
+          type="button"
+          class="w-full px-4 py-3 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-emerald-500/40 transition-colors flex items-center justify-between gap-2 active:scale-[0.995]"
+        >
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Stack Depth</span>
+          <div class="text-right tabular-nums">
+            <span id="game-stack-chips" class="text-base font-black text-white">20,000</span>
+            <span id="game-stack-bb" class="text-sm font-extrabold text-amber-400 ml-1">(100.0 BB)</span>
           </div>
         </button>
 
-        <!-- 2. HORIZONTAL STACK DEPTH & AVERAGE STACK CARDS (CLICKABLE TO EDIT) -->
-        <div class="space-y-2.5">
-          <!-- Stack Depth Card (Full width, horizontal, clickable to edit) -->
-          <button
-            id="btn-edit-stack"
-            type="button"
-            class="w-full text-left px-4 py-3 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-emerald-500/40 transition-all flex items-center justify-between gap-2"
-          >
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Stack Depth</span>
-            <div id="stat-stack-display" class="text-sm font-bold text-slate-100 tabular-nums truncate">
-              20,000 <span class="text-amber-400 font-extrabold">(100.0 BB)</span>
-            </div>
-          </button>
+        <!-- Average Stack Strip -->
+        <button
+          id="btn-edit-avg-card"
+          type="button"
+          class="w-full px-4 py-3 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-slate-500/50 transition-colors flex items-center justify-between gap-2 active:scale-[0.995]"
+        >
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Average Stack</span>
+          <div class="text-right tabular-nums">
+            <span id="game-avg-chips" class="text-base font-bold text-slate-200">—</span>
+            <span id="game-avg-bb" class="text-sm font-bold text-slate-400 ml-1"></span>
+          </div>
+        </button>
+      </div>
 
-          <!-- Average Stack Card (Full width, horizontal, clickable to edit) -->
-          <button
-            id="btn-edit-avg"
-            type="button"
-            class="w-full text-left px-4 py-3 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-emerald-500/40 transition-all flex items-center justify-between gap-2"
-          >
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Average Stack</span>
-            <div id="stat-avg-display" class="text-sm font-bold text-slate-100 tabular-nums truncate">
-              30,000 <span class="text-amber-400 font-extrabold">(150.0 BB)</span>
-            </div>
-          </button>
+      <!-- Quick Bet Reference Strip (2.2bb, 3.5bb, 7bb, 8bb, 12bb) -->
+      <div class="p-2.5 rounded-xl bg-poker-surface border border-poker-border mb-3">
+        <div id="quick-bets-grid" class="grid grid-cols-5 gap-1.5 text-center"></div>
+      </div>
+
+      <!-- Primary WIN / LOSE Buttons -->
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <button
+          id="btn-action-win"
+          type="button"
+          class="py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-black text-sm uppercase tracking-wider transition-all shadow-lg shadow-emerald-950/40"
+        >
+          WIN
+        </button>
+        <button
+          id="btn-action-lose"
+          type="button"
+          class="py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-black text-sm uppercase tracking-wider transition-all shadow-lg shadow-rose-950/40"
+        >
+          LOSE
+        </button>
+      </div>
+
+      <!-- Stack Flow Timeline -->
+      <div class="flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3 px-0.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Stack Flow</h3>
+          <span id="timeline-hand-count" class="text-[11px] font-bold text-slate-500 tabular-nums">0 hands</span>
         </div>
 
-        <!-- 3. QUICK BET REFERENCE BAR (IMMEDIATELY BELOW BLINDS & STACK) -->
-        <div class="p-3 rounded-2xl bg-poker-card border border-poker-border">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick Bet Reference</span>
-            <span id="sizing-bb-label" class="text-[10px] font-bold text-amber-400/90 tabular-nums">1 BB = 200</span>
-          </div>
-          <div id="bb-sizing-grid" class="grid grid-cols-5 gap-1.5">
-            <!-- Populated dynamically for 2.2bb, 3.5bb, 7bb, 8bb, 12bb -->
-          </div>
-        </div>
-
-        <!-- 4. WIN / LOSE ACTION BUTTONS -->
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <button
-            id="btn-action-win"
-            type="button"
-            class="py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-black text-base tracking-wide shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2 transition-all"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-            </svg>
-            WIN
-          </button>
-          <button
-            id="btn-action-lose"
-            type="button"
-            class="py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-black text-base tracking-wide shadow-lg shadow-rose-950/40 flex items-center justify-center gap-2 transition-all"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-            LOSE
-          </button>
-        </div>
-
-        <!-- 5. CHRONOLOGICAL STACK FLOW -->
-        <div class="pt-3">
-          <div class="flex items-center justify-between mb-3 px-1">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Stack Flow</h3>
-            <span id="history-count-badge" class="text-[11px] font-medium text-slate-500 tabular-nums">0 hands</span>
-          </div>
-
-          <div id="timeline-feed" class="relative space-y-2.5 pl-4 before:content-[''] before:absolute before:left-[7px] before:top-3 before:bottom-3 before:w-[2px] before:bg-poker-border">
-            <!-- Starting stack + hands + level dividers rendered by JS -->
-          </div>
-        </div>
-
+        <div id="timeline-container" class="relative pl-5 border-l-2 border-poker-border space-y-2.5 pb-4"></div>
       </div>
     </section>
+
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 1: 3-STEP WIN / LOSE HAND ENTRY FLOW                -->
+  <!-- MODAL 1: 2-STEP WIN / LOSE HAND ENTRY FLOW                -->
   <!-- ========================================================= -->
   <div id="modal-hand" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center pt-3 px-2 pb-2 sm:p-4 modal-backdrop">
     <div class="w-full max-w-[460px] bg-poker-surface border border-poker-border rounded-2xl shadow-2xl overflow-hidden modal-panel max-h-[92vh] flex flex-col">
@@ -479,7 +434,7 @@
           <span id="hand-modal-result-badge" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-400">
             WIN
           </span>
-          <h3 id="hand-modal-title" class="text-sm font-bold text-white">Select Hand</h3>
+          <h3 id="hand-modal-title" class="text-sm font-bold text-white">Hand &amp; Position</h3>
         </div>
         <button id="btn-hand-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-poker-elevated" aria-label="Close">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -488,46 +443,38 @@
         </button>
       </div>
 
-      <!-- Step Progress Bar -->
+      <!-- Step Progress Bar (2 Steps) -->
       <div class="px-4 pt-3 pb-1 flex items-center gap-1.5">
         <div id="step-dot-1" class="h-1 flex-1 rounded-full bg-emerald-500 transition-colors"></div>
         <div id="step-dot-2" class="h-1 flex-1 rounded-full bg-poker-border transition-colors"></div>
-        <div id="step-dot-3" class="h-1 flex-1 rounded-full bg-poker-border transition-colors"></div>
       </div>
 
       <!-- Modal Body -->
       <div class="p-3 sm:p-4 overflow-y-auto">
-        <!-- STEP 1: 13x13 HAND GRID -->
-        <div id="hand-step-1">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-0.5">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-500/70"></span>Pair</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-teal-500/70"></span>Suited</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-slate-600"></span>Offsuit</span>
-            </div>
-            <span>13×13 Matrix</span>
+        <!-- STEP 1: MANUAL HAND INPUT IN CENTER + VISUAL POKER TABLE -->
+        <div id="hand-step-1" class="py-1">
+          <div class="text-center mb-1.5">
+            <span class="text-xs font-semibold text-slate-400">Type your hand, then tap your seat</span>
           </div>
-          <div id="hand-grid-container" class="hand-grid w-full">
-            <!-- 169 hand cells populated by JS -->
-          </div>
-        </div>
 
-        <!-- STEP 2: VISUAL POKER TABLE FOR POSITION SELECTION -->
-        <div id="hand-step-2" class="hidden py-2">
-          <div class="flex items-center justify-between mb-3 px-1">
-            <span class="text-xs font-semibold text-slate-400">Select Your Seat</span>
-            <span id="step2-selected-hand" class="px-3 py-1 rounded-lg bg-poker-card border border-amber-500/40 text-sm font-extrabold text-amber-400 tracking-wide">
-              AQo
-            </span>
-          </div>
+          <div id="step1-error" class="hidden mb-2 p-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium text-center"></div>
 
           <!-- Interactive Oval Poker Table -->
-          <div class="relative w-full max-w-[340px] h-[310px] mx-auto my-2 select-none">
+          <div class="relative w-full max-w-[340px] h-[310px] mx-auto my-1 select-none">
             <!-- Felt Oval + Rail -->
             <div class="poker-table-outer absolute inset-x-[46px] inset-y-[38px] rounded-[999px] flex items-center justify-center">
-              <div class="poker-table-inner-line w-[84%] h-[82%] rounded-[999px] flex flex-col items-center justify-center">
-                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-200/35">Position</span>
-                <span class="text-[10px] text-emerald-200/25 mt-0.5">Clockwise</span>
+              <div class="poker-table-inner-line w-[84%] h-[82%] rounded-[999px] flex flex-col items-center justify-center px-3">
+                <label for="input-hand-manual" class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-200/70 mb-1.5">Hand</label>
+                <input
+                  id="input-hand-manual"
+                  type="text"
+                  maxlength="4"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  class="w-24 px-2 py-2 rounded-xl bg-poker-bg/90 border-2 border-amber-400/60 focus:border-amber-400 text-amber-300 text-lg font-black text-center tracking-wider focus:outline-none shadow-inner"
+                />
               </div>
             </div>
 
@@ -606,21 +553,21 @@
           </div>
         </div>
 
-        <!-- STEP 3: ENTER NEW STACK -->
-        <div id="hand-step-3" class="hidden py-0.5 space-y-2.5">
+        <!-- STEP 2: ENTER NEW STACK (+ ELIMINATION DETAILS IF LOSE & 0) -->
+        <div id="hand-step-2" class="hidden py-0.5 space-y-2.5">
           <!-- Selected Hand, Position & Previous Stack (Compact Row) -->
           <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border">
             <div class="flex items-center gap-1.5">
-              <span id="step3-hand-tag" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-extrabold text-xs">AQo</span>
-              <span id="step3-pos-tag" class="px-2 py-0.5 rounded-md bg-slate-800 border border-poker-border text-slate-200 font-bold text-xs">BTN</span>
+              <span id="step2-hand-tag" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-extrabold text-xs">AQo</span>
+              <span id="step2-pos-tag" class="px-2 py-0.5 rounded-md bg-slate-800 border border-poker-border text-slate-200 font-bold text-xs">BTN</span>
             </div>
             <div class="text-right text-[11px] tabular-nums">
               <span class="text-slate-400 mr-1">Prev:</span>
-              <span id="step3-prev-stack" class="font-bold text-slate-200">20,000 (100.0 BB)</span>
+              <span id="step2-prev-stack" class="font-bold text-slate-200">20,000 (100.0 BB)</span>
             </div>
           </div>
 
-          <!-- New Total Chip Count (NO placeholder) -->
+          <!-- New Total Chip Count (NO placeholder, pre-filled & selected) -->
           <div>
             <label for="input-new-chips" class="block text-xs font-semibold text-slate-300 mb-1">New Stack</label>
             <input
@@ -637,15 +584,50 @@
           <div class="px-3 py-2 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between">
             <div class="flex items-baseline gap-1.5">
               <span class="text-[11px] text-slate-400">New:</span>
-              <span id="step3-new-bb" class="text-sm font-extrabold text-amber-400 tabular-nums">— BB</span>
+              <span id="step2-new-bb" class="text-sm font-extrabold text-amber-400 tabular-nums">— BB</span>
             </div>
             <div class="flex items-baseline gap-1.5 text-right">
               <span class="text-[11px] text-slate-400">Diff:</span>
-              <span id="step3-diff" class="text-xs font-bold text-slate-300 tabular-nums">—</span>
+              <span id="step2-diff" class="text-xs font-bold text-slate-300 tabular-nums">—</span>
             </div>
           </div>
 
-          <div id="step3-error" class="hidden p-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium text-center"></div>
+          <!-- Elimination Fields (Shown dynamically when LOSE and New Stack === 0) -->
+          <div id="elimination-fields" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">Elimination Details</span>
+            </div>
+
+            <!-- 4 Elimination Reasons -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-elim-reason="Cooler" class="elim-reason-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
+                Cooler
+              </button>
+              <button type="button" data-elim-reason="Flip" class="elim-reason-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
+                Flip
+              </button>
+              <button type="button" data-elim-reason="Blinded Down" class="elim-reason-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
+                Blinded Down
+              </button>
+              <button type="button" data-elim-reason="Mistake" class="elim-reason-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
+                Mistake
+              </button>
+            </div>
+
+            <!-- Prize Input (NO placeholder) -->
+            <div>
+              <label for="input-elim-prize" class="block text-xs font-semibold text-slate-300 mb-1">Prize</label>
+              <input
+                id="input-elim-prize"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                class="w-full px-3 py-2.5 rounded-xl bg-poker-bg border border-poker-border focus:border-rose-400 text-white text-base font-extrabold text-center tabular-nums focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          <div id="step2-error" class="hidden p-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium text-center"></div>
 
           <button
             id="btn-hand-save"
@@ -798,6 +780,31 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 6: CONFIRM DELETE SESSION (HOME SCREEN)             -->
+  <!-- ========================================================= -->
+  <div id="modal-delete-session" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-[340px] bg-poker-surface border border-poker-border rounded-2xl shadow-2xl overflow-hidden modal-panel">
+      <div class="px-5 py-4 border-b border-poker-border flex items-center justify-between bg-poker-card/70">
+        <h3 class="text-sm font-bold text-white">Delete Session</h3>
+        <button id="btn-del-sess-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Are you sure you want to delete this session? This action cannot be undone.
+        </p>
+        <div class="flex gap-2.5">
+          <button id="btn-del-sess-cancel" type="button" class="flex-1 py-3 rounded-xl bg-poker-card border border-poker-border text-slate-300 text-sm font-semibold">Cancel</button>
+          <button id="btn-del-sess-confirm" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-poker-elevated border border-poker-border text-xs font-semibold text-white shadow-xl"></div>
 
@@ -810,36 +817,33 @@
 
       const SESSIONS_KEY = 'poker_stack_tracker_sessions_v2';
       const ACTIVE_ID_KEY = 'poker_stack_tracker_active_id_v2';
-      const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
       const BB_MULTIPLIERS = [2.2, 3.5, 7, 8, 12];
 
       let sessions = [];
       let activeSessionId = null;
+      let pendingDeleteSessionId = null;
       let currentScreen = 'home'; // 'home' | 'setup' | 'game'
       let setupMode = 'Tournament'; // 'Tournament' | 'Cash Game'
 
-      // Transient state for the 3-step Hand Entry modal
+      // Transient state for the 2-step Hand Entry modal
       let handFlow = {
         result: 'win', // 'win' | 'lose'
-        step: 1,       // 1 | 2 | 3
+        step: 1,       // 1 | 2
         hand: '',
         position: '',
+        elimReason: '',
       };
 
       let toastTimer = null;
 
       // =========================================================
-      // STORAGE & SESSION HELPERS
+      // STORAGE & HELPERS
       // =========================================================
       function loadStorage() {
         try {
-          const rawSessions = localStorage.getItem(SESSIONS_KEY);
-          if (rawSessions) {
-            const parsed = JSON.parse(rawSessions);
-            if (Array.isArray(parsed)) {
-              sessions = parsed;
-            }
-          }
+          const raw = localStorage.getItem(SESSIONS_KEY);
+          sessions = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(sessions)) sessions = [];
           const savedActiveId = localStorage.getItem(ACTIVE_ID_KEY);
           if (savedActiveId && sessions.some((s) => s.id === savedActiveId)) {
             activeSessionId = savedActiveId;
@@ -849,7 +853,6 @@
             currentScreen = 'home';
           }
         } catch (err) {
-          console.error('Failed to load sessions:', err);
           sessions = [];
           activeSessionId = null;
           currentScreen = 'home';
@@ -865,7 +868,7 @@
             localStorage.removeItem(ACTIVE_ID_KEY);
           }
         } catch (err) {
-          console.error('Failed to save sessions:', err);
+          // Ignore storage quota errors
         }
       }
 
@@ -875,27 +878,24 @@
       }
 
       function touchActiveSession() {
-        const session = getActiveSession();
-        if (session) {
-          session.updatedAt = Date.now();
+        const sess = getActiveSession();
+        if (sess) {
+          sess.updatedAt = Date.now();
           saveStorage();
         }
       }
 
-      // =========================================================
-      // FORMATTING & UI UTILITIES
-      // =========================================================
-      function formatNumber(n) {
-        const num = Number(n);
-        if (isNaN(num)) return '0';
-        return Math.round(num).toLocaleString('en-US');
+      function formatNumber(num) {
+        const n = Number(num);
+        if (isNaN(n)) return '0';
+        return Math.round(n).toLocaleString('en-US');
       }
 
       function formatBB(chips, bb) {
-        const c = Number(chips);
         const b = Number(bb);
-        if (!b || b <= 0 || isNaN(c)) return '0.0';
-        return (c / b).toFixed(1);
+        if (!b || b <= 0) return '0.0';
+        const val = Number(chips) / b;
+        return Number.isFinite(val) ? val.toFixed(1) : '0.0';
       }
 
       function formatTimeNow() {
@@ -922,14 +922,32 @@
           .replace(/'/g, '&#39;');
       }
 
+      /**
+       * Formats manual hand input into standard poker notation.
+       * Examples: "ako" -> "AKo", "qq" -> "QQ", "t7S" -> "T7s", "109s" -> "T9s"
+       */
+      function formatHandNotation(raw) {
+        let cleaned = String(raw || '').trim().replace(/\s+/g, '');
+        if (!cleaned) return '';
+        cleaned = cleaned.replace(/10/g, 'T');
+
+        if (cleaned.length >= 3) {
+          const lastChar = cleaned.slice(-1).toLowerCase();
+          if (lastChar === 's' || lastChar === 'o') {
+            return cleaned.slice(0, -1).toUpperCase() + lastChar;
+          }
+        }
+        return cleaned.toUpperCase();
+      }
+
       function showToast(msg) {
-        const toast = document.getElementById('toast');
-        if (!toast) return;
-        toast.textContent = msg;
-        toast.classList.remove('hidden');
-        if (toastTimer) clearTimeout(toastTimer);
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toast.classList.add('hidden');
+          el.classList.add('hidden');
         }, 2000);
       }
 
@@ -943,55 +961,64 @@
         if (el) el.classList.add('hidden');
       }
 
+      function syncSBFromBB(bbInputId, sbInputId) {
+        const bbVal = Number(document.getElementById(bbInputId).value);
+        if (bbVal > 0) {
+          document.getElementById(sbInputId).value = Math.round(bbVal / 2);
+        }
+      }
+
       // =========================================================
       // SCREEN ROUTING & RENDERING
       // =========================================================
       function renderScreen() {
-        const homeEl = document.getElementById('screen-home');
-        const setupEl = document.getElementById('screen-setup');
-        const gameEl = document.getElementById('screen-game');
-
-        homeEl.classList.add('hidden');
-        setupEl.classList.add('hidden');
-        gameEl.classList.add('hidden');
+        document.getElementById('screen-home').classList.add('hidden');
+        document.getElementById('screen-setup').classList.add('hidden');
+        document.getElementById('screen-game').classList.add('hidden');
 
         if (currentScreen === 'setup') {
-          setupEl.classList.remove('hidden');
-          const badge = document.getElementById('setup-mode-badge');
-          const avgOpt = document.getElementById('avg-optional-tag');
-          badge.textContent = setupMode;
-          if (setupMode === 'Cash Game') {
-            badge.className = 'px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-            avgOpt.classList.remove('hidden');
-          } else {
-            badge.className = 'px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-amber-500/15 text-amber-400 border border-amber-500/30';
-            avgOpt.classList.add('hidden');
-          }
-          updateSetupBBPreview();
+          document.getElementById('screen-setup').classList.remove('hidden');
+          renderSetupScreen();
         } else if (currentScreen === 'game' && getActiveSession()) {
-          gameEl.classList.remove('hidden');
+          document.getElementById('screen-game').classList.remove('hidden');
           renderGameDashboard();
         } else {
           currentScreen = 'home';
-          homeEl.classList.remove('hidden');
+          document.getElementById('screen-home').classList.remove('hidden');
           renderHomeSessions();
         }
       }
 
+      function renderSetupScreen() {
+        const badge = document.getElementById('setup-mode-badge');
+        badge.textContent = setupMode;
+        if (setupMode === 'Cash Game') {
+          badge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        } else {
+          badge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30';
+        }
+        document.getElementById('setup-error').classList.add('hidden');
+        document.getElementById('form-setup').reset();
+      }
+
       function renderHomeSessions() {
-        const listEl = document.getElementById('sessions-list');
-        const emptyEl = document.getElementById('sessions-empty');
+        const listEl = document.getElementById('home-sessions-list');
+        const emptyEl = document.getElementById('home-sessions-empty');
         const countEl = document.getElementById('home-sessions-count');
 
-        const sorted = [...sessions].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        countEl.textContent = String(sorted.length);
+        countEl.textContent = String(sessions.length);
         listEl.innerHTML = '';
 
-        if (sorted.length === 0) {
+        if (!sessions.length) {
           emptyEl.classList.remove('hidden');
+          listEl.classList.add('hidden');
           return;
         }
+
         emptyEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+
+        const sorted = [...sessions].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
         sorted.forEach((sess) => {
           const isCash = sess.mode === 'Cash Game';
@@ -1001,16 +1028,38 @@
           const bustedBadge = sess.busted
             ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border bg-rose-500/15 text-rose-400 border-rose-500/30">OUT</span>'
             : '';
+          const elimReasonBadge = sess.busted && sess.elimReason
+            ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border bg-slate-800 text-slate-300 border-poker-border">${escapeHtml(sess.elimReason)}</span>`
+            : '';
           const title = sess.venue ? escapeHtml(sess.venue) : sess.mode;
           const handsCount = (sess.timeline || []).filter((item) => item.type === 'hand').length;
+
+          // Calculate Profit/Loss (Prize - Buy-in) for eliminated sessions
+          let elimResultLine = '';
+          if (sess.busted) {
+            const prize = Number(sess.prize) || 0;
+            const buyIn = Number(sess.buyIn) || 0;
+            const net = prize - buyIn;
+            const netSign = net > 0 ? '+' : net < 0 ? '-' : '';
+            const netColor = net > 0 ? 'text-emerald-400' : net < 0 ? 'text-rose-400' : 'text-slate-300';
+            elimResultLine = `
+              <div class="mt-1 flex items-center gap-2 text-xs tabular-nums">
+                <span class="text-slate-400">Eliminated</span>
+                <span class="text-slate-600">•</span>
+                <span class="font-extrabold ${netColor}">${netSign}${formatNumber(Math.abs(net))}</span>
+                <span class="text-[11px] text-slate-500">(Prize ${formatNumber(prize)})</span>
+              </div>
+            `;
+          }
 
           const card = document.createElement('div');
           card.className = 'p-3.5 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border transition-colors flex items-center justify-between gap-3 cursor-pointer';
           card.innerHTML = `
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 mb-1">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${badgeClass}">${escapeHtml(sess.mode)}</span>
                 ${bustedBadge}
+                ${elimReasonBadge}
                 <span class="text-[11px] font-bold text-slate-400">LVL ${sess.level}</span>
                 <span class="text-[11px] text-slate-500">• ${formatDateShort(sess.updatedAt)}</span>
               </div>
@@ -1023,6 +1072,7 @@
                 <span class="text-slate-600">•</span>
                 <span>${handsCount}h</span>
               </div>
+              ${elimResultLine}
             </div>
             <button
               type="button"
@@ -1041,11 +1091,8 @@
             const delBtn = e.target.closest('[data-delete-session]');
             if (delBtn) {
               e.stopPropagation();
-              sessions = sessions.filter((s) => s.id !== sess.id);
-              if (activeSessionId === sess.id) activeSessionId = null;
-              saveStorage();
-              renderHomeSessions();
-              showToast('Session deleted');
+              pendingDeleteSessionId = sess.id;
+              openModal('modal-delete-session');
               return;
             }
             activeSessionId = sess.id;
@@ -1062,121 +1109,114 @@
         const session = getActiveSession();
         if (!session) return;
 
-        // Header
-        document.getElementById('hdr-level-badge').textContent = `LEVEL ${session.level}`;
-        const venueParts = [];
-        if (session.venue) venueParts.push(session.venue);
-        if (session.buyIn > 0) venueParts.push(`Buy-in ${formatNumber(session.buyIn)}`);
-        document.getElementById('hdr-venue').textContent = venueParts.join(' • ') || session.mode;
+        document.getElementById('game-venue-title').textContent = session.venue || session.mode;
+        document.getElementById('game-level-badge').textContent = `Level ${session.level}`;
+        document.getElementById('game-mode-label').textContent = session.mode;
 
-        // Prominent Blinds Banner (SB / BB only)
-        document.getElementById('hero-blinds-display').textContent =
+        // Blinds display (SB / BB only)
+        document.getElementById('game-blinds-display').textContent =
           `${formatNumber(session.sb)} / ${formatNumber(session.bb)}`;
 
-        // Stack Depth Card (Horizontal format matching Average Stack)
-        document.getElementById('stat-stack-display').innerHTML =
-          `${formatNumber(session.currentStack)} <span class="text-amber-400 font-extrabold">(${formatBB(session.currentStack, session.bb)} BB)</span>`;
+        // Stack Depth
+        document.getElementById('game-stack-chips').textContent = formatNumber(session.currentStack);
+        document.getElementById('game-stack-bb').textContent = `(${formatBB(session.currentStack, session.bb)} BB)`;
 
-        // Average Stack Card
-        const avgDisplay = document.getElementById('stat-avg-display');
-        if (session.averageStack > 0) {
-          avgDisplay.innerHTML = `${formatNumber(session.averageStack)} <span class="text-amber-400 font-extrabold">(${formatBB(session.averageStack, session.bb)} BB)</span>`;
+        // Average Stack
+        if (session.avgStack && session.avgStack > 0) {
+          document.getElementById('game-avg-chips').textContent = formatNumber(session.avgStack);
+          document.getElementById('game-avg-bb').textContent = `(${formatBB(session.avgStack, session.bb)} BB)`;
         } else {
-          avgDisplay.innerHTML = '<span class="text-slate-500 font-medium">Not set</span>';
+          document.getElementById('game-avg-chips').textContent = '—';
+          document.getElementById('game-avg-bb').textContent = '';
         }
 
         // Quick Bet Reference (2.2bb, 3.5bb, 7bb, 8bb, 12bb)
-        document.getElementById('sizing-bb-label').textContent = `1 BB = ${formatNumber(session.bb)}`;
-        const gridEl = document.getElementById('bb-sizing-grid');
-        gridEl.innerHTML = '';
+        const qbGrid = document.getElementById('quick-bets-grid');
+        qbGrid.innerHTML = '';
         BB_MULTIPLIERS.forEach((mult) => {
-          const chips = Math.round(session.bb * mult);
-          const cell = document.createElement('div');
-          cell.className = 'py-2 px-1 rounded-xl bg-poker-surface border border-poker-border text-center';
-          cell.innerHTML = `
-            <div class="text-[10px] font-bold text-amber-400/90 tabular-nums">${mult}bb</div>
-            <div class="text-xs font-extrabold text-white tabular-nums mt-0.5 truncate">${formatNumber(chips)}</div>
+          const chips = Math.round(mult * session.bb);
+          const item = document.createElement('div');
+          item.className = 'py-1.5 px-1 rounded-lg bg-poker-card border border-poker-border/70';
+          item.innerHTML = `
+            <div class="text-[10px] font-bold text-slate-400">${mult}bb</div>
+            <div class="text-xs font-extrabold text-white tabular-nums mt-0.5">${formatNumber(chips)}</div>
           `;
-          gridEl.appendChild(cell);
+          qbGrid.appendChild(item);
         });
 
-        renderTimeline(session);
+        renderTimeline();
       }
 
-      function renderTimeline(session) {
-        const feedEl = document.getElementById('timeline-feed');
-        const countBadge = document.getElementById('history-count-badge');
+      function renderTimeline() {
+        const session = getActiveSession();
+        if (!session) return;
+
+        const container = document.getElementById('timeline-container');
+        const countEl = document.getElementById('timeline-hand-count');
         const timeline = session.timeline || [];
         const handCount = timeline.filter((item) => item.type === 'hand').length;
-        countBadge.textContent = `${handCount} ${handCount === 1 ? 'hand' : 'hands'}`;
+        countEl.textContent = `${handCount} ${handCount === 1 ? 'hand' : 'hands'}`;
 
-        feedEl.innerHTML = '';
+        container.innerHTML = '';
 
-        // Initial Starting Stack Node (top of chronological flow)
+        // Starting Stack Node
         const startNode = document.createElement('div');
         startNode.className = 'relative';
         startNode.innerHTML = `
-          <span class="absolute -left-[15px] top-3.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-poker-bg"></span>
-          <div class="p-3 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-between text-xs">
+          <span class="absolute -left-[25px] top-3.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-poker-bg"></span>
+          <div class="px-3 py-2.5 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-between gap-2">
             <div>
-              <span class="font-bold text-slate-200">Starting Stack</span>
-              <span class="text-slate-500 ml-1.5">Level 1</span>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Starting Stack</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Level 1 • ${formatNumber(session.startSB ?? session.sb)}/${formatNumber(session.startBB ?? session.bb)}</div>
             </div>
-            <div class="font-bold text-slate-200 tabular-nums">
-              ${formatNumber(session.startingStack)}
-              <span class="text-amber-400 font-extrabold ml-1">(${formatBB(session.startingStack, session.startingBB || session.bb)} BB)</span>
+            <div class="text-right tabular-nums">
+              <div class="text-sm font-extrabold text-white">${formatNumber(session.startingStack)}</div>
+              <div class="text-[11px] font-bold text-slate-400">${formatBB(session.startingStack, session.startBB ?? session.bb)} BB</div>
             </div>
           </div>
         `;
-        feedEl.appendChild(startNode);
+        container.appendChild(startNode);
 
-        // Render Chronological Entries (flowing downward)
+        // Timeline Entries (Level Dividers, Hands, Manual Stack Updates)
         timeline.forEach((entry, idx) => {
           const wrapper = document.createElement('div');
           wrapper.className = 'relative';
 
           if (entry.type === 'level') {
             wrapper.innerHTML = `
-              <span class="absolute -left-[15px] top-3 w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-poker-bg"></span>
+              <span class="absolute -left-[25px] top-3 w-2.5 h-2.5 rounded-full bg-amber-500/80 ring-4 ring-poker-bg"></span>
               <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs">
                 <span class="font-extrabold text-amber-300 uppercase tracking-wider">Level ${entry.level}</span>
-                <span class="font-bold text-amber-200/90 tabular-nums">${formatNumber(entry.sb)} / ${formatNumber(entry.bb)}</span>
+                <span class="font-bold text-amber-200 tabular-nums">${formatNumber(entry.sb)} / ${formatNumber(entry.bb)}</span>
               </div>
             `;
-            feedEl.appendChild(wrapper);
+            container.appendChild(wrapper);
             return;
           }
 
-          if (entry.type === 'adjust') {
+          if (entry.type === 'stack_update') {
             const diff = entry.newStack - entry.prevStack;
-            const diffSign = diff > 0 ? '+' : '';
-            const diffBBText = `${diffSign}${formatBB(diff, entry.bb)} BB`;
+            const sign = diff > 0 ? '+' : '';
             const diffColor = diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-400';
 
             wrapper.innerHTML = `
-              <span class="absolute -left-[15px] top-4 w-2.5 h-2.5 rounded-full bg-sky-400 ring-4 ring-poker-bg"></span>
+              <span class="absolute -left-[25px] top-4 w-2.5 h-2.5 rounded-full bg-sky-400 ring-4 ring-poker-bg"></span>
               <div class="p-3 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase border bg-sky-500/15 text-sky-400 border-sky-500/30">STACK UPDATE</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase border bg-sky-500/15 text-sky-300 border-sky-500/30">STACK UPDATE</span>
                     <span class="text-[10px] text-slate-500 ml-auto">${escapeHtml(entry.time || '')}</span>
                   </div>
                   <div class="mt-1.5 flex items-center justify-between gap-2 text-xs tabular-nums">
-                    <div class="text-slate-400 min-w-0 truncate">
-                      <span>${formatNumber(entry.prevStack)}</span>
-                      <span class="mx-1 text-slate-600">→</span>
-                      <span class="font-extrabold text-white">${formatNumber(entry.newStack)}</span>
-                      <span class="text-amber-400 font-bold ml-1">(${formatBB(entry.newStack, entry.bb)} BB)</span>
-                    </div>
-                    <span class="font-bold ${diffColor} shrink-0">${diffSign}${formatNumber(diff)} (${diffBBText})</span>
+                    <span class="text-slate-400">${formatNumber(entry.prevStack)} → <strong class="text-white">${formatNumber(entry.newStack)}</strong></span>
+                    <span class="font-extrabold ${diffColor}">${sign}${formatNumber(diff)} (${sign}${formatBB(diff, entry.bb)} BB)</span>
                   </div>
                 </div>
                 <button
                   type="button"
-                  data-delete-hand="${idx}"
+                  data-delete-entry="${idx}"
                   class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
                   aria-label="Delete entry"
-                  title="Delete entry"
                 >
                   <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1184,53 +1224,44 @@
                 </button>
               </div>
             `;
-
-            const delBtn = wrapper.querySelector('[data-delete-hand]');
-            delBtn.addEventListener('click', () => {
-              deleteHandAt(idx);
-            });
-
-            feedEl.appendChild(wrapper);
+            container.appendChild(wrapper);
             return;
           }
 
-          // Hand Entry
+          // Hand Entry (WIN / LOSE)
           const isWin = entry.result === 'win';
           const diff = entry.newStack - entry.prevStack;
-          const diffSign = diff > 0 ? '+' : '';
-          const diffBBText = `${diffSign}${formatBB(diff, entry.bb)} BB`;
+          const sign = diff > 0 ? '+' : '';
           const dotColor = isWin ? 'bg-emerald-400' : 'bg-rose-500';
           const badgeClass = isWin
             ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
             : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
           const diffColor = diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-400';
+          const elimTag = entry.elimReason
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px] font-bold border border-rose-500/30">${escapeHtml(entry.elimReason)}</span>`
+            : '';
 
           wrapper.innerHTML = `
-            <span class="absolute -left-[15px] top-4 w-2.5 h-2.5 rounded-full ${dotColor} ring-4 ring-poker-bg"></span>
+            <span class="absolute -left-[25px] top-4 w-2.5 h-2.5 rounded-full ${dotColor} ring-4 ring-poker-bg"></span>
             <div class="p-3 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase border ${badgeClass}">${isWin ? 'WIN' : 'LOSE'}</span>
                   <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-xs font-extrabold">${escapeHtml(entry.hand)}</span>
                   <span class="px-1.5 py-0.5 rounded bg-poker-elevated text-slate-300 text-[11px] font-bold">${escapeHtml(entry.position)}</span>
+                  ${elimTag}
                   <span class="text-[10px] text-slate-500 ml-auto">${escapeHtml(entry.time || '')}</span>
                 </div>
                 <div class="mt-1.5 flex items-center justify-between gap-2 text-xs tabular-nums">
-                  <div class="text-slate-400 min-w-0 truncate">
-                    <span>${formatNumber(entry.prevStack)}</span>
-                    <span class="mx-1 text-slate-600">→</span>
-                    <span class="font-extrabold text-white">${formatNumber(entry.newStack)}</span>
-                    <span class="text-amber-400 font-bold ml-1">(${formatBB(entry.newStack, entry.bb)} BB)</span>
-                  </div>
-                  <span class="font-bold ${diffColor} shrink-0">${diffSign}${formatNumber(diff)} (${diffBBText})</span>
+                  <span class="text-slate-400">${formatNumber(entry.prevStack)} → <strong class="text-white">${formatNumber(entry.newStack)}</strong></span>
+                  <span class="font-extrabold ${diffColor}">${sign}${formatNumber(diff)} (${sign}${formatBB(diff, entry.bb)} BB)</span>
                 </div>
               </div>
               <button
                 type="button"
-                data-delete-hand="${idx}"
+                data-delete-entry="${idx}"
                 class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
-                aria-label="Delete hand"
-                title="Delete hand"
+                aria-label="Delete entry"
               >
                 <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1238,35 +1269,38 @@
               </button>
             </div>
           `;
+          container.appendChild(wrapper);
+        });
 
-          const delBtn = wrapper.querySelector('[data-delete-hand]');
-          delBtn.addEventListener('click', () => {
-            deleteHandAt(idx);
+        // Direct delete (no confirmation modal inside session)
+        container.querySelectorAll('[data-delete-entry]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.deleteEntry);
+            deleteEntryAt(idx);
           });
-
-          feedEl.appendChild(wrapper);
         });
       }
 
-      function deleteHandAt(index) {
+      function deleteEntryAt(index) {
         const session = getActiveSession();
         if (!session || !Array.isArray(session.timeline)) return;
         if (index < 0 || index >= session.timeline.length) return;
 
-        // Directly remove without confirmation
         session.timeline.splice(index, 1);
 
-        // Recalculate currentStack from the latest remaining hand or stack update, or startingStack if none left
+        // Recalculate currentStack from the latest stack-affecting entry
         let latestStack = session.startingStack;
-        for (let i = session.timeline.length - 1; i >= 0; i--) {
-          if (session.timeline[i].type === 'hand' || session.timeline[i].type === 'adjust') {
-            latestStack = session.timeline[i].newStack;
-            break;
+        session.timeline.forEach((item) => {
+          if (item.type === 'hand' || item.type === 'stack_update') {
+            latestStack = item.newStack;
           }
-        }
+        });
+
         session.currentStack = latestStack;
         if (latestStack > 0) {
           session.busted = false;
+          session.elimReason = '';
+          session.prize = 0;
         }
         touchActiveSession();
         renderGameDashboard();
@@ -1274,41 +1308,17 @@
       }
 
       // =========================================================
-      // 13x13 HAND MATRIX & 3-STEP HAND ENTRY FLOW
+      // 2-STEP HAND ENTRY FLOW (MANUAL HAND + POKER TABLE -> STACK)
       // =========================================================
-      function buildHandGrid() {
-        const container = document.getElementById('hand-grid-container');
-        if (!container) return;
-        container.innerHTML = '';
-
-        for (let row = 0; row < RANKS.length; row++) {
-          for (let col = 0; col < RANKS.length; col++) {
-            let label = '';
-            let colorClass = '';
-
-            if (row === col) {
-              label = `${RANKS[row]}${RANKS[col]}`;
-              colorClass = 'bg-amber-500/25 hover:bg-amber-500/45 text-amber-200 border border-amber-500/30';
-            } else if (row < col) {
-              label = `${RANKS[row]}${RANKS[col]}s`;
-              colorClass = 'bg-teal-500/20 hover:bg-teal-500/40 text-teal-200 border border-teal-500/25';
-            } else {
-              label = `${RANKS[col]}${RANKS[row]}o`;
-              colorClass = 'bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/60';
-            }
-
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = label;
-            btn.className = `hand-cell rounded text-[9px] sm:text-[10px] ${colorClass}`;
-            btn.addEventListener('click', () => {
-              handFlow.hand = label;
-              handFlow.step = 2;
-              renderHandFlowStep();
-            });
-            container.appendChild(btn);
+      function updateElimReasonButtons() {
+        document.querySelectorAll('.elim-reason-btn').forEach((btn) => {
+          const isSelected = btn.dataset.elimReason === handFlow.elimReason;
+          if (isSelected) {
+            btn.className = 'elim-reason-btn py-2 px-2 rounded-lg bg-rose-500/25 border border-rose-400 text-xs font-extrabold text-rose-200 transition-colors';
+          } else {
+            btn.className = 'elim-reason-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:text-white transition-colors';
           }
-        }
+        });
       }
 
       function openHandFlow(result) {
@@ -1320,6 +1330,7 @@
           step: 1,
           hand: '',
           position: '',
+          elimReason: '',
         };
 
         const badge = document.getElementById('hand-modal-result-badge');
@@ -1331,8 +1342,13 @@
           badge.className = 'px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-400';
         }
 
+        document.getElementById('input-hand-manual').value = '';
+        document.getElementById('step1-error').classList.add('hidden');
         document.getElementById('input-new-chips').value = '';
-        document.getElementById('step3-error').classList.add('hidden');
+        document.getElementById('input-elim-prize').value = '';
+        document.getElementById('step2-error').classList.add('hidden');
+        document.getElementById('elimination-fields').classList.add('hidden');
+        updateElimReasonButtons();
         renderHandFlowStep();
         openModal('modal-hand');
       }
@@ -1343,56 +1359,70 @@
 
         const step1 = document.getElementById('hand-step-1');
         const step2 = document.getElementById('hand-step-2');
-        const step3 = document.getElementById('hand-step-3');
         const backBtn = document.getElementById('btn-hand-step-back');
         const titleEl = document.getElementById('hand-modal-title');
 
         const dot1 = document.getElementById('step-dot-1');
         const dot2 = document.getElementById('step-dot-2');
-        const dot3 = document.getElementById('step-dot-3');
 
         step1.classList.add('hidden');
         step2.classList.add('hidden');
-        step3.classList.add('hidden');
 
         dot1.className = 'h-1 flex-1 rounded-full bg-emerald-500 transition-colors';
         dot2.className = `h-1 flex-1 rounded-full transition-colors ${handFlow.step >= 2 ? 'bg-emerald-500' : 'bg-poker-border'}`;
-        dot3.className = `h-1 flex-1 rounded-full transition-colors ${handFlow.step >= 3 ? 'bg-emerald-500' : 'bg-poker-border'}`;
 
         if (handFlow.step === 1) {
           step1.classList.remove('hidden');
           backBtn.classList.add('hidden');
-          titleEl.textContent = 'Select Hand';
-        } else if (handFlow.step === 2) {
+          titleEl.textContent = 'Hand & Position';
+          document.getElementById('step1-error').classList.add('hidden');
+          setTimeout(() => document.getElementById('input-hand-manual').focus(), 80);
+        } else {
           step2.classList.remove('hidden');
           backBtn.classList.remove('hidden');
-          titleEl.textContent = 'Select Position';
-          document.getElementById('step2-selected-hand').textContent = handFlow.hand;
-        } else {
-          step3.classList.remove('hidden');
-          backBtn.classList.remove('hidden');
           titleEl.textContent = 'Enter New Stack';
-          document.getElementById('step3-hand-tag').textContent = handFlow.hand;
-          document.getElementById('step3-pos-tag').textContent = handFlow.position;
-          document.getElementById('step3-prev-stack').textContent =
+          document.getElementById('step2-hand-tag').textContent = handFlow.hand;
+          document.getElementById('step2-pos-tag').textContent = handFlow.position;
+          document.getElementById('step2-prev-stack').textContent =
             `${formatNumber(session.currentStack)} (${formatBB(session.currentStack, session.bb)} BB)`;
-          updateStep3LivePreview();
-          setTimeout(() => document.getElementById('input-new-chips').focus(), 80);
+
+          const chipsInput = document.getElementById('input-new-chips');
+          if (handFlow.result === 'win') {
+            chipsInput.min = String(session.currentStack);
+            chipsInput.removeAttribute('max');
+          } else {
+            chipsInput.min = '0';
+            chipsInput.max = String(session.currentStack);
+          }
+
+          // Pre-fill current stack and select all text so user can type immediately
+          chipsInput.value = session.currentStack;
+          document.getElementById('step2-error').classList.add('hidden');
+          updateStep2LivePreview();
+
+          setTimeout(() => {
+            chipsInput.focus();
+            chipsInput.select();
+          }, 80);
         }
       }
 
-      function updateStep3LivePreview() {
+      function updateStep2LivePreview() {
         const session = getActiveSession();
         if (!session) return;
 
         const valStr = document.getElementById('input-new-chips').value.trim();
-        const newBBEl = document.getElementById('step3-new-bb');
-        const diffEl = document.getElementById('step3-diff');
+        const newBBEl = document.getElementById('step2-new-bb');
+        const diffEl = document.getElementById('step2-diff');
+        const elimBox = document.getElementById('elimination-fields');
+        const saveBtn = document.getElementById('btn-hand-save');
 
         if (valStr === '' || isNaN(Number(valStr)) || Number(valStr) < 0) {
           newBBEl.textContent = '— BB';
           diffEl.textContent = '—';
           diffEl.className = 'text-xs font-bold text-slate-400 tabular-nums';
+          elimBox.classList.add('hidden');
+          saveBtn.textContent = 'Save Hand';
           return;
         }
 
@@ -1409,139 +1439,93 @@
         } else {
           diffEl.className = 'text-xs font-bold text-slate-300 tabular-nums';
         }
-      }
 
-      // =========================================================
-      // SETUP FORM PREVIEW & BLIND AUTO-CALCULATION
-      // =========================================================
-      function bindBlindAutoCalc(bbId, sbId) {
-        const bbInput = document.getElementById(bbId);
-        const sbInput = document.getElementById(sbId);
-
-        bbInput.addEventListener('input', () => {
-          const raw = bbInput.value.trim();
-          if (raw === '' || isNaN(Number(raw)) || Number(raw) <= 0) {
-            sbInput.value = '';
-            return;
-          }
-          const bbVal = Math.round(Number(raw));
-          sbInput.value = Math.round(bbVal / 2);
-        });
-      }
-
-      function updateSetupBBPreview() {
-        const stackVal = Number(document.getElementById('input-starting-stack').value);
-        const bbVal = Number(document.getElementById('input-bb').value);
-        const preview = document.getElementById('setup-bb-preview-val');
-
-        if (stackVal > 0 && bbVal > 0) {
-          preview.textContent = `${formatBB(stackVal, bbVal)} BB`;
+        // Show elimination details when LOSE and new stack is 0
+        if (handFlow.result === 'lose' && newVal === 0) {
+          elimBox.classList.remove('hidden');
+          saveBtn.textContent = 'Finish & Close Session';
         } else {
-          preview.textContent = '— BB';
+          elimBox.classList.add('hidden');
+          saveBtn.textContent = 'Save Hand';
         }
-      }
-
-      function openEditBlindsModal() {
-        const session = getActiveSession();
-        if (!session) return;
-        document.getElementById('eb-bb').value = session.bb;
-        document.getElementById('eb-sb').value = session.sb;
-        document.getElementById('edit-blinds-error').classList.add('hidden');
-        openModal('modal-edit-blinds');
-        setTimeout(() => {
-          const bbEl = document.getElementById('eb-bb');
-          bbEl.focus();
-          bbEl.select();
-        }, 80);
       }
 
       // =========================================================
       // EVENT LISTENERS
       // =========================================================
       function bindEvents() {
-        // Bind BB -> SB (half BB, editable) auto-calculation everywhere
-        bindBlindAutoCalc('input-bb', 'input-sb');
-        bindBlindAutoCalc('nl-bb', 'nl-sb');
-        bindBlindAutoCalc('eb-bb', 'eb-sb');
-
-        // Home Screen: Start Cash Game or Tournament
-        document.getElementById('btn-start-cash').addEventListener('click', () => {
-          setupMode = 'Cash Game';
-          document.getElementById('form-setup').reset();
-          document.getElementById('setup-error').classList.add('hidden');
-          currentScreen = 'setup';
-          renderScreen();
-        });
-
-        document.getElementById('btn-start-tournament').addEventListener('click', () => {
+        // Home Screen: Mode Selection
+        document.getElementById('btn-mode-tournament').addEventListener('click', () => {
           setupMode = 'Tournament';
-          document.getElementById('form-setup').reset();
-          document.getElementById('setup-error').classList.add('hidden');
           currentScreen = 'setup';
           renderScreen();
         });
 
-        // Setup Screen: Back to Home
+        document.getElementById('btn-mode-cash').addEventListener('click', () => {
+          setupMode = 'Cash Game';
+          currentScreen = 'setup';
+          renderScreen();
+        });
+
+        // Setup Screen: Back & Auto SB from BB
         document.getElementById('btn-setup-back').addEventListener('click', () => {
           currentScreen = 'home';
           renderScreen();
         });
 
-        document.getElementById('input-starting-stack').addEventListener('input', updateSetupBBPreview);
-        document.getElementById('input-bb').addEventListener('input', updateSetupBBPreview);
+        document.getElementById('input-bb').addEventListener('input', () => {
+          syncSBFromBB('input-bb', 'input-sb');
+        });
 
-        // Setup Screen: Create & Start Session
         document.getElementById('form-setup').addEventListener('submit', (e) => {
           e.preventDefault();
           const errEl = document.getElementById('setup-error');
           errEl.classList.add('hidden');
 
           const venue = document.getElementById('input-venue').value.trim();
-          const buyIn = Math.max(0, Math.round(Number(document.getElementById('input-buyin').value) || 0));
-          const startingStack = Number(document.getElementById('input-starting-stack').value);
-          const avgRaw = document.getElementById('input-avg-stack').value.trim();
-          const bb = Number(document.getElementById('input-bb').value);
+          const buyInRaw = document.getElementById('input-buyin').value.trim();
+          const startStackRaw = document.getElementById('input-starting-stack').value.trim();
+          const avgStackRaw = document.getElementById('input-avg-stack').value.trim();
+          const bbRaw = document.getElementById('input-bb').value.trim();
           const sbRaw = document.getElementById('input-sb').value.trim();
 
-          if (!startingStack || startingStack <= 0) {
+          const startingStack = Math.round(Number(startStackRaw));
+          const bb = Math.round(Number(bbRaw));
+          const sb = sbRaw !== '' ? Math.round(Number(sbRaw)) : Math.round(bb / 2);
+          const buyIn = buyInRaw !== '' ? Math.round(Number(buyInRaw)) : 0;
+          const avgStack = avgStackRaw !== '' ? Math.round(Number(avgStackRaw)) : 0;
+
+          if (!startStackRaw || isNaN(startingStack) || startingStack <= 0) {
             errEl.textContent = 'Please enter a valid Starting Stack.';
             errEl.classList.remove('hidden');
             return;
           }
-          if (!bb || bb <= 0) {
-            errEl.textContent = 'Big Blind (BB) must be greater than 0.';
+
+          if (!bbRaw || isNaN(bb) || bb <= 0) {
+            errEl.textContent = 'Please enter a valid Big Blind (BB).';
             errEl.classList.remove('hidden');
             return;
           }
 
-          const cleanBB = Math.round(bb);
-          const cleanSB = sbRaw !== '' && !isNaN(Number(sbRaw))
-            ? Math.max(0, Math.round(Number(sbRaw)))
-            : Math.round(cleanBB / 2);
-
-          let averageStack = 0;
-          if (avgRaw !== '' && Number(avgRaw) > 0) {
-            averageStack = Math.round(Number(avgRaw));
-          } else if (setupMode === 'Tournament') {
-            averageStack = Math.round(startingStack);
-          }
-
-          const now = Date.now();
           const newSession = {
-            id: `sess_${now}_${Math.random().toString(36).slice(2, 7)}`,
+            id: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             mode: setupMode,
             venue,
             buyIn,
-            startingStack: Math.round(startingStack),
-            currentStack: Math.round(startingStack),
-            averageStack,
-            startingBB: cleanBB,
+            startingStack,
+            currentStack: startingStack,
+            avgStack,
             level: 1,
-            sb: cleanSB,
-            bb: cleanBB,
+            sb: isNaN(sb) || sb < 0 ? Math.round(bb / 2) : sb,
+            bb,
+            startSB: isNaN(sb) || sb < 0 ? Math.round(bb / 2) : sb,
+            startBB: bb,
+            busted: false,
+            elimReason: '',
+            prize: 0,
             timeline: [],
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
           };
 
           sessions.push(newSession);
@@ -1551,8 +1535,8 @@
           renderScreen();
         });
 
-        // Main Tracker: Home button (auto-saves & returns to Home)
-        document.getElementById('btn-home').addEventListener('click', () => {
+        // Game Screen: Home button (auto-saves & returns to Home)
+        document.getElementById('btn-game-home').addEventListener('click', () => {
           touchActiveSession();
           activeSessionId = null;
           currentScreen = 'home';
@@ -1560,129 +1544,22 @@
           renderScreen();
         });
 
-        // Main Tracker: Edit Stack Depth directly
-        document.getElementById('btn-edit-stack').addEventListener('click', () => {
-          const session = getActiveSession();
-          if (!session) return;
-          const inp = document.getElementById('input-edit-stack');
-          inp.value = session.currentStack;
-          document.getElementById('edit-stack-bb-preview').textContent =
-            `${formatBB(session.currentStack, session.bb)} BB`;
-          openModal('modal-edit-stack');
-          setTimeout(() => {
-            inp.focus();
-            inp.select();
-          }, 80);
-        });
-
-        document.getElementById('input-edit-stack').addEventListener('input', () => {
-          const session = getActiveSession();
-          if (!session) return;
-          const val = Number(document.getElementById('input-edit-stack').value);
-          const preview = document.getElementById('edit-stack-bb-preview');
-          if (!isNaN(val) && val >= 0) {
-            preview.textContent = `${formatBB(val, session.bb)} BB`;
-          } else {
-            preview.textContent = '— BB';
-          }
-        });
-
-        document.getElementById('btn-stack-close').addEventListener('click', () => closeModal('modal-edit-stack'));
-        document.getElementById('btn-stack-cancel').addEventListener('click', () => closeModal('modal-edit-stack'));
-        document.getElementById('btn-stack-save').addEventListener('click', () => {
-          const session = getActiveSession();
-          if (!session) return;
-          const valStr = document.getElementById('input-edit-stack').value.trim();
-          if (valStr === '' || isNaN(Number(valStr)) || Number(valStr) < 0) return;
-
-          const newStack = Math.round(Number(valStr));
-          const prevStack = session.currentStack;
-
-          if (newStack !== prevStack) {
-            session.timeline.push({
-              type: 'adjust',
-              level: session.level,
-              prevStack,
-              newStack,
-              bb: session.bb,
-              time: formatTimeNow(),
-            });
-          }
-
-          session.currentStack = newStack;
-          if (newStack > 0) {
-            session.busted = false;
-          }
-          touchActiveSession();
-          renderGameDashboard();
-          closeModal('modal-edit-stack');
-          showToast('Stack depth updated');
-        });
-
-        // Main Tracker: Edit Blinds (from Banner)
-        document.getElementById('btn-edit-blinds-banner').addEventListener('click', openEditBlindsModal);
-        document.getElementById('btn-blinds-close').addEventListener('click', () => closeModal('modal-edit-blinds'));
-        document.getElementById('btn-blinds-cancel').addEventListener('click', () => closeModal('modal-edit-blinds'));
-        document.getElementById('btn-blinds-save').addEventListener('click', () => {
-          const session = getActiveSession();
-          if (!session) return;
-          const bb = Math.round(Number(document.getElementById('eb-bb').value) || 0);
-          const sbRaw = document.getElementById('eb-sb').value.trim();
-          const errEl = document.getElementById('edit-blinds-error');
-
-          if (bb <= 0) {
-            errEl.textContent = 'Big Blind (BB) must be greater than 0.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-
-          session.bb = bb;
-          session.sb = sbRaw !== '' && !isNaN(Number(sbRaw))
-            ? Math.max(0, Math.round(Number(sbRaw)))
-            : Math.round(bb / 2);
-          touchActiveSession();
-          renderGameDashboard();
-          closeModal('modal-edit-blinds');
-          showToast('Blinds updated');
-        });
-
-        // Main Tracker: Edit Average Stack
-        document.getElementById('btn-edit-avg').addEventListener('click', () => {
-          const session = getActiveSession();
-          if (!session) return;
-          const inp = document.getElementById('input-edit-avg');
-          inp.value = session.averageStack > 0 ? session.averageStack : '';
-          openModal('modal-edit-avg');
-          setTimeout(() => {
-            inp.focus();
-            inp.select();
-          }, 80);
-        });
-
-        document.getElementById('btn-avg-close').addEventListener('click', () => closeModal('modal-edit-avg'));
-        document.getElementById('btn-avg-cancel').addEventListener('click', () => closeModal('modal-edit-avg'));
-        document.getElementById('btn-avg-save').addEventListener('click', () => {
-          const session = getActiveSession();
-          if (!session) return;
-          const valStr = document.getElementById('input-edit-avg').value.trim();
-          session.averageStack = valStr === '' ? 0 : Math.max(0, Math.round(Number(valStr) || 0));
-          touchActiveSession();
-          renderGameDashboard();
-          closeModal('modal-edit-avg');
-          showToast('Average stack updated');
-        });
-
-        // Main Tracker: Next Level Modal (BB empty, Average Stack pre-filled if set)
+        // Game Screen: Next Level Modal
         document.getElementById('btn-next-level').addEventListener('click', () => {
           const session = getActiveSession();
           if (!session) return;
+
           document.getElementById('next-level-title').textContent = `Advance to Level ${session.level + 1}`;
+          document.getElementById('next-level-error').classList.add('hidden');
           document.getElementById('nl-bb').value = '';
           document.getElementById('nl-sb').value = '';
-          document.getElementById('nl-avg').value = session.averageStack > 0 ? session.averageStack : '';
-          document.getElementById('next-level-error').classList.add('hidden');
+          document.getElementById('nl-avg').value = session.avgStack > 0 ? session.avgStack : '';
           openModal('modal-next-level');
           setTimeout(() => document.getElementById('nl-bb').focus(), 80);
+        });
+
+        document.getElementById('nl-bb').addEventListener('input', () => {
+          syncSBFromBB('nl-bb', 'nl-sb');
         });
 
         document.getElementById('btn-next-level-close').addEventListener('click', () => closeModal('modal-next-level'));
@@ -1691,24 +1568,29 @@
           const session = getActiveSession();
           if (!session) return;
 
-          const bb = Math.round(Number(document.getElementById('nl-bb').value) || 0);
+          const errEl = document.getElementById('next-level-error');
+          errEl.classList.add('hidden');
+
+          const bbRaw = document.getElementById('nl-bb').value.trim();
           const sbRaw = document.getElementById('nl-sb').value.trim();
           const avgRaw = document.getElementById('nl-avg').value.trim();
-          const errEl = document.getElementById('next-level-error');
 
-          if (bb <= 0) {
-            errEl.textContent = 'New Big Blind (BB) must be greater than 0.';
+          const newBB = Math.round(Number(bbRaw));
+          if (!bbRaw || isNaN(newBB) || newBB <= 0) {
+            errEl.textContent = 'Please enter a valid Big Blind (BB).';
             errEl.classList.remove('hidden');
             return;
           }
 
+          const newSB = sbRaw !== '' && !isNaN(Number(sbRaw)) && Number(sbRaw) >= 0
+            ? Math.round(Number(sbRaw))
+            : Math.round(newBB / 2);
+
           session.level += 1;
-          session.bb = bb;
-          session.sb = sbRaw !== '' && !isNaN(Number(sbRaw))
-            ? Math.max(0, Math.round(Number(sbRaw)))
-            : Math.round(bb / 2);
-          if (avgRaw !== '' && Number(avgRaw) > 0) {
-            session.averageStack = Math.round(Number(avgRaw));
+          session.bb = newBB;
+          session.sb = newSB;
+          if (avgRaw !== '' && !isNaN(Number(avgRaw)) && Number(avgRaw) >= 0) {
+            session.avgStack = Math.round(Number(avgRaw));
           }
 
           session.timeline.push({
@@ -1725,9 +1607,173 @@
           showToast(`Level ${session.level} started`);
         });
 
+        // Game Screen: Edit Blinds Modal
+        document.getElementById('btn-edit-blinds-banner').addEventListener('click', () => {
+          const session = getActiveSession();
+          if (!session) return;
+
+          document.getElementById('edit-blinds-error').classList.add('hidden');
+          const bbInput = document.getElementById('eb-bb');
+          bbInput.value = session.bb;
+          document.getElementById('eb-sb').value = session.sb;
+          openModal('modal-edit-blinds');
+          setTimeout(() => {
+            bbInput.focus();
+            bbInput.select();
+          }, 80);
+        });
+
+        document.getElementById('eb-bb').addEventListener('input', () => {
+          syncSBFromBB('eb-bb', 'eb-sb');
+        });
+
+        document.getElementById('btn-blinds-close').addEventListener('click', () => closeModal('modal-edit-blinds'));
+        document.getElementById('btn-blinds-cancel').addEventListener('click', () => closeModal('modal-edit-blinds'));
+        document.getElementById('btn-blinds-save').addEventListener('click', () => {
+          const session = getActiveSession();
+          if (!session) return;
+
+          const errEl = document.getElementById('edit-blinds-error');
+          errEl.classList.add('hidden');
+
+          const bbRaw = document.getElementById('eb-bb').value.trim();
+          const sbRaw = document.getElementById('eb-sb').value.trim();
+          const newBB = Math.round(Number(bbRaw));
+
+          if (!bbRaw || isNaN(newBB) || newBB <= 0) {
+            errEl.textContent = 'Please enter a valid Big Blind (BB).';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const newSB = sbRaw !== '' && !isNaN(Number(sbRaw)) && Number(sbRaw) >= 0
+            ? Math.round(Number(sbRaw))
+            : Math.round(newBB / 2);
+
+          session.bb = newBB;
+          session.sb = newSB;
+          touchActiveSession();
+          renderGameDashboard();
+          closeModal('modal-edit-blinds');
+          showToast('Blinds updated');
+        });
+
+        // Game Screen: Edit Stack Depth Modal (logs STACK UPDATE to timeline)
+        document.getElementById('btn-edit-stack-card').addEventListener('click', () => {
+          const session = getActiveSession();
+          if (!session) return;
+
+          const input = document.getElementById('input-edit-stack');
+          input.value = session.currentStack;
+          document.getElementById('edit-stack-bb-preview').textContent =
+            `${formatBB(session.currentStack, session.bb)} BB`;
+          openModal('modal-edit-stack');
+          setTimeout(() => {
+            input.focus();
+            input.select();
+          }, 80);
+        });
+
+        document.getElementById('input-edit-stack').addEventListener('input', () => {
+          const session = getActiveSession();
+          if (!session) return;
+          const val = Number(document.getElementById('input-edit-stack').value);
+          document.getElementById('edit-stack-bb-preview').textContent =
+            !isNaN(val) && val >= 0 ? `${formatBB(val, session.bb)} BB` : '— BB';
+        });
+
+        document.getElementById('btn-stack-close').addEventListener('click', () => closeModal('modal-edit-stack'));
+        document.getElementById('btn-stack-cancel').addEventListener('click', () => closeModal('modal-edit-stack'));
+        document.getElementById('btn-stack-save').addEventListener('click', () => {
+          const session = getActiveSession();
+          if (!session) return;
+
+          const raw = document.getElementById('input-edit-stack').value.trim();
+          const newStack = Math.round(Number(raw));
+          if (raw === '' || isNaN(newStack) || newStack < 0) return;
+
+          const prevStack = session.currentStack;
+          if (newStack !== prevStack) {
+            session.timeline.push({
+              type: 'stack_update',
+              level: session.level,
+              prevStack,
+              newStack,
+              bb: session.bb,
+              time: formatTimeNow(),
+            });
+            session.currentStack = newStack;
+            if (newStack > 0) {
+              session.busted = false;
+              session.elimReason = '';
+              session.prize = 0;
+            }
+            touchActiveSession();
+            renderGameDashboard();
+            showToast('Stack updated');
+          }
+          closeModal('modal-edit-stack');
+        });
+
+        // Game Screen: Edit Average Stack Modal (all text selected on open)
+        document.getElementById('btn-edit-avg-card').addEventListener('click', () => {
+          const session = getActiveSession();
+          if (!session) return;
+
+          const input = document.getElementById('input-edit-avg');
+          input.value = session.avgStack > 0 ? session.avgStack : '';
+          openModal('modal-edit-avg');
+          setTimeout(() => {
+            input.focus();
+            input.select();
+          }, 80);
+        });
+
+        document.getElementById('btn-avg-close').addEventListener('click', () => closeModal('modal-edit-avg'));
+        document.getElementById('btn-avg-cancel').addEventListener('click', () => closeModal('modal-edit-avg'));
+        document.getElementById('btn-avg-save').addEventListener('click', () => {
+          const session = getActiveSession();
+          if (!session) return;
+
+          const raw = document.getElementById('input-edit-avg').value.trim();
+          if (raw === '') {
+            session.avgStack = 0;
+          } else {
+            const val = Math.round(Number(raw));
+            if (isNaN(val) || val < 0) return;
+            session.avgStack = val;
+          }
+
+          touchActiveSession();
+          renderGameDashboard();
+          closeModal('modal-edit-avg');
+          showToast('Average stack updated');
+        });
+
         // Main Tracker: WIN / LOSE Actions
         document.getElementById('btn-action-win').addEventListener('click', () => openHandFlow('win'));
         document.getElementById('btn-action-lose').addEventListener('click', () => openHandFlow('lose'));
+
+        // Home Screen: Confirm Delete Session Modal
+        document.getElementById('btn-del-sess-close').addEventListener('click', () => {
+          pendingDeleteSessionId = null;
+          closeModal('modal-delete-session');
+        });
+        document.getElementById('btn-del-sess-cancel').addEventListener('click', () => {
+          pendingDeleteSessionId = null;
+          closeModal('modal-delete-session');
+        });
+        document.getElementById('btn-del-sess-confirm').addEventListener('click', () => {
+          if (pendingDeleteSessionId) {
+            sessions = sessions.filter((s) => s.id !== pendingDeleteSessionId);
+            if (activeSessionId === pendingDeleteSessionId) activeSessionId = null;
+            pendingDeleteSessionId = null;
+            saveStorage();
+            renderHomeSessions();
+            showToast('Session deleted');
+          }
+          closeModal('modal-delete-session');
+        });
 
         // Hand Entry Flow Navigation
         document.getElementById('btn-hand-close').addEventListener('click', () => closeModal('modal-hand'));
@@ -1738,17 +1784,42 @@
           }
         });
 
-        // Step 2: Visual Poker Table Seats
+        // Step 1: Visual Poker Table Seats (validates & formats manual hand input)
         document.querySelectorAll('.pos-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
+            const rawHand = document.getElementById('input-hand-manual').value;
+            const formatted = formatHandNotation(rawHand);
+            const errEl = document.getElementById('step1-error');
+
+            if (!formatted) {
+              errEl.textContent = 'Please enter your hand first.';
+              errEl.classList.remove('hidden');
+              document.getElementById('input-hand-manual').focus();
+              return;
+            }
+
+            errEl.classList.add('hidden');
+            handFlow.hand = formatted;
             handFlow.position = btn.dataset.pos;
-            handFlow.step = 3;
+            handFlow.step = 2;
             renderHandFlowStep();
           });
         });
 
-        // Step 3: Live preview & Save Hand
-        document.getElementById('input-new-chips').addEventListener('input', updateStep3LivePreview);
+        // Step 2: Elimination Reason Toggle Buttons
+        document.querySelectorAll('.elim-reason-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            handFlow.elimReason = btn.dataset.elimReason;
+            updateElimReasonButtons();
+            document.getElementById('step2-error').classList.add('hidden');
+          });
+        });
+
+        // Step 2: Live preview & Save Hand
+        document.getElementById('input-new-chips').addEventListener('input', () => {
+          document.getElementById('step2-error').classList.add('hidden');
+          updateStep2LivePreview();
+        });
         document.getElementById('input-new-chips').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -1761,7 +1832,7 @@
           if (!session) return;
 
           const valStr = document.getElementById('input-new-chips').value.trim();
-          const errEl = document.getElementById('step3-error');
+          const errEl = document.getElementById('step2-error');
           errEl.classList.add('hidden');
 
           if (valStr === '' || isNaN(Number(valStr)) || Number(valStr) < 0) {
@@ -1773,6 +1844,37 @@
           const newStack = Math.round(Number(valStr));
           const prevStack = session.currentStack;
 
+          // Enforce WIN >= currentStack and LOSE <= currentStack
+          if (handFlow.result === 'lose' && newStack > prevStack) {
+            errEl.textContent = `For a loss, new stack cannot exceed ${formatNumber(prevStack)}.`;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (handFlow.result === 'win' && newStack < prevStack) {
+            errEl.textContent = `For a win, new stack cannot be less than ${formatNumber(prevStack)}.`;
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const isEliminated = handFlow.result === 'lose' && newStack === 0;
+          let prizeVal = 0;
+
+          if (isEliminated) {
+            if (!handFlow.elimReason) {
+              errEl.textContent = 'Please select how you were eliminated.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            const prizeStr = document.getElementById('input-elim-prize').value.trim();
+            if (prizeStr === '' || isNaN(Number(prizeStr)) || Number(prizeStr) < 0) {
+              errEl.textContent = 'Please enter a valid prize amount (0 if no prize).';
+              errEl.classList.remove('hidden');
+              document.getElementById('input-elim-prize').focus();
+              return;
+            }
+            prizeVal = Math.round(Number(prizeStr));
+          }
+
           session.timeline.push({
             type: 'hand',
             level: session.level,
@@ -1782,14 +1884,17 @@
             prevStack,
             newStack,
             bb: session.bb,
+            elimReason: isEliminated ? handFlow.elimReason : '',
             time: formatTimeNow(),
           });
 
           session.currentStack = newStack;
 
-          // If busted (LOSE with 0 chips left), close the session and return to Home
-          if (handFlow.result === 'lose' && newStack === 0) {
+          // If busted (LOSE with 0 chips left), record elimination details, close session, and return to Home
+          if (isEliminated) {
             session.busted = true;
+            session.elimReason = handFlow.elimReason;
+            session.prize = prizeVal;
             touchActiveSession();
             closeModal('modal-hand');
             activeSessionId = null;
@@ -1801,6 +1906,8 @@
           }
 
           session.busted = false;
+          session.elimReason = '';
+          session.prize = 0;
           touchActiveSession();
           renderGameDashboard();
           closeModal('modal-hand');
@@ -1814,10 +1921,12 @@
           'modal-edit-stack',
           'modal-edit-blinds',
           'modal-edit-avg',
+          'modal-delete-session',
         ].forEach((modalId) => {
           const backdrop = document.getElementById(modalId);
           backdrop.addEventListener('click', (e) => {
             if (e.target === backdrop) {
+              if (modalId === 'modal-delete-session') pendingDeleteSessionId = null;
               closeModal(modalId);
             }
           });
@@ -1829,12 +1938,11 @@
       // =========================================================
       function init() {
         loadStorage();
-        buildHandGrid();
         bindEvents();
         renderScreen();
       }
 
-      document.addEventListener('DOMContentLoaded', init);
+      init();
     })();
   </script>
 </body>
