@@ -1639,7 +1639,7 @@
           }
 
           const savedActiveId = localStorage.getItem(ACTIVE_ID_KEY);
-          if (savedActiveId && sessions.some((s) => s.id === savedActiveId)) {
+          if (savedActiveId && sessions.some((s) => s.id === savedActiveId && !s.deleted)) {
             activeSessionId = savedActiveId;
             currentScreen = 'game';
           } else {
@@ -1755,6 +1755,7 @@
         const lastHandCounts = { Cooler: 0, Flip: 0, 'Blinded Down': 0, Mistake: 0 };
 
         records.forEach((rec) => {
+          if (rec.deleted) return;
           const m = getRecordMetrics(rec);
           totalBuyIn += m.buyIn;
           totalEarnings += m.earnings;
@@ -1775,7 +1776,7 @@
           }
         });
 
-        const totalCount = records.length;
+        const totalCount = tournCount + cashCount;
         const avgRoiDenom = totalBuyIn + totalExpenses;
         const avgRoi = avgRoiDenom > 0 ? (totalProfit / avgRoiDenom) * 100 : 0;
         const tournRoi = tournBuyIn > 0 ? ((tournEarnings - tournBuyIn) / tournBuyIn) * 100 : 0;
@@ -1802,7 +1803,7 @@
 
       function getActiveSession() {
         if (!activeSessionId) return null;
-        return sessions.find((s) => s.id === activeSessionId) || null;
+        return sessions.find((s) => s.id === activeSessionId && !s.deleted) || null;
       }
 
       function touchActiveSession() {
@@ -1897,7 +1898,7 @@
       }
 
       // =========================================================
-      // GOOGLE DRIVE SYNC HELPERS
+      // GOOGLE DRIVE SYNC HELPERS (WITH TOMBSTONE DELETE SUPPORT)
       // =========================================================
       function mergeById(localList, remoteList) {
         const map = new Map();
@@ -1907,7 +1908,7 @@
         (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
           if (!item || !item.id) return;
           const existing = map.get(item.id);
-          if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+          if (!existing || (item.updatedAt || 0) > (existing.updatedAt || 0)) {
             map.set(item.id, item);
           }
         });
@@ -2046,7 +2047,8 @@
       function renderHomeBankrollSummary() {
         const el = document.getElementById('home-bankroll-summary');
         if (!el) return;
-        const stats = computeBankrollStats(bankrollRecords);
+        const activeRecords = bankrollRecords.filter((r) => !r.deleted);
+        const stats = computeBankrollStats(activeRecords);
         const profitColor = stats.totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400';
         el.innerHTML = `<span class="${profitColor}">${formatGBP(stats.totalProfit, true)}</span> • ${stats.totalCount} records • ROI ${stats.avgRoi.toFixed(0)}%`;
       }
@@ -2068,10 +2070,12 @@
         const emptyEl = document.getElementById('home-sessions-empty');
         const countEl = document.getElementById('home-sessions-count');
 
-        countEl.textContent = String(sessions.length);
+        const activeSessions = sessions.filter((s) => !s.deleted);
+
+        countEl.textContent = String(activeSessions.length);
         listEl.innerHTML = '';
 
-        if (!sessions.length) {
+        if (!activeSessions.length) {
           emptyEl.classList.remove('hidden');
           listEl.classList.add('hidden');
           return;
@@ -2080,7 +2084,7 @@
         emptyEl.classList.add('hidden');
         listEl.classList.remove('hidden');
 
-        const sorted = [...sessions].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        const sorted = [...activeSessions].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
         sorted.forEach((sess) => {
           const isCash = sess.mode === 'Cash Game';
@@ -2385,6 +2389,7 @@
 
         return bankrollRecords
           .filter((rec) => {
+            if (rec.deleted) return false;
             if (brFilter.type === 'tournament' && rec.type !== 'tournament') return false;
             if (brFilter.type === 'cash' && rec.type !== 'cash') return false;
             if (brFilter.range === '30d' || brFilter.range === '7d') {
@@ -3014,6 +3019,7 @@
               rank: 0,
               entry: 0,
               lastHand: '',
+              deleted: false,
               updatedAt: Date.now(),
             };
           } else {
@@ -3040,6 +3046,7 @@
               rank: Math.round(Number(document.getElementById('br-in-rank').value) || 0),
               entry: Math.round(Number(document.getElementById('br-in-entry').value) || 0),
               lastHand: brFormState.lastHand || '',
+              deleted: false,
               updatedAt: Date.now(),
             };
           }
@@ -3059,7 +3066,7 @@
           showToast('Record saved');
         });
 
-        // Confirm Delete Bankroll Record
+        // Confirm Delete Bankroll Record (Soft-delete tombstone for Drive sync)
         document.getElementById('btn-del-br-close').addEventListener('click', () => {
           pendingDeleteBrId = null;
           closeModal('modal-delete-br');
@@ -3070,7 +3077,11 @@
         });
         document.getElementById('btn-del-br-confirm').addEventListener('click', () => {
           if (pendingDeleteBrId) {
-            bankrollRecords = bankrollRecords.filter((r) => r.id !== pendingDeleteBrId);
+            const target = bankrollRecords.find((r) => r.id === pendingDeleteBrId);
+            if (target) {
+              target.deleted = true;
+              target.updatedAt = Date.now();
+            }
             pendingDeleteBrId = null;
             saveStorage();
             renderBankrollScreen();
@@ -3192,6 +3203,7 @@
             busted: false,
             elimReason: '',
             prize: 0,
+            deleted: false,
             timeline: [],
             createdAt: Date.now(),
             updatedAt: Date.now(),
@@ -3423,7 +3435,7 @@
         document.getElementById('btn-action-win').addEventListener('click', () => openHandFlow('win'));
         document.getElementById('btn-action-lose').addEventListener('click', () => openHandFlow('lose'));
 
-        // Home Screen: Confirm Delete Session Modal
+        // Home Screen: Confirm Delete Session Modal (Soft-delete tombstone for Drive sync)
         document.getElementById('btn-del-sess-close').addEventListener('click', () => {
           pendingDeleteSessionId = null;
           closeModal('modal-delete-session');
@@ -3434,7 +3446,11 @@
         });
         document.getElementById('btn-del-sess-confirm').addEventListener('click', () => {
           if (pendingDeleteSessionId) {
-            sessions = sessions.filter((s) => s.id !== pendingDeleteSessionId);
+            const target = sessions.find((s) => s.id === pendingDeleteSessionId);
+            if (target) {
+              target.deleted = true;
+              target.updatedAt = Date.now();
+            }
             if (activeSessionId === pendingDeleteSessionId) activeSessionId = null;
             pendingDeleteSessionId = null;
             saveStorage();
