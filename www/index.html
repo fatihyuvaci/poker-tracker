@@ -124,9 +124,21 @@
     <!-- ========================================================= -->
     <!-- SCREEN 1: HOME (MODE SELECT + SAVED SESSIONS)             -->
     <!-- ========================================================= -->
-    <section id="screen-home" class="flex-1 flex flex-col px-4 pt-8 pb-8">
+    <section id="screen-home" class="flex-1 flex flex-col px-4 pt-6 pb-8">
+      <!-- Top Sync Pill -->
+      <div class="flex items-center justify-end mb-2">
+        <button
+          id="btn-home-sync"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-[11px] font-bold text-slate-300 transition-colors"
+        >
+          <span id="home-sync-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="home-sync-label">Drive Sync</span>
+        </button>
+      </div>
+
       <!-- App Header -->
-      <div class="text-center mb-7">
+      <div class="text-center mb-6">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-amber-500/10 border border-emerald-500/30 mb-3 shadow-lg shadow-emerald-950/30">
           <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C9.5 6.2 4 9.5 4 14.2 4 17 6.1 19 8.5 19c1.3 0 2.4-.6 3.1-1.5-.1 1.6-.6 3.1-1.6 4.5h4c-1-1.4-1.5-2.9-1.6-4.5.7.9 1.8 1.5 3.1 1.5 2.4 0 4.5-2 4.5-4.8C20 9.5 14.5 6.2 12 2z" />
@@ -136,11 +148,11 @@
       </div>
 
       <!-- Mode Selection Buttons -->
-      <div class="grid grid-cols-2 gap-3 mb-7">
+      <div class="grid grid-cols-2 gap-3 mb-3">
         <button
           id="btn-mode-tournament"
           type="button"
-          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-amber-500/50 transition-all text-center flex flex-col items-center justify-center gap-3 min-h-[112px] active:scale-[0.98]"
+          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-amber-500/50 transition-all text-center flex flex-col items-center justify-center gap-3 min-h-[108px] active:scale-[0.98]"
         >
           <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -153,7 +165,7 @@
         <button
           id="btn-mode-cash"
           type="button"
-          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-emerald-500/50 transition-all text-center flex flex-col items-center justify-center gap-3 min-h-[112px] active:scale-[0.98]"
+          class="group p-4 rounded-2xl bg-poker-card hover:bg-poker-elevated border border-poker-border hover:border-emerald-500/50 transition-all text-center flex flex-col items-center justify-center gap-3 min-h-[108px] active:scale-[0.98]"
         >
           <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -163,6 +175,28 @@
           <div class="text-sm font-extrabold text-white group-hover:text-emerald-300 transition-colors">Cash Game</div>
         </button>
       </div>
+
+      <!-- Bankroll Management Entry Card -->
+      <button
+        id="btn-open-bankroll"
+        type="button"
+        class="w-full p-4 mb-6 rounded-2xl bg-gradient-to-r from-poker-card to-poker-surface hover:from-poker-elevated hover:to-poker-card border border-poker-border hover:border-sky-500/50 transition-all flex items-center justify-between gap-3 active:scale-[0.99]"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </div>
+          <div class="text-left min-w-0">
+            <div class="text-sm font-extrabold text-white">Bankroll Management</div>
+            <div id="home-bankroll-summary" class="text-xs font-bold text-slate-400 tabular-nums truncate mt-0.5">—</div>
+          </div>
+        </div>
+        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
 
       <!-- Saved Sessions Section -->
       <div class="flex-1 flex flex-col">
@@ -396,6 +430,141 @@
 
         <div id="timeline-container" class="relative pl-5 border-l-2 border-poker-border space-y-2.5 pb-4"></div>
       </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 4: BANKROLL MANAGEMENT                             -->
+    <!-- ========================================================= -->
+    <section id="screen-bankroll" class="hidden flex-1 flex flex-col px-3.5 pt-3 pb-8">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between gap-2 mb-3.5">
+        <button
+          id="btn-br-home"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-xs font-bold text-slate-200 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Home
+        </button>
+
+        <h2 class="text-sm font-black text-white tracking-tight">Bankroll</h2>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            id="btn-br-sync"
+            type="button"
+            class="p-2 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-slate-300 relative"
+            aria-label="Google Drive Sync"
+            title="Google Drive Sync"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="br-sync-dot" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+          </button>
+
+          <button
+            id="btn-br-add"
+            type="button"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shrink-0"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Row 1: Type (All | Tournament | Cash Game) -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-poker-surface border border-poker-border mb-2">
+        <button type="button" data-br-type="all" class="br-type-btn py-2 rounded-lg text-xs font-extrabold transition-colors bg-poker-elevated text-white">All</button>
+        <button type="button" data-br-type="tournament" class="br-type-btn py-2 rounded-lg text-xs font-bold transition-colors text-slate-400 hover:text-white">Tournament</button>
+        <button type="button" data-br-type="cash" class="br-type-btn py-2 rounded-lg text-xs font-bold transition-colors text-slate-400 hover:text-white">Cash Game</button>
+      </div>
+
+      <!-- Filter Row 2: Date Range -->
+      <div class="grid grid-cols-4 gap-1.5 mb-2">
+        <button type="button" data-br-range="all" class="br-range-btn py-1.5 rounded-lg text-[11px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300">All Time</button>
+        <button type="button" data-br-range="30d" class="br-range-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">30 Days</button>
+        <button type="button" data-br-range="7d" class="br-range-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">7 Days</button>
+        <button type="button" data-br-range="custom" class="br-range-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">Custom</button>
+      </div>
+
+      <!-- Custom Date Range Picker -->
+      <div id="br-custom-dates" class="hidden grid grid-cols-2 gap-2 mb-3 p-2.5 rounded-xl bg-poker-surface border border-poker-border">
+        <div>
+          <label for="br-date-from" class="block text-[10px] font-bold text-slate-400 uppercase mb-1">From</label>
+          <input id="br-date-from" type="date" class="w-full px-2.5 py-2 rounded-lg bg-poker-card border border-poker-border text-xs font-semibold text-white focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label for="br-date-to" class="block text-[10px] font-bold text-slate-400 uppercase mb-1">To</label>
+          <input id="br-date-to" type="date" class="w-full px-2.5 py-2 rounded-lg bg-poker-card border border-poker-border text-xs font-semibold text-white focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+
+      <!-- Hero Profit Card -->
+      <div class="p-4 rounded-2xl bg-gradient-to-b from-poker-card to-poker-surface border border-poker-border text-center mb-2.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 mb-1">Total Profit (GBP)</div>
+        <div id="br-stat-profit" class="text-3xl font-black tracking-tight tabular-nums text-white">£0.00</div>
+        <div id="br-stat-sub" class="text-[11px] font-semibold text-slate-400 mt-1.5 tabular-nums">0 games • Buy-Ins £0.00 • Expenses £0.00</div>
+      </div>
+
+      <!-- Metrics Grid (6 KPIs) -->
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border text-center">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Avg ROI</div>
+          <div id="br-stat-avg-roi" class="text-sm font-black tabular-nums mt-0.5 text-white">0%</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border text-center">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Tourn ROI</div>
+          <div id="br-stat-tourn-roi" class="text-sm font-black tabular-nums mt-0.5 text-white">0%</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border text-center">
+          <div id="br-stat-itm-label" class="text-[10px] font-bold text-slate-400 uppercase">ITM %</div>
+          <div id="br-stat-itm" class="text-sm font-black tabular-nums mt-0.5 text-amber-400">0%</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border text-center">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Earnings</div>
+          <div id="br-stat-earnings" class="text-sm font-black tabular-nums mt-0.5 text-emerald-400">£0.00</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border text-center">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Avg Buy-In</div>
+          <div id="br-stat-avg-buyin" class="text-sm font-black tabular-nums mt-0.5 text-white">£0.00</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border text-center">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Expenses</div>
+          <div id="br-stat-expenses" class="text-sm font-black tabular-nums mt-0.5 text-rose-400">£0.00</div>
+        </div>
+      </div>
+
+      <!-- Last Hand Breakdown Strip -->
+      <div id="br-lasthand-strip" class="hidden p-2.5 rounded-xl bg-poker-surface border border-poker-border mb-3">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Elimination Breakdown</div>
+        <div id="br-lasthand-grid" class="grid grid-cols-4 gap-1.5 text-center"></div>
+      </div>
+
+      <!-- Records List Header -->
+      <div class="flex items-center justify-between mb-2.5 px-0.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Records</h3>
+        <span id="br-records-count" class="text-[11px] font-bold text-slate-500 tabular-nums">0</span>
+      </div>
+
+      <div id="br-records-empty" class="hidden py-10 px-4 rounded-2xl bg-poker-surface/60 border border-dashed border-poker-border text-center">
+        <p class="text-xs font-semibold text-slate-400">No records in this filter</p>
+      </div>
+
+      <div id="br-records-list" class="space-y-2"></div>
+
+      <button
+        id="btn-br-load-more"
+        type="button"
+        class="hidden w-full mt-3 py-2.5 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-xs font-bold text-slate-300"
+      >
+        Show More Records
+      </button>
     </section>
 
   </div>
@@ -787,6 +956,252 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 7: ADD / EDIT BANKROLL RECORD                       -->
+  <!-- ========================================================= -->
+  <div id="modal-br-entry" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center pt-3 px-2 pb-2 sm:p-4 modal-backdrop">
+    <div class="w-full max-w-[460px] bg-poker-surface border border-poker-border rounded-2xl shadow-2xl overflow-hidden modal-panel max-h-[92vh] flex flex-col">
+      <div class="px-4 py-3.5 border-b border-poker-border flex items-center justify-between bg-poker-card/70">
+        <h3 id="br-entry-title" class="text-sm font-bold text-white">Add Bankroll Record</h3>
+        <button id="btn-br-entry-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-poker-elevated" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-br-entry" class="p-4 space-y-3.5 overflow-y-auto" novalidate>
+        <div id="br-entry-error" class="hidden p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium"></div>
+
+        <!-- Record Type Toggle -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-poker-bg border border-poker-border">
+          <button type="button" id="br-form-type-tourn" class="py-2 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">Tournament</button>
+          <button type="button" id="br-form-type-cash" class="py-2 rounded-lg text-xs font-bold text-slate-400 border border-transparent">Cash Game</button>
+        </div>
+
+        <!-- Date & Online/In-Person -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="br-in-date" class="block text-[11px] font-semibold text-slate-300 mb-1">Date *</label>
+            <input id="br-in-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-xs font-bold focus:outline-none" />
+          </div>
+          <div>
+            <span class="block text-[11px] font-semibold text-slate-300 mb-1">Format</span>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-poker-card border border-poker-border h-[38px]">
+              <button type="button" id="br-fmt-online" class="rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300">Online</button>
+              <button type="button" id="br-fmt-live" class="rounded-lg text-[11px] font-bold text-slate-400">In-Person</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location & Tournament / Stakes -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="br-in-location" class="block text-[11px] font-semibold text-slate-300 mb-1">Location *</label>
+            <input id="br-in-location" type="text" autocomplete="off" required class="w-full px-3 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-xs font-semibold focus:outline-none" />
+          </div>
+          <div id="br-wrap-tournament">
+            <label for="br-in-tournament" class="block text-[11px] font-semibold text-slate-300 mb-1">Tournament</label>
+            <input id="br-in-tournament" type="text" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-xs font-semibold focus:outline-none" />
+          </div>
+          <div id="br-wrap-stakes" class="hidden">
+            <label for="br-in-stakes" class="block text-[11px] font-semibold text-slate-300 mb-1">Stakes</label>
+            <input id="br-in-stakes" type="text" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-xs font-semibold focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Currency Selector (GBP / USD) -->
+        <div class="p-3 rounded-xl bg-poker-card/70 border border-poker-border space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-300">Currency</span>
+            <div class="flex items-center gap-1.5">
+              <span id="br-fx-info" class="hidden text-[10px] font-bold text-sky-400 tabular-nums">1 USD = £0.79</span>
+              <div class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-poker-bg border border-poker-border">
+                <button type="button" id="br-curr-gbp" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300">GBP £</button>
+                <button type="button" id="br-curr-usd" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400">USD $</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tournament Financial Inputs -->
+          <div id="br-tourn-money" class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="br-in-buyin" class="block text-[10px] font-semibold text-slate-400 mb-1">Buy-In *</label>
+              <input id="br-in-buyin" type="number" step="0.01" inputmode="decimal" min="0" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-bg border border-poker-border focus:border-emerald-500 text-white text-sm font-bold text-center tabular-nums focus:outline-none" />
+            </div>
+            <div>
+              <label for="br-in-prize" class="block text-[10px] font-semibold text-slate-400 mb-1">Prize</label>
+              <input id="br-in-prize" type="number" step="0.01" inputmode="decimal" min="0" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-bg border border-poker-border focus:border-emerald-500 text-white text-sm font-bold text-center tabular-nums focus:outline-none" />
+            </div>
+            <div>
+              <label for="br-in-bounty" class="block text-[10px] font-semibold text-slate-400 mb-1">Bounty</label>
+              <input id="br-in-bounty" type="number" step="0.01" inputmode="decimal" min="0" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-bg border border-poker-border focus:border-emerald-500 text-white text-sm font-bold text-center tabular-nums focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Cash Game Financial Inputs -->
+          <div id="br-cash-money" class="hidden grid grid-cols-2 gap-2">
+            <div>
+              <label for="br-in-cash-buyin" class="block text-[10px] font-semibold text-slate-400 mb-1">Buy-In *</label>
+              <input id="br-in-cash-buyin" type="number" step="0.01" inputmode="decimal" min="0" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-bg border border-poker-border focus:border-emerald-500 text-white text-sm font-bold text-center tabular-nums focus:outline-none" />
+            </div>
+            <div>
+              <label for="br-in-cashout" class="block text-[10px] font-semibold text-slate-400 mb-1">Cash-Out *</label>
+              <input id="br-in-cashout" type="number" step="0.01" inputmode="decimal" min="0" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-bg border border-poker-border focus:border-emerald-500 text-white text-sm font-bold text-center tabular-nums focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Converted GBP Preview + Auto W/L -->
+          <div id="br-money-preview" class="flex items-center justify-between text-[11px] pt-1 border-t border-poker-border/60 tabular-nums">
+            <span id="br-preview-gbp" class="text-slate-400">Net: £0.00</span>
+            <span id="br-preview-wl" class="px-2 py-0.5 rounded font-extrabold text-[10px] bg-slate-800 text-slate-300">—</span>
+          </div>
+        </div>
+
+        <!-- Tournament Rank & Total Entry -->
+        <div id="br-tourn-rank-row" class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="br-in-rank" class="block text-[10px] font-semibold text-slate-400 mb-1">Finished Place</label>
+            <input id="br-in-rank" type="number" inputmode="numeric" min="1" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-sm font-bold text-center tabular-nums focus:outline-none" />
+          </div>
+          <div>
+            <label for="br-in-entry" class="block text-[10px] font-semibold text-slate-400 mb-1">Total Entry</label>
+            <input id="br-in-entry" type="number" inputmode="numeric" min="1" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-sm font-bold text-center tabular-nums focus:outline-none" />
+          </div>
+          <div>
+            <span class="block text-[10px] font-semibold text-slate-400 mb-1">% Rank</span>
+            <div id="br-pct-rank-preview" class="w-full px-2.5 py-2.5 rounded-xl bg-poker-bg border border-poker-border text-amber-400 text-sm font-extrabold text-center tabular-nums">—</div>
+          </div>
+        </div>
+
+        <!-- Food & Travel Expenses -->
+        <div>
+          <label for="br-in-expenses" class="block text-[11px] font-semibold text-slate-300 mb-1">Food &amp; Travel Expenses</label>
+          <input id="br-in-expenses" type="number" step="0.01" inputmode="decimal" min="0" class="w-full px-3 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-emerald-500 text-white text-sm font-bold tabular-nums focus:outline-none" />
+        </div>
+
+        <!-- Last Hand (Tournament Only) -->
+        <div id="br-tourn-lasthand-row">
+          <span class="block text-[11px] font-semibold text-slate-300 mb-1.5">Last Hand</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-br-lh="Cooler" class="br-lh-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300">Cooler</button>
+            <button type="button" data-br-lh="Flip" class="br-lh-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300">Flip</button>
+            <button type="button" data-br-lh="Blinded Down" class="br-lh-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300">Blinded Down</button>
+            <button type="button" data-br-lh="Mistake" class="br-lh-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300">Mistake</button>
+          </div>
+        </div>
+
+        <div class="pt-1 flex gap-2.5">
+          <button id="btn-br-entry-cancel" type="button" class="flex-1 py-3 rounded-xl bg-poker-card border border-poker-border text-slate-300 text-sm font-semibold">Cancel</button>
+          <button id="btn-br-entry-save" type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: CONFIRM DELETE BANKROLL RECORD                   -->
+  <!-- ========================================================= -->
+  <div id="modal-delete-br" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-[340px] bg-poker-surface border border-poker-border rounded-2xl shadow-2xl overflow-hidden modal-panel">
+      <div class="px-5 py-4 border-b border-poker-border flex items-center justify-between bg-poker-card/70">
+        <h3 class="text-sm font-bold text-white">Delete Record</h3>
+        <button id="btn-del-br-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Are you sure you want to delete this bankroll record?
+        </p>
+        <div class="flex gap-2.5">
+          <button id="btn-del-br-cancel" type="button" class="flex-1 py-3 rounded-xl bg-poker-card border border-poker-border text-slate-300 text-sm font-semibold">Cancel</button>
+          <button id="btn-del-br-confirm" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 9: GOOGLE DRIVE CLOUD SYNC (fyuvaci@gmail.com)      -->
+  <!-- ========================================================= -->
+  <div id="modal-drive-sync" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-[420px] bg-poker-surface border border-poker-border rounded-2xl shadow-2xl overflow-hidden modal-panel">
+      <div class="px-5 py-4 border-b border-poker-border flex items-center justify-between bg-poker-card/70">
+        <div>
+          <h3 class="text-sm font-bold text-white">Google Drive Sync</h3>
+          <p class="text-[11px] text-slate-400">fyuvaci@gmail.com</p>
+        </div>
+        <button id="btn-sync-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="sync-status-box" class="p-3 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-semibold">Status</span>
+          <span id="sync-status-text" class="font-bold text-slate-200">Not connected</span>
+        </div>
+
+        <div>
+          <label for="input-sync-url" class="block text-xs font-semibold text-slate-300 mb-1.5">Google Apps Script Web App URL</label>
+          <input
+            id="input-sync-url"
+            type="url"
+            autocomplete="off"
+            class="w-full px-3 py-2.5 rounded-xl bg-poker-card border border-poker-border focus:border-sky-500 text-white text-xs font-mono focus:outline-none"
+          />
+        </div>
+
+        <label class="flex items-center justify-between p-3 rounded-xl bg-poker-card border border-poker-border cursor-pointer">
+          <span class="text-xs font-semibold text-slate-200">Auto-Sync on Changes</span>
+          <input id="input-sync-auto" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+        </label>
+
+        <div class="space-y-2">
+          <button
+            id="btn-sync-now"
+            type="button"
+            class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-colors"
+          >
+            Sync Now (Merge &amp; Backup)
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="btn-sync-push"
+              type="button"
+              class="py-2.5 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-xs font-bold text-sky-300"
+            >
+              Upload to Drive
+            </button>
+            <button
+              id="btn-sync-pull"
+              type="button"
+              class="py-2.5 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border text-xs font-bold text-amber-300"
+            >
+              Restore from Drive
+            </button>
+          </div>
+        </div>
+
+        <!-- Local JSON Export / Import Fallback -->
+        <div class="pt-3 border-t border-poker-border flex items-center justify-between gap-2">
+          <button id="btn-export-json" type="button" class="flex-1 py-2 rounded-lg bg-poker-bg border border-poker-border text-[11px] font-bold text-slate-300 hover:text-white">
+            Export JSON
+          </button>
+          <button id="btn-import-json" type="button" class="flex-1 py-2 rounded-lg bg-poker-bg border border-poker-border text-[11px] font-bold text-slate-300 hover:text-white">
+            Import JSON
+          </button>
+          <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-poker-elevated border border-poker-border text-xs font-semibold text-white shadow-xl"></div>
 
@@ -799,13 +1214,384 @@
 
       const SESSIONS_KEY = 'poker_stack_tracker_sessions_v2';
       const ACTIVE_ID_KEY = 'poker_stack_tracker_active_id_v2';
+      const BANKROLL_KEY = 'poker_stack_tracker_bankroll_v1';
+      const SYNC_CONFIG_KEY = 'poker_stack_tracker_sync_v1';
+      const FX_CACHE_KEY = 'poker_stack_tracker_fx_usd_gbp_v1';
       const BB_MULTIPLIERS = [2.2, 3.5, 7, 8, 12];
 
       let sessions = [];
+      let bankrollRecords = [];
+      let syncConfig = { url: '', autoSync: true, lastSyncAt: 0 };
+      let usdToGbpRate = 0.79;
       let activeSessionId = null;
       let pendingDeleteSessionId = null;
-      let currentScreen = 'home'; // 'home' | 'setup' | 'game'
+      let pendingDeleteBrId = null;
+      let editingBrId = null;
+      let currentScreen = 'home'; // 'home' | 'setup' | 'game' | 'bankroll'
       let setupMode = 'Tournament'; // 'Tournament' | 'Cash Game'
+
+      // Bankroll filter & form state
+      let brFilter = { type: 'all', range: 'all', from: '', to: '', visibleLimit: 30 };
+      let brFormState = { type: 'tournament', format: 'Online', currency: 'GBP', lastHand: '' };
+      let autoSyncTimer = null;
+      let isSyncing = false;
+
+      // Historical tournament records from Poker records.xlsx
+      // Tuple: [date, location, tournament, buyIn, rank, entry, prize, bounty, expenses, lastHand]
+      const SEED_RECORDS_RAW = [
+        ['2026-05-25','Genting stratford','Prestige Satellite',40,10,90,240,0,50,''],
+        ['2026-05-28','Pokerstars','Online',1.64,75,81,0,0,0,''],
+        ['2026-05-28','Pokerstars','Online',1.64,173,400,0,0,0,''],
+        ['2026-05-28','Genting stratford','Prestige Main event',240,11,16,0,0,0,''],
+        ['2026-05-29','Pokerstars','Online',2.45,286,290,0,0,0,''],
+        ['2026-05-29','Pokerstars','Online',0.42,41,51,0,0,0,''],
+        ['2026-05-29','Pokerstars','Online',4.10,223,471,0,0,0,''],
+        ['2026-05-30','Pokerstars','Online',0.25,42,94,0,0,0,''],
+        ['2026-05-30','Pokerstars','Online',0.25,16,162,0,0,0,''],
+        ['2026-05-31','Pokerstars','Online',0.25,39,81,0,0,0,''],
+        ['2026-06-01','Pokerstars','Online',0.42,137,427,0,0,0,''],
+        ['2026-06-02','Pokerstars','Online',0.82,27,29,0,0,0,''],
+        ['2026-06-02','Pokerstars','Online',2.45,120,410,0,0,0,''],
+        ['2026-06-02','Pokerstars','Online',1.64,29,118,0,0,0,''],
+        ['2026-06-04','Pokerstars','Online',3.27,23,546,10.70,0,0,''],
+        ['2026-06-04','Pokerstars','Online',3.27,340,402,0,0,0,''],
+        ['2026-06-04','Pokerstars','Online',0.82,282,820,0,0.47,0,''],
+        ['2026-06-05','Pokerstars','Online',8.17,173,214,0,0,0,''],
+        ['2026-06-05','Pokerstars','Online',1.64,51,89,0,0,0,''],
+        ['2026-06-07','Pokerstars','Online',0.82,33,233,1.66,0,0,''],
+        ['2026-06-07','Pokerstars','Online',0.82,143,201,0,0,0,''],
+        ['2026-06-08','Pokerstars','Online',0.42,155,311,0,0.34,0,''],
+        ['2026-06-08','Pokerstars','Online',1.64,138,299,0,0,0,''],
+        ['2026-06-08','Pokerstars','Online',3.27,209,463,0,2.62,0,''],
+        ['2026-06-08','Pokerstars','Online',1.64,28,90,0,0,0,''],
+        ['2026-06-09','Pokerstars','Online',2.45,67,1127,3.44,4.62,0,''],
+        ['2026-06-10','Pokerstars','Online',2.45,445,551,0,0,0,''],
+        ['2026-06-12','Pokerstars','Online',1.64,327,511,0,0,0,''],
+        ['2026-06-16','Pokerstars','Online',1.64,100,109,0,0,0,''],
+        ['2026-06-16','Pokerstars','Online',1.64,464,1280,0,0.50,0,''],
+        ['2026-06-16','Pokerstars','Online',3.27,82,444,0,2.00,0,''],
+        ['2026-06-17','Pokerstars','Online',0.82,20,22,0,0,0,''],
+        ['2026-06-18','Pokerstars','Online',0.42,42,81,0,0,0,''],
+        ['2026-06-19','Pokerstars','Online',3.78,86,99,0,0,0,''],
+        ['2026-06-19','Pokerstars','Online',3.27,221,288,0,0,0,''],
+        ['2026-06-19','Pokerstars','Online',0.82,99,172,0,1.51,0,''],
+        ['2026-06-19','Pokerstars','Online',0.82,49,237,0,0,0,''],
+        ['2026-06-20','Pokerstars','Online',1.64,33,63,0,0,0,''],
+        ['2026-06-20','Pokerstars','Online',0.82,4,9,0,0,0,''],
+        ['2026-06-20','Pokerstars','Online',0.82,44,146,0,2.27,0,''],
+        ['2026-06-20','Pokerstars','Online',2.45,169,1169,0,6.07,0,''],
+        ['2026-06-21','Pokerstars','Online',2.45,4,114,24.05,0,0,''],
+        ['2026-06-21','Pokerstars','Online',0.82,8,32,0,0,0,''],
+        ['2026-07-15','Genting stratford','BPS Satellite',40,26,30,0,0,15,''],
+        ['2026-07-15','Pokerstars','Online',4.10,800,1200,0,0,0,''],
+        ['2026-07-16','Pokerstars','Online',1.64,350,383,0,0,0,''],
+        ['2026-07-16','Pokerstars','Online',3.27,144,166,0,0,0,''],
+        ['2026-07-16','Pokerstars','Online',3.27,58,83,0,0,0,''],
+        ['2026-07-16','Pokerstars','Online',0.82,90,133,0,0,0,''],
+        ['2026-07-17','Pokerstars','Online',3.27,38,98,0,0,0,''],
+        ['2026-07-20','GG Poker','Online',2.98,49,620,7.64,0,0,''],
+        ['2026-07-21','GG Poker','Online',3.74,61,561,7.76,0,0,''],
+        ['2026-07-22','GG Poker','Online',1.64,2526,2953,0,0,0,''],
+        ['2026-07-22','GG Poker','Online',0.82,632,911,0,0,0,''],
+        ['2026-07-23','GG Poker','Online',0.82,323,415,0,0,0,''],
+        ['2026-07-23','GG Poker','Online',3.31,681,1073,0,0,0,''],
+        ['2026-07-24','Pokerstars','Online',0.82,40,120,0,0,0,''],
+        ['2026-07-25','GG Poker','Online',0.82,10,50,7.50,0,0,''],
+        ['2026-07-25','GG Poker','Online',0.82,32,37,0,0,0,''],
+        ['2026-07-25','GG Poker','Online',2.40,1752,2249,0,0,0,''],
+        ['2026-07-25','GG Poker','Online',0.82,706,911,0,0,0,''],
+        ['2026-07-25','GG Poker','Online',1.87,200,900,0,0,0,''],
+        ['2026-07-26','GG Poker','Online',0.82,843,896,0,0,0,''],
+        ['2026-07-26','GG Poker','Online',3.75,721,818,0,0,0,''],
+        ['2026-07-26','GG Poker','Online',0.82,1532,1811,0,0,0,''],
+        ['2026-07-26','GG Poker','Online',0.82,873,1039,0,0,0,''],
+        ['2026-07-26','Pokerstars','Online',1.64,349,442,0,0,0,''],
+        ['2026-07-26','GG Poker','Online',1.87,36,48,0,0,0,''],
+        ['2026-07-26','GG Poker','Online',7.50,468,754,0,0,0,''],
+        ['2026-07-26','GG Poker','Online',0.82,20,36,0,0,0,''],
+        ['2026-07-27','Pokerstars','Online',0.41,390,826,0,0,0,''],
+        ['2026-07-27','Pokerstars','Online',0.82,24,67,0,0,0,''],
+        ['2026-07-29','Pokerstars','Online',1.66,5,118,12.31,0,0,''],
+        ['2026-07-29','Pokerstars','Online',0.79,8,9,0,0,0,''],
+        ['2026-07-29','Pokerstars','Online',1.57,4,6,0,0,0,''],
+        ['2026-07-29','Pokerstars','Online',1.57,4,6,0,0,0,''],
+        ['2026-07-29','GG Poker','Online',0,1518,6109,0,0,0,''],
+        ['2026-07-30','Pokerstars','Online',1.57,5,6,0,0,0,''],
+        ['2026-07-30','Pokerstars','Online',1.57,4,6,0,0,0,''],
+        ['2026-07-31','Pokerstars','Online',0.79,2,9,1.82,0,0,''],
+        ['2026-07-31','Pokerstars','Online',0.79,2,9,1.82,0,0,''],
+        ['2026-07-31','Pokerstars','Online',1.57,2,6,5.27,0,0,''],
+        ['2026-07-31','Pokerstars','Online',0.37,7,9,0,0,0,''],
+        ['2026-07-31','Pokerstars','Online',0.79,7,9,0,0,0,''],
+        ['2026-07-31','Pokerstars','Online',1.57,4,6,0,0,0,''],
+        ['2026-07-31','Pokerstars','Online',1.57,6,9,0,0,0,''],
+        ['2026-07-31','Pokerstars','Online',0.74,17,32,0,0,0,''],
+        ['2026-07-31','Pokerstars','Online',2.48,570,1110,0,0,0,''],
+        ['2026-07-31','Pokerstars','Online',1.57,3,6,0,0,0,''],
+        ['2026-08-01','Pokerstars','Online',1.52,1,6,3.03,0,0,''],
+        ['2026-08-01','Pokerstars','Online',3.93,2,6,6.89,0,0,''],
+        ['2026-08-01','Pokerstars','Online',0.80,1,16,8.17,0,0,''],
+        ['2026-08-01','Pokerstars','Online',8.54,18,106,40.88,0,0,''],
+        ['2026-08-01','Pokerstars','Online',3.93,6,6,0,0,0,''],
+        ['2026-08-01','Pokerstars','Online',1.52,5,6,0,0,0,''],
+        ['2026-08-01','Pokerstars','Online',1.52,3,6,0,0,0,''],
+        ['2026-08-01','Pokerstars','Online',4.45,35,72,0,0,0,''],
+        ['2026-08-02','Pokerstars','Online',1.52,6,6,0,0,0,''],
+        ['2026-08-02','Pokerstars','Online',40.88,228,610,0,0,0,''],
+        ['2026-08-03','GG Poker','Online',0.39,1,4,1.57,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.52,2,6,3.42,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.57,1,6,5.12,0,0,''],
+        ['2026-08-03','Pokerstars','Online',3.93,1,6,12.79,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.57,6,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.57,6,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',3.93,6,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.52,5,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.57,5,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.57,4,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.52,3,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',1.57,3,6,0,0,0,''],
+        ['2026-08-03','Pokerstars','Online',2.48,423,861,0,0,0,''],
+        ['2026-08-04','Pokerstars','Online',1.57,2,6,2.76,0,0,''],
+        ['2026-08-04','Pokerstars','Online',7.85,5,6,0,0,0,''],
+        ['2026-08-04','Pokerstars','Online',1.57,7,9,0,0,0,''],
+        ['2026-08-04','Pokerstars','Online',4.45,16,21,0,0,0,''],
+        ['2026-08-04','Pokerstars','Online',3.93,4,6,0,0,0,''],
+        ['2026-08-04','Pokerstars','Online',4.14,4,6,0,0,0,''],
+        ['2026-08-04','Pokerstars','Online',1.57,2,6,0,0,0,''],
+        ['2026-08-05','GG Poker','Online',0.39,1,4,1.57,0,0,''],
+        ['2026-08-05','GG Poker','Online',1.57,1,6,7.85,0,0,''],
+        ['2026-08-05','Pokerstars','Online',1.57,4,6,0,0,0,''],
+        ['2026-08-06','GG Poker','Online',3.27,201,725,0,0,0,''],
+        ['2026-08-06','Genting stratford','Prestige satellite',40,25,30,0,0,3,''],
+        ['2026-08-07','GG Poker','Online',3.71,247,292,0,0,0,''],
+        ['2026-08-07','GG Poker','Online',1.85,1586,3108,0,0,0,''],
+        ['2026-08-08','GG Poker','Online',0.82,33,40,0,0,0,''],
+        ['2026-08-09','GG Poker','Online',0.37,1,4,1.57,0,0,''],
+        ['2026-08-09','GG Poker','Online',1.57,6,6,0,0,0,''],
+        ['2026-08-09','GG Poker','Online',2.23,633,1115,0,0,0,''],
+        ['2026-08-09','GG Poker','Online',0.82,54,100,0,0,0,''],
+        ['2026-08-09','GG Poker','Online',2.97,54,100,0,0,0,''],
+        ['2026-08-09','GG Poker','Online',1.86,1350,3160,0,0,0,''],
+        ['2026-08-10','GG Poker','Online',1.86,879,1370,0,0,0,''],
+        ['2026-08-10','GG Poker','Online',1.48,162,718,0,0,0,''],
+        ['2026-08-13','GG Poker','Online',0.82,3,21,1.11,0,0,''],
+        ['2026-08-13','GG Poker','Online',1.11,4,20,5.55,0,0,''],
+        ['2026-08-14','GG Poker','Online',2.40,500,700,0,0,0,''],
+        ['2026-08-15','GG Poker','Online',2.23,46,1268,10.25,0,0,''],
+        ['2026-08-15','GG Poker','Online',0.82,11,4602,14.23,9.73,0,''],
+        ['2026-08-15','GG Poker','Online',1.67,152,225,0,0,0,''],
+        ['2026-08-15','GG Poker','Online',2.23,447,735,0,0,0,''],
+        ['2026-08-15','GG Poker','Online',0.82,55,100,0,2.44,0,''],
+        ['2026-08-17','GG Poker','Online',1.84,1170,2079,0,0,0,''],
+        ['2026-08-17','Pokerstars','Online',1.64,5,9,0,0,0,''],
+        ['2026-08-17','Pokerstars','Online',1.62,104,191,0,0,0,''],
+        ['2026-08-17','GG Poker','Online',1.22,5,10,0,0,0,''],
+        ['2026-08-17','Pokerstars','Online',2.43,305,634,0,0,0,''],
+        ['2026-08-17','Pokerstars','Online',8.11,2153,4766,0,1.85,0,''],
+        ['2026-08-17','GG Poker','Online',2.40,279,699,0,0,0,''],
+        ['2026-08-17','GG Poker','Online',7.97,788,2538,0,0,0,''],
+        ['2026-08-18','Pokerstars','Online',1.20,1,149,8.13,0,0,''],
+        ['2026-08-18','Pokerstars','Online',3.69,6,6,0,0,0,''],
+        ['2026-08-18','Pokerstars','Online',1.64,5,6,0,0,0,''],
+        ['2026-08-18','Pokerstars','Online',8.13,40,60,0,0,0,''],
+        ['2026-08-19','GG Poker','Online',2.43,6,360,33.17,0,0,''],
+        ['2026-08-20','GG Poker','Online',1.64,196,204,0,0,0,''],
+        ['2026-08-20','GG Poker','Online',2.43,137,162,0,0,0,''],
+        ['2026-08-20','GG Poker','Online',5.87,72,95,0,0,0,''],
+        ['2026-08-20','GG Poker','Online',1.87,929,1450,0,0.37,0,''],
+        ['2026-08-20','GG Poker','Online',3.67,35,65,0,0,0,''],
+        ['2026-08-20','GG Poker','Online',3.67,29,93,0,0,0,''],
+        ['2026-08-20','GG Poker','Online',3.67,10,60,0,0,0,''],
+        ['2026-08-20','GG Poker','Online',0.82,4,45,0,0,0,''],
+        ['2026-08-21','Pokerstars','Online',4.03,1158,2587,0,0,0,''],
+        ['2026-08-21','Pokerstars','Online',1.61,912,2072,0,0,0,''],
+        ['2026-08-21','Pokerstars','Online',2.42,27,86,0,0,0,''],
+        ['2026-08-22','Pokerstars','Online',2.43,400,402,0,0,0,''],
+        ['2026-08-22','Pokerstars','Online',5.50,433,809,0,0,0,''],
+        ['2026-08-22','Pokerstars','Online',4.03,18,80,0,0,0,''],
+        ['2026-08-23','Pokerstars','Online',1.61,1527,2617,0,0,0,''],
+        ['2026-08-23','Pokerstars','Online',0.81,54,100,0,0,0,''],
+        ['2026-08-23','Pokerstars','Online',0.81,105,216,0,0,0,''],
+        ['2026-08-23','Pokerstars','Online',1.61,457,1505,0,0.81,0,''],
+        ['2026-08-23','Pokerstars','Online',0.81,145,670,0,0,0,''],
+        ['2026-08-25','Pokerstars','Online',1.61,7,227,5.78,0,0,''],
+        ['2026-08-25','Pokerstars','Online',1.61,54,100,0,0,0,''],
+        ['2026-08-25','Pokerstars','Online',1.61,54,100,0,0,0,''],
+        ['2026-08-25','Pokerstars','Online',1.61,54,100,0,0,0,''],
+        ['2026-08-25','Pokerstars','Online',1.61,54,100,0,0,0,''],
+        ['2026-08-26','Pokerstars','Online',1.61,69,135,0,0,0,''],
+        ['2026-08-28','Pokerstars','Online',1.61,50,370,3.86,0,0,''],
+        ['2026-08-28','Pokerstars','Online',1.61,126,264,0,0,0,''],
+        ['2026-09-02','Pokerstars','Online',2.43,1,6,3.26,0,0,''],
+        ['2026-09-02','Pokerstars','Online',2.43,87,1017,3.62,3.06,0,''],
+        ['2026-09-02','Pokerstars','Online',1.48,1,6,4.91,0,0,''],
+        ['2026-09-02','Pokerstars','Online',1.61,54,100,0,0,0,''],
+        ['2026-09-04','Pokerstars','Online',3.68,3,6,0,0,0,''],
+        ['2026-09-05','Pokerstars','Online',3.68,400,600,0,0,0,''],
+        ['2026-09-05','Pokerstars','Online',3.24,180,500,0,0,0,''],
+        ['2026-09-16','GG Poker','Online',3.24,400,1100,0,0,0,''],
+        ['2026-09-17','GG Poker','Online',3.24,1225,2449,0,0,0,''],
+        ['2026-09-17','GG Poker','Online',1.61,231,721,0,0,0,''],
+        ['2026-09-18','GG Poker','Online',4.03,7542,7891,0,0,0,''],
+        ['2026-09-18','GG Poker','Online',0.82,3604,4016,0,0,0,''],
+        ['2026-09-18','GG Poker','Online',2.43,132,148,0,0,0,''],
+        ['2026-09-18','GG Poker','Online',3.29,2212,2507,0,0,0,''],
+        ['2026-09-18','GG Poker','Online',1.61,891,1324,0,0,0,''],
+        ['2026-09-20','GG Poker','Online',2.43,10,1711,37.20,0,0,''],
+        ['2026-09-20','GG Poker','Online',1.87,2879,2910,0,0,0,''],
+        ['2026-09-20','GG Poker','Online',0.82,552,644,0,0,0,''],
+        ['2026-09-20','GG Poker','Online',4.11,1477,2074,0,0,0,''],
+        ['2026-09-21','GG Poker','Online',1.61,390,400,0,0,0,''],
+        ['2026-09-21','GG Poker','Online',3.29,1047,1471,0,0,0,''],
+        ['2026-09-21','GG Poker','Online',4.04,3470,8123,0,1.87,0,''],
+        ['2026-09-21','GG Poker','Online',2.40,907,2903,0,0.56,0,''],
+        ['2026-09-21','GG Poker','Online',1.61,60,368,0,0,0,''],
+        ['2026-09-22','GG Poker','Online',3.75,47,518,9.40,0,0,''],
+        ['2026-09-22','GG Poker','Online',3.30,2352,2522,0,0,0,''],
+        ['2026-09-22','GG Poker','Online',1.87,2052,3383,0,0,0,''],
+        ['2026-09-23','GG Poker','Online',1.88,1823,2811,0,0,0,''],
+        ['2026-09-25','GG Poker','Online',2.25,578,794,0,0,0,''],
+        ['2026-10-15','GG Poker','Online',2.20,270,3953,8.71,0,0,''],
+        ['2026-10-15','GG Poker','Online',2.25,1182,1343,0,0,0,''],
+        ['2026-10-15','GG Poker','Online',0.75,1076,1324,0,0,0,''],
+        ['2026-10-16','GG Poker','Online',0.75,699,1067,0,0,0,''],
+        ['2026-10-16','GG Poker','Online',0.75,596,952,0,0,0,''],
+        ['2026-10-16','GG Poker','Online',1.84,5568,9120,0,0,0,''],
+        ['2026-10-17','GG Poker','Online',0.78,2564,3129,0,0,0,''],
+        ['2026-10-17','GG Poker','Online',0.75,1097,1346,0,0,0,''],
+        ['2026-10-17','GG Poker','Online',1.84,3068,3977,0,0,0,''],
+        ['2026-10-17','GG Poker','Online',2.25,757,1533,0,0,0,''],
+        ['2026-10-19','GG Poker','Online',0.75,602,749,0,0,0,''],
+        ['2026-10-19','GG Poker','Online',1.50,507,891,0,0,0,''],
+        ['2026-10-19','GG Poker','Online',2.25,119,289,0,0,0,''],
+        ['2026-10-20','Genting stratford','Apat satellite',25,3,12,0,0,23,''],
+        ['2026-10-21','GG Poker','Online',1.84,22,1445,11.43,0,0,''],
+        ['2026-10-22','GG Poker','Online',0.75,1093,1158,0,0,0,''],
+        ['2026-10-22','GG Poker','Online',2.20,1359,1410,0,0,0,''],
+        ['2026-10-23','GG Poker','Online',3.00,18,780,14.11,0,0,''],
+        ['2026-10-23','GG Poker','Online',1.65,32,35,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,3,6,1.75,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,2,6,2.80,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,1,6,5.25,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,1,4,5.50,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.00,124,172,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',4.00,111,131,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,3,6,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,6,6,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,4,6,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',3.75,4,4,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,4,4,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,2,4,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',3.75,5,5,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',0.75,6,6,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,5,6,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,4,6,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,4,6,0,0,0,''],
+        ['2026-11-02','Pokerstars','Online',1.50,5,6,0,0,0,''],
+        ['2026-11-03','Pokerstars','Online',0.75,2,6,1.40,0,0,''],
+        ['2026-11-03','Pokerstars','Online',0.75,2,6,1.40,0,0,''],
+        ['2026-11-03','Pokerstars','Online',1.50,1,6,5.25,0,0,''],
+        ['2026-11-03','Pokerstars','Online',1.50,1,6,5.25,0,0,''],
+        ['2026-11-03','Pokerstars','Online',1.50,1,6,5.25,0,0,''],
+        ['2026-11-03','Pokerstars','Online',1.50,5,6,0,0,0,''],
+        ['2026-11-03','Pokerstars','Online',0.75,4,6,0,0,0,''],
+        ['2026-11-03','Pokerstars','Online',0.75,5,6,0,0,0,''],
+        ['2026-11-03','Pokerstars','Online',1.50,4,6,0,0,0,''],
+        ['2026-11-03','Pokerstars','Online',0.75,4,6,0,0,0,''],
+        ['2026-11-03','Pokerstars','Online',1.50,4,6,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',0.75,1,6,2.50,0,0,''],
+        ['2026-11-04','Pokerstars','Online',1.50,1,6,4.75,0,0,''],
+        ['2026-11-04','Pokerstars','Online',1.50,7,9,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',1.50,3,6,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',3.75,6,6,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',4.00,299,394,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',1.50,46,97,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',3.75,7,9,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',0.75,3,6,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',1.50,4,6,0,0,0,''],
+        ['2026-11-04','Pokerstars','Online',1.50,6,6,0,0,0,''],
+        ['2026-11-05','Grosvenor','Online',0.50,102,450,0,0.54,0,''],
+        ['2026-11-05','Grosvenor','Online',0.10,4,6,0,0,0,''],
+        ['2026-11-06','Grosvenor','Online',2.00,16,45,0,0,0,''],
+        ['2026-11-06','Grosvenor','Online',2.00,5,41,0,0,0,''],
+        ['2026-11-07','Pokerstars','Online',1.65,243,532,0,0,0,''],
+        ['2026-11-09','Grosvenor','Online',4.18,105,520,2.84,0,0,''],
+        ['2026-11-09','Grosvenor','Online',1.67,1,21,10.00,0,0,''],
+        ['2026-11-09','Grosvenor','Online',1.67,6,9,0,0,0,''],
+        ['2026-11-10','Grosvenor','Online',1.67,1,6,2.40,0,0,''],
+        ['2026-11-10','Grosvenor','Online',3.00,1,6,5.46,0,0,''],
+        ['2026-11-10','Grosvenor','Online',1.67,6,210,9.20,0,0,''],
+        ['2026-11-10','Grosvenor','Online',1.67,4,6,0,0,0,''],
+        ['2026-11-10','Grosvenor','Online',3.75,7,9,0,0,0,''],
+        ['2026-11-11','Pokerstars','Online',3.31,4,98,28.80,0,0,''],
+        ['2026-11-13','Pokerstars','Online',1.50,2,6,2.70,0,0,''],
+        ['2026-11-13','Pokerstars','Online',0.75,3,6,0,0,0,''],
+        ['2026-11-13','Pokerstars','Online',1.50,7,9,0,0,0,''],
+        ['2026-11-13','Pokerstars','Online',3.00,181,292,0,0,0,''],
+        ['2026-11-13','Pokerstars','Online',3.00,643,778,0,0,0,''],
+        ['2026-11-13','Pokerstars','Online',1.50,6,6,0,0,0,''],
+        ['2026-11-13','Pokerstars','Online',3.30,174,192,0,0,0,''],
+        ['2026-11-13','Pokerstars','Online',3.00,3,6,0,0,0,''],
+        ['2026-11-14','GG Poker','Online',3.30,1230,2640,0,0,0,''],
+        ['2026-11-14','GG Poker','Online',1.00,1,20,0,5.00,0,''],
+        ['2026-11-14','GG Poker','Online',5.00,1,20,0,30.00,0,''],
+        ['2026-11-14','GG Poker','Online',30.00,29,29,0,0,0,''],
+        ['2026-11-15','GG Poker','Online',3.75,888,1562,0,0,0,''],
+        ['2026-11-15','Pokerstars','Online',3.00,56,99,0,0,0,''],
+        ['2026-11-18','GG Poker','Online',3.75,331,511,0,0,0,''],
+        ['2026-11-20','GG Poker','Online',5.40,41,1978,19.50,11.25,0,''],
+        ['2026-11-23','GG Poker','Online',3.00,495,500,0,0,0,'Mistake'],
+        ['2026-11-23','GG Poker','Online',3.20,1895,3105,0,0.75,0,'Mistake'],
+        ['2026-11-23','GG Poker','Online',5.00,600,1100,0,0,0,'Cooler'],
+        ['2026-11-23','GG Poker','Online',3.20,750,1061,0,0,0,'Blinded Down'],
+        ['2026-11-24','Genting Stratford','BPS satellite',40,2,40,235,0,25,''],
+        ['2026-11-26','GG Poker','Online',5.40,224,894,0,2.50,0,''],
+        ['2026-11-26','GG Poker','Online',1.00,950,955,0,0,0,''],
+        ['2026-11-26','GG Poker','Online',2.50,413,1008,0,0.50,0,''],
+        ['2026-11-27','Genting stratford','BPS Main event',235,36,40,0,0,11,'Flip'],
+        ['2026-11-27','Genting stratford','BPS satellite',40,57,70,0,0,0,'Blinded Down'],
+        ['2026-11-27','GG Poker','Online',2.00,42,1693,9.00,0,0,''],
+        ['2026-11-27','GG Poker','Online',1.00,1354,1465,0,0,0,''],
+        ['2026-11-28','GG Poker','Online',2.50,631,1222,0,0.50,0,''],
+        ['2026-11-29','GG Poker','Online',5.40,10200,13200,0,0,0,'Blinded Down'],
+        ['2026-11-29','GG Poker','Online',5.50,6750,7300,0,0,0,''],
+        ['2026-11-29','GG Poker','Online',3.20,3561,5000,0,0,0,''],
+        ['2026-11-30','GG Poker','Online',2.50,10100,10417,0,0,0,''],
+        ['2026-11-30','GG Poker','Online',1.00,1160,1786,0,0,0,''],
+        ['2026-11-30','GG Poker','Online',2.50,2199,3400,0,0,0,''],
+        ['2026-12-01','GG Poker','Online',1.00,85,1181,2.20,0,0,''],
+        ['2026-12-01','GG Poker','Online',2.50,1120,1200,0,0,0,'Cooler'],
+        ['2026-12-02','Genting','Opener satellite',25,35,50,0,0,0,'Flip'],
+        ['2026-12-02','Genting','Opener satellite',25,36,55,0,0,20,'Blinded Down'],
+        ['2026-12-02','Genting','THM satellite',35,30,40,0,0,0,'Mistake'],
+      ];
+
+      function buildSeedRecords() {
+        const baseTs = Date.parse('2026-12-02T12:00:00Z');
+        return SEED_RECORDS_RAW.map((r, idx) => {
+          const [date, location, tournament, buyIn, rank, entry, prize, bounty, expenses, lastHand] = r;
+          const isOnline = String(tournament).toLowerCase() === 'online';
+          return {
+            id: 'seed_' + String(idx + 1).padStart(4, '0'),
+            type: 'tournament',
+            date,
+            location,
+            tournament,
+            stakes: '',
+            format: isOnline ? 'Online' : 'In-Person',
+            currency: 'GBP',
+            buyInGBP: Number(buyIn) || 0,
+            prizeGBP: Number(prize) || 0,
+            bountyGBP: Number(bounty) || 0,
+            cashOutGBP: 0,
+            expensesGBP: Number(expenses) || 0,
+            rank: Number(rank) || 0,
+            entry: Number(entry) || 0,
+            lastHand: lastHand || '',
+            updatedAt: baseTs + idx,
+          };
+        });
+      }
 
       // Transient state for the 2-step Hand Entry modal
       let handFlow = {
@@ -826,6 +1612,32 @@
           const raw = localStorage.getItem(SESSIONS_KEY);
           sessions = raw ? JSON.parse(raw) : [];
           if (!Array.isArray(sessions)) sessions = [];
+
+          const brRaw = localStorage.getItem(BANKROLL_KEY);
+          if (brRaw) {
+            const parsed = JSON.parse(brRaw);
+            bankrollRecords = Array.isArray(parsed) ? parsed : buildSeedRecords();
+          } else {
+            bankrollRecords = buildSeedRecords();
+            localStorage.setItem(BANKROLL_KEY, JSON.stringify(bankrollRecords));
+          }
+
+          const syncRaw = localStorage.getItem(SYNC_CONFIG_KEY);
+          if (syncRaw) {
+            const parsedSync = JSON.parse(syncRaw);
+            syncConfig = {
+              url: parsedSync.url || '',
+              autoSync: parsedSync.autoSync !== false,
+              lastSyncAt: parsedSync.lastSyncAt || 0,
+            };
+          }
+
+          const fxRaw = localStorage.getItem(FX_CACHE_KEY);
+          if (fxRaw) {
+            const fxObj = JSON.parse(fxRaw);
+            if (fxObj && fxObj.rate > 0) usdToGbpRate = fxObj.rate;
+          }
+
           const savedActiveId = localStorage.getItem(ACTIVE_ID_KEY);
           if (savedActiveId && sessions.some((s) => s.id === savedActiveId)) {
             activeSessionId = savedActiveId;
@@ -836,14 +1648,17 @@
           }
         } catch (err) {
           sessions = [];
+          bankrollRecords = buildSeedRecords();
           activeSessionId = null;
           currentScreen = 'home';
         }
       }
 
-      function saveStorage() {
+      function saveStorage(skipAutoSync) {
         try {
           localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+          localStorage.setItem(BANKROLL_KEY, JSON.stringify(bankrollRecords));
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
           if (activeSessionId) {
             localStorage.setItem(ACTIVE_ID_KEY, activeSessionId);
           } else {
@@ -852,6 +1667,137 @@
         } catch (err) {
           // Ignore storage quota errors
         }
+        if (!skipAutoSync && syncConfig.url && syncConfig.autoSync) {
+          scheduleAutoSync();
+        }
+      }
+
+      async function fetchLiveFxRate() {
+        try {
+          const cached = localStorage.getItem(FX_CACHE_KEY);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            // Refresh every 6 hours
+            if (parsed && parsed.rate > 0 && Date.now() - (parsed.ts || 0) < 6 * 3600 * 1000) {
+              usdToGbpRate = parsed.rate;
+              return;
+            }
+          }
+          const res = await fetch('https://open.er-api.com/v6/latest/USD');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.rates && data.rates.GBP > 0) {
+            usdToGbpRate = Number(data.rates.GBP);
+            localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ rate: usdToGbpRate, ts: Date.now() }));
+            updateBrFormMoneyPreview();
+          }
+        } catch (err) {
+          // Fallback to cached or default rate
+        }
+      }
+
+      function getTodayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatGBP(amount, showPlus) {
+        const n = Number(amount) || 0;
+        const absStr = Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (n < 0) return `-£${absStr}`;
+        if (n > 0 && showPlus) return `+£${absStr}`;
+        return `£${absStr}`;
+      }
+
+      function formatRecordDate(iso) {
+        if (!iso) return '';
+        const parts = String(iso).split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
+      }
+
+      function getRecordMetrics(rec) {
+        const buyIn = Number(rec.buyInGBP) || 0;
+        const expenses = Number(rec.expensesGBP) || 0;
+        if (rec.type === 'cash') {
+          const cashOut = Number(rec.cashOutGBP) || 0;
+          const earnings = cashOut;
+          const profit = cashOut - buyIn - expenses;
+          const isWin = cashOut > buyIn;
+          return { buyIn, earnings, expenses, profit, isWin };
+        }
+        const prize = Number(rec.prizeGBP) || 0;
+        const bounty = Number(rec.bountyGBP) || 0;
+        const earnings = prize + bounty;
+        const profit = earnings - buyIn - expenses;
+        // Win / ITM: earnings >= buyIn (if buyIn > 0), else earnings > 0
+        const isWin = buyIn > 0 ? earnings >= buyIn : earnings > 0;
+        return { buyIn, earnings, expenses, profit, isWin };
+      }
+
+      function computeBankrollStats(records) {
+        let totalBuyIn = 0;
+        let totalEarnings = 0;
+        let totalExpenses = 0;
+        let totalProfit = 0;
+
+        let tournCount = 0;
+        let tournBuyIn = 0;
+        let tournEarnings = 0;
+        let tournItmCount = 0;
+
+        let cashCount = 0;
+        let cashWinCount = 0;
+
+        const lastHandCounts = { Cooler: 0, Flip: 0, 'Blinded Down': 0, Mistake: 0 };
+
+        records.forEach((rec) => {
+          const m = getRecordMetrics(rec);
+          totalBuyIn += m.buyIn;
+          totalEarnings += m.earnings;
+          totalExpenses += m.expenses;
+          totalProfit += m.profit;
+
+          if (rec.type === 'cash') {
+            cashCount += 1;
+            if (m.isWin) cashWinCount += 1;
+          } else {
+            tournCount += 1;
+            tournBuyIn += m.buyIn;
+            tournEarnings += m.earnings;
+            if (m.isWin) tournItmCount += 1;
+            if (rec.lastHand && lastHandCounts[rec.lastHand] !== undefined) {
+              lastHandCounts[rec.lastHand] += 1;
+            }
+          }
+        });
+
+        const totalCount = records.length;
+        const avgRoiDenom = totalBuyIn + totalExpenses;
+        const avgRoi = avgRoiDenom > 0 ? (totalProfit / avgRoiDenom) * 100 : 0;
+        const tournRoi = tournBuyIn > 0 ? ((tournEarnings - tournBuyIn) / tournBuyIn) * 100 : 0;
+        const itmPct = tournCount > 0 ? (tournItmCount / tournCount) * 100 : 0;
+        const cashWinPct = cashCount > 0 ? (cashWinCount / cashCount) * 100 : 0;
+        const avgBuyIn = totalCount > 0 ? totalBuyIn / totalCount : 0;
+
+        return {
+          totalCount,
+          tournCount,
+          cashCount,
+          totalBuyIn,
+          totalEarnings,
+          totalExpenses,
+          totalProfit,
+          avgRoi,
+          tournRoi,
+          itmPct,
+          cashWinPct,
+          avgBuyIn,
+          lastHandCounts,
+        };
       }
 
       function getActiveSession() {
@@ -951,12 +1897,133 @@
       }
 
       // =========================================================
+      // GOOGLE DRIVE SYNC HELPERS
+      // =========================================================
+      function mergeById(localList, remoteList) {
+        const map = new Map();
+        (Array.isArray(localList) ? localList : []).forEach((item) => {
+          if (item && item.id) map.set(item.id, item);
+        });
+        (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
+          if (!item || !item.id) return;
+          const existing = map.get(item.id);
+          if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+            map.set(item.id, item);
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      function updateSyncStatusUI(overrideText) {
+        const homeDot = document.getElementById('home-sync-dot');
+        const homeLabel = document.getElementById('home-sync-label');
+        const brDot = document.getElementById('br-sync-dot');
+        const statusText = document.getElementById('sync-status-text');
+
+        let dotClass = 'bg-slate-500';
+        let label = 'Drive Sync';
+        let status = 'Not connected';
+
+        if (isSyncing) {
+          dotClass = 'bg-amber-400 animate-pulse';
+          label = 'Syncing...';
+          status = overrideText || 'Syncing with Google Drive...';
+        } else if (syncConfig.url) {
+          if (syncConfig.lastSyncAt) {
+            const t = new Date(syncConfig.lastSyncAt).toLocaleTimeString('en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            });
+            dotClass = 'bg-emerald-400';
+            label = 'Synced';
+            status = overrideText || `Synced at ${t}`;
+          } else {
+            dotClass = 'bg-sky-400';
+            label = 'Drive Ready';
+            status = overrideText || 'Connected (ready to sync)';
+          }
+        }
+
+        if (homeDot) homeDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+        if (homeLabel) homeLabel.textContent = label;
+        if (brDot) brDot.className = `absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${dotClass}`;
+        if (statusText) statusText.textContent = status;
+      }
+
+      function scheduleAutoSync() {
+        clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => {
+          syncWithDrive('merge', true);
+        }, 2500);
+      }
+
+      async function syncWithDrive(mode, silent) {
+        if (!syncConfig.url) {
+          if (!silent) showToast('Enter your Google Apps Script URL first');
+          updateSyncStatusUI();
+          return;
+        }
+        if (isSyncing) return;
+
+        isSyncing = true;
+        updateSyncStatusUI('Syncing...');
+
+        try {
+          if (mode === 'pull' || mode === 'merge') {
+            const res = await fetch(syncConfig.url, { method: 'GET', cache: 'no-store' });
+            if (!res.ok) throw new Error('Failed to fetch from Drive');
+            const remote = await res.json();
+            if (remote && typeof remote === 'object') {
+              if (mode === 'pull') {
+                if (Array.isArray(remote.sessions)) sessions = remote.sessions;
+                if (Array.isArray(remote.bankrollRecords)) bankrollRecords = remote.bankrollRecords;
+              } else {
+                if (Array.isArray(remote.sessions)) sessions = mergeById(sessions, remote.sessions);
+                if (Array.isArray(remote.bankrollRecords)) bankrollRecords = mergeById(bankrollRecords, remote.bankrollRecords);
+              }
+            }
+          }
+
+          if (mode === 'push' || mode === 'merge') {
+            const payload = JSON.stringify({
+              version: 1,
+              updatedAt: Date.now(),
+              sessions,
+              bankrollRecords,
+            });
+            const res = await fetch(syncConfig.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: payload,
+            });
+            if (!res.ok) throw new Error('Failed to upload to Drive');
+          }
+
+          syncConfig.lastSyncAt = Date.now();
+          saveStorage(true);
+          renderScreen();
+          if (!silent) {
+            const msg = mode === 'pull' ? 'Restored from Drive' : mode === 'push' ? 'Uploaded to Drive' : 'Synced with Google Drive';
+            showToast(msg);
+          }
+        } catch (err) {
+          if (!silent) showToast('Drive sync failed — check URL');
+          updateSyncStatusUI('Sync failed');
+        } finally {
+          isSyncing = false;
+          updateSyncStatusUI();
+        }
+      }
+
+      // =========================================================
       // SCREEN ROUTING & RENDERING
       // =========================================================
       function renderScreen() {
         document.getElementById('screen-home').classList.add('hidden');
         document.getElementById('screen-setup').classList.add('hidden');
         document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-bankroll').classList.add('hidden');
 
         if (currentScreen === 'setup') {
           document.getElementById('screen-setup').classList.remove('hidden');
@@ -964,11 +2031,24 @@
         } else if (currentScreen === 'game' && getActiveSession()) {
           document.getElementById('screen-game').classList.remove('hidden');
           renderGameDashboard();
+        } else if (currentScreen === 'bankroll') {
+          document.getElementById('screen-bankroll').classList.remove('hidden');
+          renderBankrollScreen();
         } else {
           currentScreen = 'home';
           document.getElementById('screen-home').classList.remove('hidden');
           renderHomeSessions();
+          renderHomeBankrollSummary();
         }
+        updateSyncStatusUI();
+      }
+
+      function renderHomeBankrollSummary() {
+        const el = document.getElementById('home-bankroll-summary');
+        if (!el) return;
+        const stats = computeBankrollStats(bankrollRecords);
+        const profitColor = stats.totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        el.innerHTML = `<span class="${profitColor}">${formatGBP(stats.totalProfit, true)}</span> • ${stats.totalCount} records • ROI ${stats.avgRoi.toFixed(0)}%`;
       }
 
       function renderSetupScreen() {
@@ -1290,19 +2370,352 @@
       }
 
       // =========================================================
-      // 2-STEP HAND ENTRY FLOW (MANUAL HAND + POKER TABLE -> STACK)
+      // BANKROLL MANAGEMENT RENDERING & ENTRY FLOW
       // =========================================================
-      function updateElimReasonButtons() {
-        document.querySelectorAll('.elim-reason-btn').forEach((btn) => {
-          const isSelected = btn.dataset.elimReason === handFlow.elimReason;
-          if (isSelected) {
-            btn.className = 'elim-reason-btn py-2 px-2 rounded-lg bg-rose-500/25 border border-rose-400 text-xs font-extrabold text-rose-200 transition-colors';
-          } else {
-            btn.className = 'elim-reason-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:text-white transition-colors';
-          }
-        });
+      function getFilteredBankrollRecords() {
+        const now = new Date();
+        let cutoffStr = '';
+        if (brFilter.range === '30d') {
+          const d = new Date(now.getTime() - 30 * 86400000);
+          cutoffStr = d.toISOString().slice(0, 10);
+        } else if (brFilter.range === '7d') {
+          const d = new Date(now.getTime() - 7 * 86400000);
+          cutoffStr = d.toISOString().slice(0, 10);
+        }
+
+        return bankrollRecords
+          .filter((rec) => {
+            if (brFilter.type === 'tournament' && rec.type !== 'tournament') return false;
+            if (brFilter.type === 'cash' && rec.type !== 'cash') return false;
+            if (brFilter.range === '30d' || brFilter.range === '7d') {
+              if ((rec.date || '') < cutoffStr) return false;
+            } else if (brFilter.range === 'custom') {
+              if (brFilter.from && (rec.date || '') < brFilter.from) return false;
+              if (brFilter.to && (rec.date || '') > brFilter.to) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const cmp = String(b.date || '').localeCompare(String(a.date || ''));
+            if (cmp !== 0) return cmp;
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          });
       }
 
+      function renderBankrollScreen() {
+        // Update filter button styles
+        document.querySelectorAll('.br-type-btn').forEach((btn) => {
+          const active = btn.dataset.brType === brFilter.type;
+          btn.className = active
+            ? 'br-type-btn py-2 rounded-lg text-xs font-extrabold transition-colors bg-poker-elevated text-white'
+            : 'br-type-btn py-2 rounded-lg text-xs font-bold transition-colors text-slate-400 hover:text-white';
+        });
+
+        document.querySelectorAll('.br-range-btn').forEach((btn) => {
+          const active = btn.dataset.brRange === brFilter.range;
+          btn.className = active
+            ? 'br-range-btn py-1.5 rounded-lg text-[11px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300'
+            : 'br-range-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400';
+        });
+
+        const customBox = document.getElementById('br-custom-dates');
+        if (brFilter.range === 'custom') {
+          customBox.classList.remove('hidden');
+        } else {
+          customBox.classList.add('hidden');
+        }
+
+        const filtered = getFilteredBankrollRecords();
+        const stats = computeBankrollStats(filtered);
+
+        // Hero Profit
+        const profitEl = document.getElementById('br-stat-profit');
+        profitEl.textContent = formatGBP(stats.totalProfit, true);
+        profitEl.className = `text-3xl font-black tracking-tight tabular-nums ${
+          stats.totalProfit > 0 ? 'text-emerald-400' : stats.totalProfit < 0 ? 'text-rose-400' : 'text-white'
+        }`;
+
+        document.getElementById('br-stat-sub').textContent =
+          `${stats.totalCount} games • Buy-Ins ${formatGBP(stats.totalBuyIn)} • Expenses ${formatGBP(stats.totalExpenses)}`;
+
+        // KPI Grid
+        const avgRoiEl = document.getElementById('br-stat-avg-roi');
+        avgRoiEl.textContent = `${stats.avgRoi >= 0 ? '+' : ''}${stats.avgRoi.toFixed(1)}%`;
+        avgRoiEl.className = `text-sm font-black tabular-nums mt-0.5 ${stats.avgRoi >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+        const tournRoiEl = document.getElementById('br-stat-tourn-roi');
+        if (stats.tournCount > 0) {
+          tournRoiEl.textContent = `${stats.tournRoi >= 0 ? '+' : ''}${stats.tournRoi.toFixed(1)}%`;
+          tournRoiEl.className = `text-sm font-black tabular-nums mt-0.5 ${stats.tournRoi >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        } else {
+          tournRoiEl.textContent = '—';
+          tournRoiEl.className = 'text-sm font-black tabular-nums mt-0.5 text-slate-500';
+        }
+
+        const itmLabel = document.getElementById('br-stat-itm-label');
+        const itmEl = document.getElementById('br-stat-itm');
+        if (brFilter.type === 'cash') {
+          itmLabel.textContent = 'Win %';
+          itmEl.textContent = `${stats.cashWinPct.toFixed(1)}%`;
+        } else {
+          itmLabel.textContent = 'ITM %';
+          itmEl.textContent = `${stats.itmPct.toFixed(1)}%`;
+        }
+
+        document.getElementById('br-stat-earnings').textContent = formatGBP(stats.totalEarnings);
+        document.getElementById('br-stat-avg-buyin').textContent = formatGBP(stats.avgBuyIn);
+        document.getElementById('br-stat-expenses').textContent = formatGBP(stats.totalExpenses);
+
+        // Elimination Breakdown Strip
+        const lhTotal = Object.values(stats.lastHandCounts).reduce((a, b) => a + b, 0);
+        const lhStrip = document.getElementById('br-lasthand-strip');
+        if (lhTotal > 0 && brFilter.type !== 'cash') {
+          lhStrip.classList.remove('hidden');
+          const lhGrid = document.getElementById('br-lasthand-grid');
+          lhGrid.innerHTML = ['Cooler', 'Flip', 'Blinded Down', 'Mistake'].map((k) => `
+            <div class="py-1.5 px-1 rounded-lg bg-poker-card border border-poker-border/70">
+              <div class="text-[9px] font-bold text-slate-400 truncate">${k}</div>
+              <div class="text-xs font-extrabold text-white tabular-nums mt-0.5">${stats.lastHandCounts[k]}</div>
+            </div>
+          `).join('');
+        } else {
+          lhStrip.classList.add('hidden');
+        }
+
+        // Records List
+        const listEl = document.getElementById('br-records-list');
+        const emptyEl = document.getElementById('br-records-empty');
+        const countEl = document.getElementById('br-records-count');
+        const loadMoreBtn = document.getElementById('btn-br-load-more');
+
+        countEl.textContent = String(filtered.length);
+        listEl.innerHTML = '';
+
+        if (!filtered.length) {
+          emptyEl.classList.remove('hidden');
+          loadMoreBtn.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        const slice = filtered.slice(0, brFilter.visibleLimit);
+        slice.forEach((rec) => {
+          const m = getRecordMetrics(rec);
+          const isCash = rec.type === 'cash';
+          const wlClass = m.isWin
+            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+          const netColor = m.profit > 0 ? 'text-emerald-400' : m.profit < 0 ? 'text-rose-400' : 'text-slate-300';
+          const title = isCash
+            ? `${escapeHtml(rec.location)}${rec.stakes ? ' • ' + escapeHtml(rec.stakes) : ''}`
+            : `${escapeHtml(rec.location)}${rec.tournament && rec.tournament !== 'Online' ? ' • ' + escapeHtml(rec.tournament) : ''}`;
+          const pctRank = !isCash && rec.rank > 0 && rec.entry > 0
+            ? `${((rec.rank / rec.entry) * 100).toFixed(1)}%`
+            : '';
+
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-xl bg-poker-card hover:bg-poker-elevated border border-poker-border transition-colors flex items-center justify-between gap-2.5 cursor-pointer';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                <span class="text-[10px] font-bold text-slate-400 tabular-nums">${formatRecordDate(rec.date)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase border ${wlClass}">${m.isWin ? 'WIN' : 'LOSE'}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-poker-elevated text-slate-300">${isCash ? 'CASH' : escapeHtml(rec.format || 'Online')}</span>
+                ${rec.lastHand ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/10 text-rose-300 border border-rose-500/20">${escapeHtml(rec.lastHand)}</span>` : ''}
+              </div>
+              <div class="text-xs font-bold text-white truncate">${title}</div>
+              <div class="mt-1 flex items-center gap-2 text-[11px] text-slate-400 tabular-nums flex-wrap">
+                <span>Buy-In <strong class="text-slate-200">${formatGBP(m.buyIn)}</strong></span>
+                ${m.earnings > 0 ? `<span>• ${isCash ? 'Out' : 'Earn'} <strong class="text-emerald-300">${formatGBP(m.earnings)}</strong></span>` : ''}
+                ${m.expenses > 0 ? `<span>• Exp <strong class="text-rose-300">${formatGBP(m.expenses)}</strong></span>` : ''}
+                ${pctRank ? `<span>• ${rec.rank}/${rec.entry} (${pctRank})</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="text-right tabular-nums">
+                <div class="text-xs font-black ${netColor}">${formatGBP(m.profit, true)}</div>
+              </div>
+              <button
+                type="button"
+                data-del-br="${rec.id}"
+                class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                aria-label="Delete record"
+              >
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('[data-del-br]')) {
+              e.stopPropagation();
+              pendingDeleteBrId = rec.id;
+              openModal('modal-delete-br');
+              return;
+            }
+            openBrEntryModal(rec);
+          });
+
+          listEl.appendChild(card);
+        });
+
+        if (filtered.length > brFilter.visibleLimit) {
+          loadMoreBtn.classList.remove('hidden');
+          loadMoreBtn.textContent = `Show More (${filtered.length - brFilter.visibleLimit} remaining)`;
+        } else {
+          loadMoreBtn.classList.add('hidden');
+        }
+      }
+
+      function updateBrFormUI() {
+        const isCash = brFormState.type === 'cash';
+
+        document.getElementById('br-form-type-tourn').className = !isCash
+          ? 'py-2 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400 border border-transparent';
+        document.getElementById('br-form-type-cash').className = isCash
+          ? 'py-2 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400 border border-transparent';
+
+        document.getElementById('br-wrap-tournament').classList.toggle('hidden', isCash);
+        document.getElementById('br-wrap-stakes').classList.toggle('hidden', !isCash);
+        document.getElementById('br-tourn-money').classList.toggle('hidden', isCash);
+        document.getElementById('br-cash-money').classList.toggle('hidden', !isCash);
+        document.getElementById('br-tourn-rank-row').classList.toggle('hidden', isCash);
+        document.getElementById('br-tourn-lasthand-row').classList.toggle('hidden', isCash);
+
+        const isOnline = brFormState.format === 'Online';
+        document.getElementById('br-fmt-online').className = isOnline
+          ? 'rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300'
+          : 'rounded-lg text-[11px] font-bold text-slate-400';
+        document.getElementById('br-fmt-live').className = !isOnline
+          ? 'rounded-lg text-[11px] font-extrabold bg-amber-500/20 text-amber-300'
+          : 'rounded-lg text-[11px] font-bold text-slate-400';
+
+        const isUSD = brFormState.currency === 'USD';
+        document.getElementById('br-curr-gbp').className = !isUSD
+          ? 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300'
+          : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
+        document.getElementById('br-curr-usd').className = isUSD
+          ? 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-sky-500/20 text-sky-300'
+          : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
+
+        const fxEl = document.getElementById('br-fx-info');
+        if (isUSD) {
+          fxEl.textContent = `1 USD = £${usdToGbpRate.toFixed(4)}`;
+          fxEl.classList.remove('hidden');
+        } else {
+          fxEl.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.br-lh-btn').forEach((btn) => {
+          const sel = btn.dataset.brLh === brFormState.lastHand;
+          btn.className = sel
+            ? 'br-lh-btn py-2 px-2 rounded-lg bg-rose-500/25 border border-rose-400 text-xs font-extrabold text-rose-200'
+            : 'br-lh-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300';
+        });
+
+        updateBrFormMoneyPreview();
+        updateBrRankPreview();
+      }
+
+      function toGBP(val) {
+        const n = Number(val) || 0;
+        const rate = brFormState.currency === 'USD' ? usdToGbpRate : 1;
+        return Math.round(n * rate * 100) / 100;
+      }
+
+      function updateBrFormMoneyPreview() {
+        const isCash = brFormState.type === 'cash';
+        const expensesGBP = toGBP(document.getElementById('br-in-expenses').value);
+        let buyInGBP = 0;
+        let earningsGBP = 0;
+        let isWin = false;
+
+        if (isCash) {
+          buyInGBP = toGBP(document.getElementById('br-in-cash-buyin').value);
+          earningsGBP = toGBP(document.getElementById('br-in-cashout').value);
+          isWin = earningsGBP > buyInGBP;
+        } else {
+          buyInGBP = toGBP(document.getElementById('br-in-buyin').value);
+          const prizeGBP = toGBP(document.getElementById('br-in-prize').value);
+          const bountyGBP = toGBP(document.getElementById('br-in-bounty').value);
+          earningsGBP = prizeGBP + bountyGBP;
+          // Strict rule: 0 or anything less than buy-in is LOSE
+          isWin = earningsGBP > 0 && earningsGBP >= buyInGBP;
+        }
+
+        const net = earningsGBP - buyInGBP - expensesGBP;
+        const prevEl = document.getElementById('br-preview-gbp');
+        const wlEl = document.getElementById('br-preview-wl');
+
+        const usdNote = brFormState.currency === 'USD'
+          ? ` • BI ${formatGBP(buyInGBP)} / Earn ${formatGBP(earningsGBP)}`
+          : '';
+        prevEl.textContent = `Net: ${formatGBP(net, true)}${usdNote}`;
+        prevEl.className = net > 0 ? 'text-emerald-400 font-bold' : net < 0 ? 'text-rose-400 font-bold' : 'text-slate-400';
+
+        wlEl.textContent = isWin ? 'WIN' : 'LOSE';
+        wlEl.className = isWin
+          ? 'px-2 py-0.5 rounded font-extrabold text-[10px] bg-emerald-500/20 text-emerald-400'
+          : 'px-2 py-0.5 rounded font-extrabold text-[10px] bg-rose-500/20 text-rose-400';
+      }
+
+      function updateBrRankPreview() {
+        const rank = Number(document.getElementById('br-in-rank').value);
+        const entry = Number(document.getElementById('br-in-entry').value);
+        const out = document.getElementById('br-pct-rank-preview');
+        if (rank > 0 && entry > 0) {
+          out.textContent = `${((rank / entry) * 100).toFixed(1)}%`;
+        } else {
+          out.textContent = '—';
+        }
+      }
+
+      function openBrEntryModal(rec) {
+        editingBrId = rec ? rec.id : null;
+        document.getElementById('br-entry-title').textContent = rec ? 'Edit Bankroll Record' : 'Add Bankroll Record';
+        document.getElementById('br-entry-error').classList.add('hidden');
+        document.getElementById('form-br-entry').reset();
+
+        if (rec) {
+          brFormState = {
+            type: rec.type || 'tournament',
+            format: rec.format || 'Online',
+            currency: 'GBP',
+            lastHand: rec.lastHand || '',
+          };
+          document.getElementById('br-in-date').value = rec.date || getTodayISO();
+          document.getElementById('br-in-location').value = rec.location || '';
+          document.getElementById('br-in-tournament').value = rec.tournament || '';
+          document.getElementById('br-in-stakes').value = rec.stakes || '';
+          document.getElementById('br-in-buyin').value = rec.buyInGBP || '';
+          document.getElementById('br-in-prize').value = rec.prizeGBP || '';
+          document.getElementById('br-in-bounty').value = rec.bountyGBP || '';
+          document.getElementById('br-in-cash-buyin').value = rec.buyInGBP || '';
+          document.getElementById('br-in-cashout').value = rec.cashOutGBP || '';
+          document.getElementById('br-in-rank').value = rec.rank || '';
+          document.getElementById('br-in-entry').value = rec.entry || '';
+          document.getElementById('br-in-expenses').value = rec.expensesGBP || '';
+        } else {
+          brFormState = {
+            type: brFilter.type === 'cash' ? 'cash' : 'tournament',
+            format: 'Online',
+            currency: 'GBP',
+            lastHand: '',
+          };
+          document.getElementById('br-in-date').value = getTodayISO();
+        }
+
+        updateBrFormUI();
+        openModal('modal-br-entry');
+      }
+
+      // =========================================================
+      // 2-STEP HAND ENTRY FLOW (LIVE TRACKER)
+      // =========================================================
       function openHandFlow(result) {
         const session = getActiveSession();
         if (!session) return;
@@ -1326,13 +2739,24 @@
 
         document.getElementById('input-hand-manual').value = '';
         document.getElementById('step1-error').classList.add('hidden');
-        document.getElementById('input-new-chips').value = '';
-        document.getElementById('input-elim-prize').value = '';
         document.getElementById('step2-error').classList.add('hidden');
-        document.getElementById('elimination-fields').classList.add('hidden');
+        document.getElementById('input-elim-prize').value = '';
         updateElimReasonButtons();
+
         renderHandFlowStep();
         openModal('modal-hand');
+        setTimeout(() => {
+          document.getElementById('input-hand-manual').focus();
+        }, 80);
+      }
+
+      function updateElimReasonButtons() {
+        document.querySelectorAll('.elim-reason-btn').forEach((btn) => {
+          const isSelected = btn.dataset.elimReason === handFlow.elimReason;
+          btn.className = isSelected
+            ? 'elim-reason-btn py-2 px-2 rounded-lg bg-rose-500/25 border border-rose-400 text-xs font-extrabold text-rose-200 transition-colors'
+            : 'elim-reason-btn py-2 px-2 rounded-lg bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:text-white transition-colors';
+        });
       }
 
       function renderHandFlowStep() {
@@ -1342,42 +2766,31 @@
         const step1 = document.getElementById('hand-step-1');
         const step2 = document.getElementById('hand-step-2');
         const backBtn = document.getElementById('btn-hand-step-back');
-        const titleEl = document.getElementById('hand-modal-title');
-
+        const title = document.getElementById('hand-modal-title');
         const dot1 = document.getElementById('step-dot-1');
         const dot2 = document.getElementById('step-dot-2');
 
-        step1.classList.add('hidden');
-        step2.classList.add('hidden');
-
-        dot1.className = 'h-1 flex-1 rounded-full bg-emerald-500 transition-colors';
-        dot2.className = `h-1 flex-1 rounded-full transition-colors ${handFlow.step >= 2 ? 'bg-emerald-500' : 'bg-poker-border'}`;
-
         if (handFlow.step === 1) {
           step1.classList.remove('hidden');
+          step2.classList.add('hidden');
           backBtn.classList.add('hidden');
-          titleEl.textContent = 'Hand & Position';
-          document.getElementById('step1-error').classList.add('hidden');
-          setTimeout(() => document.getElementById('input-hand-manual').focus(), 80);
+          title.textContent = 'Hand & Position';
+          dot1.className = 'h-1 flex-1 rounded-full bg-emerald-500 transition-colors';
+          dot2.className = 'h-1 flex-1 rounded-full bg-poker-border transition-colors';
         } else {
+          step1.classList.add('hidden');
           step2.classList.remove('hidden');
           backBtn.classList.remove('hidden');
-          titleEl.textContent = 'Enter New Stack';
+          title.textContent = 'New Stack';
+          dot1.className = 'h-1 flex-1 rounded-full bg-emerald-500 transition-colors';
+          dot2.className = 'h-1 flex-1 rounded-full bg-emerald-500 transition-colors';
+
           document.getElementById('step2-hand-tag').textContent = handFlow.hand;
           document.getElementById('step2-pos-tag').textContent = handFlow.position;
           document.getElementById('step2-prev-stack').textContent =
             `${formatNumber(session.currentStack)} (${formatBB(session.currentStack, session.bb)} BB)`;
 
           const chipsInput = document.getElementById('input-new-chips');
-          if (handFlow.result === 'win') {
-            chipsInput.min = String(session.currentStack);
-            chipsInput.removeAttribute('max');
-          } else {
-            chipsInput.min = '0';
-            chipsInput.max = String(session.currentStack);
-          }
-
-          // Pre-fill current stack and select all text so user can type immediately
           chipsInput.value = session.currentStack;
           document.getElementById('step2-error').classList.add('hidden');
           updateStep2LivePreview();
@@ -1449,10 +2862,285 @@
           renderScreen();
         });
 
-        // Setup Screen: Back & Auto SB from BB
         document.getElementById('btn-setup-back').addEventListener('click', () => {
           currentScreen = 'home';
           renderScreen();
+        });
+
+        // Home Screen: Bankroll & Drive Sync
+        document.getElementById('btn-open-bankroll').addEventListener('click', () => {
+          currentScreen = 'bankroll';
+          renderScreen();
+        });
+
+        const openDriveSyncModal = () => {
+          document.getElementById('input-sync-url').value = syncConfig.url || '';
+          document.getElementById('input-sync-auto').checked = syncConfig.autoSync !== false;
+          updateSyncStatusUI();
+          openModal('modal-drive-sync');
+        };
+        document.getElementById('btn-home-sync').addEventListener('click', openDriveSyncModal);
+        document.getElementById('btn-br-sync').addEventListener('click', openDriveSyncModal);
+
+        // Bankroll Screen Navigation & Filters
+        document.getElementById('btn-br-home').addEventListener('click', () => {
+          currentScreen = 'home';
+          renderScreen();
+        });
+        document.getElementById('btn-br-add').addEventListener('click', () => openBrEntryModal(null));
+
+        document.querySelectorAll('.br-type-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            brFilter.type = btn.dataset.brType;
+            brFilter.visibleLimit = 30;
+            renderBankrollScreen();
+          });
+        });
+
+        document.querySelectorAll('.br-range-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            brFilter.range = btn.dataset.brRange;
+            brFilter.visibleLimit = 30;
+            renderBankrollScreen();
+          });
+        });
+
+        document.getElementById('br-date-from').addEventListener('change', (e) => {
+          brFilter.from = e.target.value;
+          brFilter.visibleLimit = 30;
+          renderBankrollScreen();
+        });
+        document.getElementById('br-date-to').addEventListener('change', (e) => {
+          brFilter.to = e.target.value;
+          brFilter.visibleLimit = 30;
+          renderBankrollScreen();
+        });
+
+        document.getElementById('btn-br-load-more').addEventListener('click', () => {
+          brFilter.visibleLimit += 50;
+          renderBankrollScreen();
+        });
+
+        // Bankroll Entry Modal Controls
+        document.getElementById('btn-br-entry-close').addEventListener('click', () => closeModal('modal-br-entry'));
+        document.getElementById('btn-br-entry-cancel').addEventListener('click', () => closeModal('modal-br-entry'));
+
+        document.getElementById('br-form-type-tourn').addEventListener('click', () => {
+          brFormState.type = 'tournament';
+          updateBrFormUI();
+        });
+        document.getElementById('br-form-type-cash').addEventListener('click', () => {
+          brFormState.type = 'cash';
+          updateBrFormUI();
+        });
+        document.getElementById('br-fmt-online').addEventListener('click', () => {
+          brFormState.format = 'Online';
+          updateBrFormUI();
+        });
+        document.getElementById('br-fmt-live').addEventListener('click', () => {
+          brFormState.format = 'In-Person';
+          updateBrFormUI();
+        });
+        document.getElementById('br-curr-gbp').addEventListener('click', () => {
+          brFormState.currency = 'GBP';
+          updateBrFormUI();
+        });
+        document.getElementById('br-curr-usd').addEventListener('click', () => {
+          brFormState.currency = 'USD';
+          fetchLiveFxRate();
+          updateBrFormUI();
+        });
+
+        document.querySelectorAll('.br-lh-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.brLh;
+            brFormState.lastHand = brFormState.lastHand === val ? '' : val;
+            updateBrFormUI();
+          });
+        });
+
+        ['br-in-buyin', 'br-in-prize', 'br-in-bounty', 'br-in-cash-buyin', 'br-in-cashout', 'br-in-expenses'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', updateBrFormMoneyPreview);
+        });
+        ['br-in-rank', 'br-in-entry'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', updateBrRankPreview);
+        });
+
+        document.getElementById('form-br-entry').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const errEl = document.getElementById('br-entry-error');
+          errEl.classList.add('hidden');
+
+          const date = document.getElementById('br-in-date').value || getTodayISO();
+          const location = document.getElementById('br-in-location').value.trim();
+          const isCash = brFormState.type === 'cash';
+
+          if (!location) {
+            errEl.textContent = 'Please enter a location.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const expensesGBP = toGBP(document.getElementById('br-in-expenses').value);
+          let record = null;
+
+          if (isCash) {
+            const buyInRaw = document.getElementById('br-in-cash-buyin').value.trim();
+            const cashOutRaw = document.getElementById('br-in-cashout').value.trim();
+            if (buyInRaw === '' || isNaN(Number(buyInRaw)) || Number(buyInRaw) < 0) {
+              errEl.textContent = 'Please enter a valid Buy-In.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            if (cashOutRaw === '' || isNaN(Number(cashOutRaw)) || Number(cashOutRaw) < 0) {
+              errEl.textContent = 'Please enter a valid Cash-Out amount.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            record = {
+              id: editingBrId || ('br_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              type: 'cash',
+              date,
+              location,
+              tournament: '',
+              stakes: document.getElementById('br-in-stakes').value.trim(),
+              format: brFormState.format,
+              currency: 'GBP',
+              buyInGBP: toGBP(buyInRaw),
+              prizeGBP: 0,
+              bountyGBP: 0,
+              cashOutGBP: toGBP(cashOutRaw),
+              expensesGBP,
+              rank: 0,
+              entry: 0,
+              lastHand: '',
+              updatedAt: Date.now(),
+            };
+          } else {
+            const buyInRaw = document.getElementById('br-in-buyin').value.trim();
+            if (buyInRaw === '' || isNaN(Number(buyInRaw)) || Number(buyInRaw) < 0) {
+              errEl.textContent = 'Please enter a valid Buy-In.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            record = {
+              id: editingBrId || ('br_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              type: 'tournament',
+              date,
+              location,
+              tournament: document.getElementById('br-in-tournament').value.trim() || (brFormState.format === 'Online' ? 'Online' : ''),
+              stakes: '',
+              format: brFormState.format,
+              currency: 'GBP',
+              buyInGBP: toGBP(buyInRaw),
+              prizeGBP: toGBP(document.getElementById('br-in-prize').value),
+              bountyGBP: toGBP(document.getElementById('br-in-bounty').value),
+              cashOutGBP: 0,
+              expensesGBP,
+              rank: Math.round(Number(document.getElementById('br-in-rank').value) || 0),
+              entry: Math.round(Number(document.getElementById('br-in-entry').value) || 0),
+              lastHand: brFormState.lastHand || '',
+              updatedAt: Date.now(),
+            };
+          }
+
+          if (editingBrId) {
+            const idx = bankrollRecords.findIndex((r) => r.id === editingBrId);
+            if (idx !== -1) bankrollRecords[idx] = record;
+            else bankrollRecords.push(record);
+          } else {
+            bankrollRecords.push(record);
+          }
+
+          editingBrId = null;
+          saveStorage();
+          closeModal('modal-br-entry');
+          renderBankrollScreen();
+          showToast('Record saved');
+        });
+
+        // Confirm Delete Bankroll Record
+        document.getElementById('btn-del-br-close').addEventListener('click', () => {
+          pendingDeleteBrId = null;
+          closeModal('modal-delete-br');
+        });
+        document.getElementById('btn-del-br-cancel').addEventListener('click', () => {
+          pendingDeleteBrId = null;
+          closeModal('modal-delete-br');
+        });
+        document.getElementById('btn-del-br-confirm').addEventListener('click', () => {
+          if (pendingDeleteBrId) {
+            bankrollRecords = bankrollRecords.filter((r) => r.id !== pendingDeleteBrId);
+            pendingDeleteBrId = null;
+            saveStorage();
+            renderBankrollScreen();
+            showToast('Record deleted');
+          }
+          closeModal('modal-delete-br');
+        });
+
+        // Google Drive Sync Modal Events
+        document.getElementById('btn-sync-close').addEventListener('click', () => closeModal('modal-drive-sync'));
+
+        const saveSyncSettingsFromModal = () => {
+          syncConfig.url = document.getElementById('input-sync-url').value.trim();
+          syncConfig.autoSync = document.getElementById('input-sync-auto').checked;
+          saveStorage(true);
+          updateSyncStatusUI();
+        };
+
+        document.getElementById('input-sync-url').addEventListener('change', saveSyncSettingsFromModal);
+        document.getElementById('input-sync-auto').addEventListener('change', saveSyncSettingsFromModal);
+
+        document.getElementById('btn-sync-now').addEventListener('click', () => {
+          saveSyncSettingsFromModal();
+          syncWithDrive('merge', false);
+        });
+        document.getElementById('btn-sync-push').addEventListener('click', () => {
+          saveSyncSettingsFromModal();
+          syncWithDrive('push', false);
+        });
+        document.getElementById('btn-sync-pull').addEventListener('click', () => {
+          saveSyncSettingsFromModal();
+          syncWithDrive('pull', false);
+        });
+
+        // Local JSON Export / Import
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ version: 1, exportedAt: Date.now(), sessions, bankrollRecords }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `poker-tracker-backup-${getTodayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON backup exported');
+        });
+
+        document.getElementById('btn-import-json').addEventListener('click', () => {
+          document.getElementById('input-import-file').click();
+        });
+
+        document.getElementById('input-import-file').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || '{}'));
+              if (Array.isArray(data.sessions)) sessions = mergeById(sessions, data.sessions);
+              if (Array.isArray(data.bankrollRecords)) bankrollRecords = mergeById(bankrollRecords, data.bankrollRecords);
+              saveStorage();
+              renderScreen();
+              showToast('Backup imported');
+            } catch (err) {
+              showToast('Invalid JSON file');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
         });
 
         document.getElementById('input-bb').addEventListener('input', () => {
@@ -1903,11 +3591,15 @@
           'modal-edit-blinds',
           'modal-edit-avg',
           'modal-delete-session',
+          'modal-br-entry',
+          'modal-delete-br',
+          'modal-drive-sync',
         ].forEach((modalId) => {
           const backdrop = document.getElementById(modalId);
           backdrop.addEventListener('click', (e) => {
             if (e.target === backdrop) {
               if (modalId === 'modal-delete-session') pendingDeleteSessionId = null;
+              if (modalId === 'modal-delete-br') pendingDeleteBrId = null;
               closeModal(modalId);
             }
           });
@@ -1921,6 +3613,10 @@
         loadStorage();
         bindEvents();
         renderScreen();
+        fetchLiveFxRate();
+        if (syncConfig.url && syncConfig.autoSync) {
+          syncWithDrive('merge', true);
+        }
       }
 
       init();
