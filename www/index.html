@@ -644,6 +644,7 @@
       let bankrollRecords = [];
       let syncConfig = { url: '', autoSync: true, lastSyncedAt: 0 };
       let syncState = 'idle'; // idle | syncing | synced | error
+      let syncLastError = '';
       let autoSyncTimer = null;
 
       let activeSessionId = null;
@@ -660,7 +661,7 @@
       const $ = (id) => document.getElementById(id);
 
       // ---------------------------------------------------------------------
-      // UTILITIES
+      // UTILITIES & SCHEMA NORMALIZATION (BACKWARDS COMPATIBLE)
       // ---------------------------------------------------------------------
       function generateId(prefix = 'id') {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -672,6 +673,183 @@
         const m = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${day}`;
+      }
+
+      function firstNum(...vals) {
+        for (const v of vals) {
+          if (v !== undefined && v !== null && v !== '' && !isNaN(Number(v))) {
+            return Number(v);
+          }
+        }
+        return null;
+      }
+
+      function firstPosNum(...vals) {
+        for (const v of vals) {
+          if (v !== undefined && v !== null && v !== '' && !isNaN(Number(v)) && Number(v) > 0) {
+            return Number(v);
+          }
+        }
+        return null;
+      }
+
+      function normalizeBankrollRecord(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const r = { ...raw };
+
+        r.id = r.id || generateId('br');
+        const rawType = String(r.type || r.gameType || r.category || 'tournament').toLowerCase();
+        r.type = rawType.includes('cash') ? 'cash' : 'tournament';
+
+        const rawFmt = String(
+          r.format ?? r.mode ?? r.playMode ?? r.setting ?? r.venueType ??
+          (r.isOnline === true ? 'Online' : (r.isOnline === false ? 'In-Person' : ''))
+        ).toLowerCase();
+        if (rawFmt.includes('online')) r.format = 'Online';
+        else if (rawFmt.includes('person') || rawFmt.includes('live')) r.format = 'In-Person';
+        else r.format = r.format === 'Online' ? 'Online' : 'In-Person';
+
+        r.date = r.date || r.sessionDate || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : todayISO());
+        r.location = r.location ?? r.venue ?? r.site ?? r.casino ?? '';
+        r.tournament = r.tournament ?? r.name ?? r.event ?? r.eventName ?? r.stakes ?? r.game ?? '';
+        r.currency = String(r.currency || 'GBP').toUpperCase();
+
+        const rate = firstPosNum(r.fxRate, r.exchangeRate, r.rate) || (r.currency === 'USD' ? usdToGbpRate : 1);
+        r.fxRate = rate;
+
+        // Buy-In (GBP)
+        let buyInGbp = firstPosNum(r.buyInGbp, r.buyInGBP, r.buyinGbp, r.buyinGBP, r.buyIn_gbp, r.buyInConverted);
+        const buyInOrig = firstPosNum(r.buyInOrig, r.buyIn, r.buyin) ?? firstNum(r.buyInOrig, r.buyIn, r.buyin) ?? (buyInGbp !== null ? Number((buyInGbp / rate).toFixed(2)) : 0);
+        if (buyInGbp === null) {
+          buyInGbp = firstNum(r.buyInGbp, r.buyInGBP, r.buyinGbp, r.buyinGBP) ?? Number((buyInOrig * rate).toFixed(2));
+        }
+
+        // Expenses (GBP)
+        let expensesGbp = firstPosNum(
+          r.expensesGbp, r.expensesGBP, r.expenseGbp, r.expenseGBP,
+          r.foodTravelGbp, r.foodTravelGBP, r.expenses_gbp
+        );
+        const expensesOrig = firstPosNum(r.expensesOrig, r.expenses, r.expense, r.foodTravel) ?? firstNum(r.expensesOrig, r.expenses, r.expense, r.foodTravel) ?? (expensesGbp !== null ? Number((expensesGbp / rate).toFixed(2)) : 0);
+        if (expensesGbp === null) {
+          expensesGbp = firstNum(r.expensesGbp, r.expensesGBP, r.expenseGbp, r.expenseGBP) ?? Number((expensesOrig * rate).toFixed(2));
+        }
+
+        // Prize / Earnings / Cash-Out (GBP)
+        let prizeGbp = 0;
+        let prizeOrig = 0;
+
+        if (r._schemaV2 === true) {
+          prizeGbp = firstNum(r.prizeGbp) ?? 0;
+          prizeOrig = firstNum(r.prizeOrig) ?? Number((prizeGbp / rate).toFixed(2));
+        } else {
+          // Recover from any legacy schema (earnings, bounty + prize, cashOut, or net/profit fallback)
+          const explicitEarningsGbp = firstPosNum(
+            r.earningsGbp, r.earningsGBP, r.earnings_gbp,
+            r.totalEarningsGbp, r.totalEarningsGBP,
+            r.totalReturnGbp, r.totalReturnGBP,
+            r.returnGbp, r.returnGBP,
+            r.winningsGbp, r.winningsGBP,
+            r.payoutGbp, r.payoutGBP
+          ) ?? 0;
+
+          const explicitEarningsOrig = firstPosNum(
+            r.earningsOrig, r.earnings, r.totalEarnings, r.winnings, r.totalReturn
+          );
+          const earningsFromOrigGbp = explicitEarningsOrig !== null
+            ? Number((explicitEarningsOrig * rate).toFixed(2))
+            : 0;
+
+          const cashOutGbp = firstPosNum(
+            r.cashOutGbp, r.cashOutGBP, r.cashoutGbp, r.cashoutGBP
+          ) ?? (() => {
+            const coOrig = firstPosNum(r.cashOutOrig, r.cashoutOrig, r.cashOut, r.cashout);
+            return coOrig !== null ? Number((coOrig * rate).toFixed(2)) : 0;
+          })();
+
+          const basePrizeGbp = firstPosNum(
+            r.prizeGbp, r.prizeGBP, r.prize_gbp
+          ) ?? (() => {
+            const pOrig = firstPosNum(r.prizeOrig, r.prize, r.payout);
+            return pOrig !== null ? Number((pOrig * rate).toFixed(2)) : 0;
+          })();
+
+          const bountyGbp = firstPosNum(
+            r.bountyGbp, r.bountyGBP, r.bounty_gbp
+          ) ?? (() => {
+            const bOrig = firstPosNum(r.bountyOrig, r.bounty);
+            return bOrig !== null ? Number((bOrig * rate).toFixed(2)) : 0;
+          })();
+
+          const prizePlusBountyGbp = Number((basePrizeGbp + bountyGbp).toFixed(2));
+
+          prizeGbp = Math.max(
+            explicitEarningsGbp,
+            earningsFromOrigGbp,
+            cashOutGbp,
+            prizePlusBountyGbp
+          );
+
+          // Final fallback: recover earnings if legacy record stored net/profit directly
+          if (prizeGbp <= 0) {
+            const legacyNetGbp = firstNum(
+              r.netGbp, r.netGBP, r.profitGbp, r.profitGBP,
+              r.netProfitGbp, r.netProfitGBP
+            );
+            if (legacyNetGbp !== null) {
+              const impliedWithExp = Number((legacyNetGbp + buyInGbp + expensesGbp).toFixed(2));
+              if (impliedWithExp > 0.005) {
+                prizeGbp = impliedWithExp;
+              }
+            }
+          }
+
+          prizeOrig = firstPosNum(r.prizeOrig, r.earningsOrig, r.cashOutOrig, r.prize, r.earnings, r.cashOut)
+            ?? Number((prizeGbp / rate).toFixed(2));
+        }
+
+        r.buyInOrig = buyInOrig;
+        r.prizeOrig = prizeOrig;
+        r.expensesOrig = expensesOrig;
+        r.buyInGbp = Number((buyInGbp || 0).toFixed(2));
+        r.prizeGbp = Number((prizeGbp || 0).toFixed(2));
+        r.expensesGbp = Number((expensesGbp || 0).toFixed(2));
+
+        // Strict WIN/LOSE rule: earnings must exceed buy-in to count as WIN
+        r.outcome = (r.prizeGbp > 0 && r.prizeGbp > r.buyInGbp) ? 'WIN' : 'LOSE';
+
+        r.finishedPlace = firstNum(r.finishedPlace, r.place, r.finish, r.finishPlace);
+        r.totalEntries = firstNum(r.totalEntries, r.totalEntry, r.entries, r.fieldSize);
+        let rankPct = firstNum(r.rankPct, r.percentRank, r.pctRank, r.rankPercent);
+        if (rankPct === null && r.finishedPlace > 0 && r.totalEntries > 0 && r.finishedPlace <= r.totalEntries) {
+          rankPct = Number(((r.finishedPlace / r.totalEntries) * 100).toFixed(2));
+        }
+        r.rankPct = rankPct;
+        r.lastHand = r.lastHand || r.elimReason || r.eliminationReason || '';
+        r.createdAt = Number(r.createdAt || r.timestamp || Date.now());
+        r.updatedAt = Number(r.updatedAt || r.createdAt || Date.now());
+        r.deleted = Boolean(r.deleted);
+        return r;
+      }
+
+      function normalizeSession(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const s = { ...raw };
+        s.id = s.id || generateId('sess');
+        s.type = String(s.type || 'tournament').toLowerCase().includes('cash') ? 'cash' : 'tournament';
+        s.venue = s.venue || '';
+        s.buyIn = Number(s.buyIn) || 0;
+        s.startingStack = Number(s.startingStack) || 0;
+        s.currentStack = firstNum(s.currentStack) ?? s.startingStack;
+        s.avgStack = firstNum(s.avgStack, s.averageStack) ?? s.startingStack;
+        s.bb = Number(s.bb) || 100;
+        s.sb = firstNum(s.sb) ?? Math.round(s.bb / 2);
+        s.level = Number(s.level) || 1;
+        s.status = s.status || 'active';
+        s.history = Array.isArray(s.history) ? s.history : (Array.isArray(s.events) ? s.events : []);
+        s.createdAt = Number(s.createdAt || Date.now());
+        s.updatedAt = Number(s.updatedAt || s.createdAt || Date.now());
+        s.deleted = Boolean(s.deleted);
+        return s;
       }
 
       function escapeHtml(str) {
@@ -732,7 +910,7 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
       }
 
       function showScreen(screenId) {
@@ -743,17 +921,21 @@
       }
 
       // ---------------------------------------------------------------------
-      // STORAGE & GOOGLE DRIVE SYNC (TOMBSTONE SOFT-DELETE)
+      // STORAGE & GOOGLE DRIVE SYNC (TOMBSTONE SOFT-DELETE + LEGACY COMPAT)
       // ---------------------------------------------------------------------
       function loadStorage() {
         try {
           const rawSessions = localStorage.getItem(STORAGE_SESSIONS_KEY);
-          if (rawSessions) sessions = JSON.parse(rawSessions) || [];
+          if (rawSessions) {
+            sessions = (JSON.parse(rawSessions) || []).map(normalizeSession).filter(Boolean);
+          }
         } catch (e) { sessions = []; }
 
         try {
           const rawBr = localStorage.getItem(STORAGE_BANKROLL_KEY);
-          if (rawBr) bankrollRecords = JSON.parse(rawBr) || [];
+          if (rawBr) {
+            bankrollRecords = (JSON.parse(rawBr) || []).map(normalizeBankrollRecord).filter(Boolean);
+          }
         } catch (e) { bankrollRecords = []; }
 
         try {
@@ -825,6 +1007,9 @@
 
         const statusEl = $('sync-status-text');
         if (!statusEl) return;
+        const activeSessCount = sessions.filter((s) => !s.deleted).length;
+        const activeBrCount = bankrollRecords.filter((r) => !r.deleted).length;
+
         if (!syncConfig.url) {
           statusEl.textContent = 'Not connected';
           statusEl.className = 'text-[11px] font-semibold text-slate-400 text-center';
@@ -832,11 +1017,11 @@
           statusEl.textContent = 'Syncing with Google Drive...';
           statusEl.className = 'text-[11px] font-semibold text-amber-400 text-center';
         } else if (syncState === 'error') {
-          statusEl.textContent = 'Sync failed — check URL & internet';
+          statusEl.textContent = syncLastError || 'Sync failed — check URL & internet';
           statusEl.className = 'text-[11px] font-semibold text-rose-400 text-center';
         } else if (syncConfig.lastSyncedAt) {
           const t = new Date(syncConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          statusEl.textContent = `Synced at ${t}`;
+          statusEl.textContent = `Synced at ${t} • ${activeSessCount} sessions, ${activeBrCount} bankroll`;
           statusEl.className = 'text-[11px] font-semibold text-emerald-400 text-center';
         } else {
           statusEl.textContent = 'Ready to sync';
@@ -857,17 +1042,39 @@
           return;
         }
         syncState = 'syncing';
+        syncLastError = '';
         updateSyncStatusUI();
 
         try {
-          const getRes = await fetch(syncConfig.url, { method: 'GET', cache: 'no-store' });
-          if (!getRes.ok) throw new Error('GET failed');
-          const remoteData = await getRes.json();
+          const sep = syncConfig.url.includes('?') ? '&' : '?';
+          const getUrl = `${syncConfig.url}${sep}t=${Date.now()}`;
+          const getRes = await fetch(getUrl, { method: 'GET', redirect: 'follow' });
+          if (!getRes.ok) throw new Error(`GET HTTP ${getRes.status}`);
 
-          if (remoteData && !remoteData.error) {
-            sessions = mergeById(sessions, remoteData.sessions || []);
-            bankrollRecords = mergeById(bankrollRecords, remoteData.bankrollRecords || []);
+          const rawText = await getRes.text();
+          let remoteData;
+          try {
+            remoteData = JSON.parse(rawText);
+          } catch (parseErr) {
+            throw new Error('Drive returned non-JSON (check Apps Script "Who has access: Anyone")');
           }
+
+          if (remoteData && remoteData.error) {
+            throw new Error(`Script error: ${remoteData.error}`);
+          }
+
+          const remoteSessionsRaw = remoteData.sessions || remoteData.liveSessions || [];
+          const remoteBrRaw = remoteData.bankrollRecords || remoteData.bankroll || remoteData.records || [];
+
+          const remoteSessions = Array.isArray(remoteSessionsRaw)
+            ? remoteSessionsRaw.map(normalizeSession).filter(Boolean)
+            : [];
+          const remoteBr = Array.isArray(remoteBrRaw)
+            ? remoteBrRaw.map(normalizeBankrollRecord).filter(Boolean)
+            : [];
+
+          sessions = mergeById(sessions, remoteSessions);
+          bankrollRecords = mergeById(bankrollRecords, remoteBr);
 
           const payload = {
             version: 2,
@@ -878,22 +1085,27 @@
 
           const postRes = await fetch(syncConfig.url, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-          if (!postRes.ok) throw new Error('POST failed');
+          if (!postRes.ok) throw new Error(`POST HTTP ${postRes.status}`);
 
           syncConfig.lastSyncedAt = Date.now();
           syncState = 'synced';
           saveStorage(false);
           updateSyncStatusUI();
           refreshActiveView();
-          if (!silent) showToast('Synced with Google Drive');
+          if (!silent) {
+            const brCount = bankrollRecords.filter((r) => !r.deleted).length;
+            showToast(`Synced (${brCount} bankroll entries)`);
+          }
         } catch (err) {
           console.error('Sync error:', err);
           syncState = 'error';
+          syncLastError = err && err.message ? err.message : 'Sync failed — check URL & internet';
           updateSyncStatusUI();
-          if (!silent) showToast('Sync failed');
+          if (!silent) showToast(syncLastError);
         }
       }
 
@@ -1637,8 +1849,8 @@
         const expensesGbp = expenses * rate;
         const netGbp = prizeGbp - buyInGbp - expensesGbp;
 
-        // Strict rule: 0 prize OR prize < buy-in => LOSE
-        const isWin = prize > 0 && prize >= buyIn && (prize > buyIn);
+        // Strict rule: 0 prize OR prize <= buy-in => LOSE
+        const isWin = prize > 0 && prize > buyIn;
         const badge = $('br-outcome-badge');
         if (buyIn === 0 && prize === 0) {
           badge.textContent = '-';
@@ -2032,6 +2244,7 @@
             const existing = bankrollRecords.find((r) => r.id === brFormState.editId);
             if (existing) {
               Object.assign(existing, {
+                _schemaV2: true,
                 type: brFormState.type,
                 format: brFormState.format,
                 date,
@@ -2044,6 +2257,8 @@
                 expensesOrig,
                 buyInGbp,
                 prizeGbp,
+                earningsGbp: prizeGbp,
+                bountyGbp: 0,
                 expensesGbp,
                 outcome,
                 finishedPlace: brFormState.type === 'tournament' ? finishedPlace : null,
@@ -2056,6 +2271,7 @@
           } else {
             bankrollRecords.unshift({
               id: generateId('br'),
+              _schemaV2: true,
               type: brFormState.type,
               format: brFormState.format,
               date,
@@ -2068,6 +2284,8 @@
               expensesOrig,
               buyInGbp,
               prizeGbp,
+              earningsGbp: prizeGbp,
+              bountyGbp: 0,
               expensesGbp,
               outcome,
               finishedPlace: brFormState.type === 'tournament' ? finishedPlace : null,
@@ -2123,11 +2341,13 @@
           reader.onload = () => {
             try {
               const parsed = JSON.parse(reader.result);
-              if (Array.isArray(parsed.sessions)) sessions = mergeById(sessions, parsed.sessions);
-              if (Array.isArray(parsed.bankrollRecords)) bankrollRecords = mergeById(bankrollRecords, parsed.bankrollRecords);
+              const impSess = (parsed.sessions || []).map(normalizeSession).filter(Boolean);
+              const impBr = (parsed.bankrollRecords || parsed.bankroll || []).map(normalizeBankrollRecord).filter(Boolean);
+              sessions = mergeById(sessions, impSess);
+              bankrollRecords = mergeById(bankrollRecords, impBr);
               saveStorage(true);
               refreshActiveView();
-              showToast('Backup imported');
+              showToast(`Imported ${impBr.length} bankroll entries`);
             } catch (err) {
               showToast('Invalid JSON file');
             }
