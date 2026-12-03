@@ -661,7 +661,7 @@
       const $ = (id) => document.getElementById(id);
 
       // ---------------------------------------------------------------------
-      // UTILITIES & SCHEMA NORMALIZATION (BACKWARDS COMPATIBLE)
+      // UTILITIES & SCHEMA NORMALIZATION (IDEMPOTENT & LEGACY COMPATIBLE)
       // ---------------------------------------------------------------------
       function generateId(prefix = 'id') {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -717,94 +717,48 @@
         const rate = firstPosNum(r.fxRate, r.exchangeRate, r.rate) || (r.currency === 'USD' ? usdToGbpRate : 1);
         r.fxRate = rate;
 
-        // Buy-In (GBP)
-        let buyInGbp = firstPosNum(r.buyInGbp, r.buyInGBP, r.buyinGbp, r.buyinGBP, r.buyIn_gbp, r.buyInConverted);
-        const buyInOrig = firstPosNum(r.buyInOrig, r.buyIn, r.buyin) ?? firstNum(r.buyInOrig, r.buyIn, r.buyin) ?? (buyInGbp !== null ? Number((buyInGbp / rate).toFixed(2)) : 0);
-        if (buyInGbp === null) {
-          buyInGbp = firstNum(r.buyInGbp, r.buyInGBP, r.buyinGbp, r.buyinGBP) ?? Number((buyInOrig * rate).toFixed(2));
-        }
+        const hasLegacyUppercase =
+          r.buyInGBP !== undefined ||
+          r.prizeGBP !== undefined ||
+          r.bountyGBP !== undefined ||
+          r.cashOutGBP !== undefined ||
+          r.expensesGBP !== undefined;
 
-        // Expenses (GBP)
-        let expensesGbp = firstPosNum(
-          r.expensesGbp, r.expensesGBP, r.expenseGbp, r.expenseGBP,
-          r.foodTravelGbp, r.foodTravelGBP, r.expenses_gbp
-        );
-        const expensesOrig = firstPosNum(r.expensesOrig, r.expenses, r.expense, r.foodTravel) ?? firstNum(r.expensesOrig, r.expenses, r.expense, r.foodTravel) ?? (expensesGbp !== null ? Number((expensesGbp / rate).toFixed(2)) : 0);
-        if (expensesGbp === null) {
-          expensesGbp = firstNum(r.expensesGbp, r.expensesGBP, r.expenseGbp, r.expenseGBP) ?? Number((expensesOrig * rate).toFixed(2));
-        }
-
-        // Prize / Earnings / Cash-Out (GBP)
+        let buyInGbp = 0;
         let prizeGbp = 0;
+        let expensesGbp = 0;
+        let buyInOrig = 0;
         let prizeOrig = 0;
+        let expensesOrig = 0;
 
         if (r._schemaV2 === true) {
+          // New/edited V2 records: authoritative GBP & original values
+          buyInGbp = firstNum(r.buyInGbp) ?? 0;
           prizeGbp = firstNum(r.prizeGbp) ?? 0;
+          expensesGbp = firstNum(r.expensesGbp) ?? 0;
+          buyInOrig = firstNum(r.buyInOrig) ?? Number((buyInGbp / rate).toFixed(2));
           prizeOrig = firstNum(r.prizeOrig) ?? Number((prizeGbp / rate).toFixed(2));
+          expensesOrig = firstNum(r.expensesOrig) ?? Number((expensesGbp / rate).toFixed(2));
+        } else if (hasLegacyUppercase) {
+          // Immutable legacy seed/v1 fields: compute deterministically (NEVER re-add on refresh)
+          buyInGbp = Number(r.buyInGBP) || 0;
+          const legPrize = Number(r.prizeGBP) || 0;
+          const legBounty = Number(r.bountyGBP) || 0;
+          const legCashOut = Number(r.cashOutGBP) || 0;
+          prizeGbp = Number((legPrize + legBounty + legCashOut).toFixed(2));
+          expensesGbp = Number(r.expensesGBP) || 0;
+
+          buyInOrig = Number((buyInGbp / rate).toFixed(2));
+          prizeOrig = Number((prizeGbp / rate).toFixed(2));
+          expensesOrig = Number((expensesGbp / rate).toFixed(2));
         } else {
-          // Recover from any legacy schema (earnings, bounty + prize, cashOut, or net/profit fallback)
-          const explicitEarningsGbp = firstPosNum(
-            r.earningsGbp, r.earningsGBP, r.earnings_gbp,
-            r.totalEarningsGbp, r.totalEarningsGBP,
-            r.totalReturnGbp, r.totalReturnGBP,
-            r.returnGbp, r.returnGBP,
-            r.winningsGbp, r.winningsGBP,
-            r.payoutGbp, r.payoutGBP
-          ) ?? 0;
-
-          const explicitEarningsOrig = firstPosNum(
-            r.earningsOrig, r.earnings, r.totalEarnings, r.winnings, r.totalReturn
-          );
-          const earningsFromOrigGbp = explicitEarningsOrig !== null
-            ? Number((explicitEarningsOrig * rate).toFixed(2))
-            : 0;
-
-          const cashOutGbp = firstPosNum(
-            r.cashOutGbp, r.cashOutGBP, r.cashoutGbp, r.cashoutGBP
-          ) ?? (() => {
-            const coOrig = firstPosNum(r.cashOutOrig, r.cashoutOrig, r.cashOut, r.cashout);
-            return coOrig !== null ? Number((coOrig * rate).toFixed(2)) : 0;
-          })();
-
-          const basePrizeGbp = firstPosNum(
-            r.prizeGbp, r.prizeGBP, r.prize_gbp
-          ) ?? (() => {
-            const pOrig = firstPosNum(r.prizeOrig, r.prize, r.payout);
-            return pOrig !== null ? Number((pOrig * rate).toFixed(2)) : 0;
-          })();
-
-          const bountyGbp = firstPosNum(
-            r.bountyGbp, r.bountyGBP, r.bounty_gbp
-          ) ?? (() => {
-            const bOrig = firstPosNum(r.bountyOrig, r.bounty);
-            return bOrig !== null ? Number((bOrig * rate).toFixed(2)) : 0;
-          })();
-
-          const prizePlusBountyGbp = Number((basePrizeGbp + bountyGbp).toFixed(2));
-
-          prizeGbp = Math.max(
-            explicitEarningsGbp,
-            earningsFromOrigGbp,
-            cashOutGbp,
-            prizePlusBountyGbp
-          );
-
-          // Final fallback: recover earnings if legacy record stored net/profit directly
-          if (prizeGbp <= 0) {
-            const legacyNetGbp = firstNum(
-              r.netGbp, r.netGBP, r.profitGbp, r.profitGBP,
-              r.netProfitGbp, r.netProfitGBP
-            );
-            if (legacyNetGbp !== null) {
-              const impliedWithExp = Number((legacyNetGbp + buyInGbp + expensesGbp).toFixed(2));
-              if (impliedWithExp > 0.005) {
-                prizeGbp = impliedWithExp;
-              }
-            }
-          }
-
-          prizeOrig = firstPosNum(r.prizeOrig, r.earningsOrig, r.cashOutOrig, r.prize, r.earnings, r.cashOut)
-            ?? Number((prizeGbp / rate).toFixed(2));
+          // Generic fallback
+          buyInGbp = firstNum(r.buyInGbp, r.buyIn) ?? 0;
+          prizeGbp = firstNum(r.prizeGbp, r.earningsGbp, r.cashOutGbp, r.prize) ?? 0;
+          expensesGbp = firstNum(r.expensesGbp, r.expenses) ?? 0;
+          buyInOrig = firstNum(r.buyInOrig) ?? Number((buyInGbp / rate).toFixed(2));
+          prizeOrig = firstNum(r.prizeOrig) ?? Number((prizeGbp / rate).toFixed(2));
+          expensesOrig = firstNum(r.expensesOrig) ?? Number((expensesGbp / rate).toFixed(2));
         }
 
         r.buyInOrig = buyInOrig;
@@ -817,13 +771,15 @@
         // Strict WIN/LOSE rule: earnings must exceed buy-in to count as WIN
         r.outcome = (r.prizeGbp > 0 && r.prizeGbp > r.buyInGbp) ? 'WIN' : 'LOSE';
 
-        r.finishedPlace = firstNum(r.finishedPlace, r.place, r.finish, r.finishPlace);
-        r.totalEntries = firstNum(r.totalEntries, r.totalEntry, r.entries, r.fieldSize);
-        let rankPct = firstNum(r.rankPct, r.percentRank, r.pctRank, r.rankPercent);
-        if (rankPct === null && r.finishedPlace > 0 && r.totalEntries > 0 && r.finishedPlace <= r.totalEntries) {
-          rankPct = Number(((r.finishedPlace / r.totalEntries) * 100).toFixed(2));
+        // Support legacy rank / entry fields as well as finishedPlace / totalEntries
+        r.finishedPlace = firstPosNum(r.finishedPlace, r.rank, r.place, r.finish, r.finishPlace);
+        r.totalEntries = firstPosNum(r.totalEntries, r.entry, r.totalEntry, r.entries, r.fieldSize);
+        if (r.finishedPlace > 0 && r.totalEntries > 0 && r.finishedPlace <= r.totalEntries) {
+          r.rankPct = Number(((r.finishedPlace / r.totalEntries) * 100).toFixed(2));
+        } else {
+          r.rankPct = firstNum(r.rankPct, r.percentRank, r.pctRank, r.rankPercent);
         }
-        r.rankPct = rankPct;
+
         r.lastHand = r.lastHand || r.elimReason || r.eliminationReason || '';
         r.createdAt = Number(r.createdAt || r.timestamp || Date.now());
         r.updatedAt = Number(r.updatedAt || r.createdAt || Date.now());
