@@ -493,6 +493,13 @@
         <button type="button" data-br-range="custom" class="br-range-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">Custom</button>
       </div>
 
+      <!-- Filter Row 3: Format (All | Online | In-Person) -->
+      <div class="grid grid-cols-3 gap-1.5 mb-2">
+        <button type="button" data-br-format="all" class="br-format-btn py-1.5 rounded-lg text-[11px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300">All</button>
+        <button type="button" data-br-format="online" class="br-format-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">Online</button>
+        <button type="button" data-br-format="live" class="br-format-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">In-Person</button>
+      </div>
+
       <!-- Custom Date Range Picker -->
       <div id="br-custom-dates" class="hidden grid grid-cols-2 gap-2 mb-3 p-2.5 rounded-xl bg-poker-surface border border-poker-border">
         <div>
@@ -1231,7 +1238,7 @@
       let setupMode = 'Tournament'; // 'Tournament' | 'Cash Game'
 
       // Bankroll filter & form state
-      let brFilter = { type: 'all', range: 'all', from: '', to: '', visibleLimit: 30 };
+      let brFilter = { type: 'all', format: 'all', range: 'all', from: '', to: '', visibleLimit: 30 };
       let brFormState = { type: 'tournament', format: 'Online', currency: 'GBP', lastHand: '' };
       let autoSyncTimer = null;
       let isSyncing = false;
@@ -2392,6 +2399,11 @@
             if (rec.deleted) return false;
             if (brFilter.type === 'tournament' && rec.type !== 'tournament') return false;
             if (brFilter.type === 'cash' && rec.type !== 'cash') return false;
+            if (brFilter.format !== 'all') {
+              const recFormat = String(rec.format || '').toLowerCase();
+              if (brFilter.format === 'online' && recFormat !== 'online') return false;
+              if (brFilter.format === 'live' && recFormat !== 'in-person') return false;
+            }
             if (brFilter.range === '30d' || brFilter.range === '7d') {
               if ((rec.date || '') < cutoffStr) return false;
             } else if (brFilter.range === 'custom') {
@@ -2421,6 +2433,13 @@
           btn.className = active
             ? 'br-range-btn py-1.5 rounded-lg text-[11px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300'
             : 'br-range-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400';
+        });
+
+        document.querySelectorAll('.br-format-btn').forEach((btn) => {
+          const active = btn.dataset.brFormat === brFilter.format;
+          btn.className = active
+            ? 'br-format-btn py-1.5 rounded-lg text-[11px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300'
+            : 'br-format-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400';
         });
 
         const customBox = document.getElementById('br-custom-dates');
@@ -2707,7 +2726,7 @@
         } else {
           brFormState = {
             type: brFilter.type === 'cash' ? 'cash' : 'tournament',
-            format: 'Online',
+            format: brFilter.format === 'live' ? 'In-Person' : 'Online',
             currency: 'GBP',
             lastHand: '',
           };
@@ -2905,6 +2924,14 @@
         document.querySelectorAll('.br-range-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             brFilter.range = btn.dataset.brRange;
+            brFilter.visibleLimit = 30;
+            renderBankrollScreen();
+          });
+        });
+
+        document.querySelectorAll('.br-format-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            brFilter.format = btn.dataset.brFormat;
             brFilter.visibleLimit = 30;
             renderBankrollScreen();
           });
