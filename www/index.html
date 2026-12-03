@@ -286,35 +286,40 @@
     <div class="p-4 rounded-2xl bg-poker-card border border-poker-border text-center mb-3">
       <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Total Profit (GBP)</div>
       <div id="br-total-profit" class="text-3xl font-black tracking-tight text-white">£0.00</div>
-      <div id="br-profit-sub" class="text-xs font-semibold text-slate-400 mt-1">0 entries</div>
+      <div id="br-profit-sub" class="text-xs font-semibold text-slate-400 mt-1">0 games &bull; Buy-Ins £0.00 &bull; Expenses £0.00</div>
     </div>
 
-    <!-- Secondary Stats Grid -->
-    <div class="grid grid-cols-2 gap-2 mb-3">
-      <div class="p-3 rounded-xl bg-poker-card border border-poker-border">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Buy-In</div>
-        <div id="br-stat-buyin" class="text-base font-extrabold text-white mt-0.5">£0.00</div>
+    <!-- 6-Card Stats Grid: AVG ROI, TOURN ROI, ITM %, EARNINGS, AVG BUY-IN, EXPENSES -->
+    <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg ROI</div>
+        <div id="br-stat-avg-roi" class="text-sm font-black text-white mt-0.5">-</div>
       </div>
-      <div class="p-3 rounded-xl bg-poker-card border border-poker-border">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Cash / Prize</div>
-        <div id="br-stat-prize" class="text-base font-extrabold text-emerald-400 mt-0.5">£0.00</div>
+      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tourn ROI</div>
+        <div id="br-stat-tourn-roi" class="text-sm font-black text-white mt-0.5">-</div>
       </div>
-      <div class="p-3 rounded-xl bg-poker-card border border-poker-border">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Win / Lose</div>
-        <div id="br-stat-wl" class="text-base font-extrabold text-white mt-0.5">0W - 0L (0%)</div>
+      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">ITM %</div>
+        <div id="br-stat-itm" class="text-sm font-black text-amber-400 mt-0.5">-</div>
       </div>
-      <div class="p-3 rounded-xl bg-poker-card border border-poker-border">
+      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Earnings</div>
+        <div id="br-stat-earnings" class="text-sm font-black text-emerald-400 mt-0.5">£0.00</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg Buy-In</div>
+        <div id="br-stat-avg-buyin" class="text-sm font-black text-white mt-0.5">£0.00</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Expenses</div>
-        <div id="br-stat-expenses" class="text-base font-extrabold text-amber-400 mt-0.5">£0.00</div>
+        <div id="br-stat-expenses" class="text-sm font-black text-rose-400 mt-0.5">£0.00</div>
       </div>
     </div>
 
-    <!-- Tournament Specific Stats (Avg % Rank & Last Hand Breakdown) -->
+    <!-- Elimination Breakdown (No Avg % Rank) -->
     <div id="br-tourn-stats-box" class="hidden p-3 rounded-xl bg-poker-card border border-poker-border mb-4">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Avg % Rank</span>
-        <span id="br-stat-avgrank" class="text-xs font-black text-sky-400">-</span>
-      </div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Elimination Breakdown</div>
       <div id="br-stat-lasthand" class="grid grid-cols-4 gap-1.5 text-center"></div>
     </div>
 
@@ -675,6 +680,13 @@
         return `${y}-${m}-${day}`;
       }
 
+      function fmtDateDMY(iso) {
+        if (!iso) return '';
+        const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+        return String(iso);
+      }
+
       function firstNum(...vals) {
         for (const v of vals) {
           if (v !== undefined && v !== null && v !== '' && !isNaN(Number(v))) {
@@ -732,7 +744,6 @@
         let expensesOrig = 0;
 
         if (r._schemaV2 === true) {
-          // New/edited V2 records: authoritative GBP & original values
           buyInGbp = firstNum(r.buyInGbp) ?? 0;
           prizeGbp = firstNum(r.prizeGbp) ?? 0;
           expensesGbp = firstNum(r.expensesGbp) ?? 0;
@@ -740,7 +751,6 @@
           prizeOrig = firstNum(r.prizeOrig) ?? Number((prizeGbp / rate).toFixed(2));
           expensesOrig = firstNum(r.expensesOrig) ?? Number((expensesGbp / rate).toFixed(2));
         } else if (hasLegacyUppercase) {
-          // Immutable legacy seed/v1 fields: compute deterministically (NEVER re-add on refresh)
           buyInGbp = Number(r.buyInGBP) || 0;
           const legPrize = Number(r.prizeGBP) || 0;
           const legBounty = Number(r.bountyGBP) || 0;
@@ -752,7 +762,6 @@
           prizeOrig = Number((prizeGbp / rate).toFixed(2));
           expensesOrig = Number((expensesGbp / rate).toFixed(2));
         } else {
-          // Generic fallback
           buyInGbp = firstNum(r.buyInGbp, r.buyIn) ?? 0;
           prizeGbp = firstNum(r.prizeGbp, r.earningsGbp, r.cashOutGbp, r.prize) ?? 0;
           expensesGbp = firstNum(r.expensesGbp, r.expenses) ?? 0;
@@ -1572,6 +1581,19 @@
         $('br-custom-range-box').classList.toggle('hidden', brFilter.range !== 'custom');
       }
 
+      function fmtSignedPct(val) {
+        if (val === null || val === undefined || isNaN(val)) return '-';
+        const rounded = val.toFixed(1);
+        return val > 0 ? `+${rounded}%` : `${rounded}%`;
+      }
+
+      function pctColorClass(val) {
+        if (val === null || val === undefined || isNaN(val)) return 'text-slate-400';
+        if (val > 0) return 'text-emerald-400';
+        if (val < 0) return 'text-rose-400';
+        return 'text-white';
+      }
+
       function renderBankrollScreen() {
         renderBankrollFiltersUI();
         const filtered = getFilteredBankrollRecords();
@@ -1580,10 +1602,13 @@
         let totalPrize = 0;
         let totalExpenses = 0;
         let totalProfit = 0;
-        let wins = 0;
-        let losses = 0;
-        let rankSum = 0;
-        let rankCount = 0;
+
+        let tournCount = 0;
+        let tournBuyIn = 0;
+        let tournExpenses = 0;
+        let tournProfit = 0;
+        let tournItmCount = 0;
+
         const lastHandCounts = { Cooler: 0, Flip: 0, 'Blinded Down': 0, Mistake: 0 };
 
         filtered.forEach((r) => {
@@ -1597,39 +1622,52 @@
           totalExpenses += e;
           totalProfit += net;
 
-          if (r.outcome === 'WIN') wins++;
-          else losses++;
-
           if (r.type === 'tournament') {
-            if (typeof r.rankPct === 'number' && !isNaN(r.rankPct)) {
-              rankSum += r.rankPct;
-              rankCount++;
-            }
-            if (r.lastHand && lastHandCounts.hasOwnProperty(r.lastHand)) {
+            tournCount++;
+            tournBuyIn += b;
+            tournExpenses += e;
+            tournProfit += net;
+            if (p > 0) tournItmCount++;
+            if (r.lastHand && Object.prototype.hasOwnProperty.call(lastHandCounts, r.lastHand)) {
               lastHandCounts[r.lastHand]++;
             }
           }
         });
 
+        // Hero Profit Card
         const profitEl = $('br-total-profit');
         profitEl.textContent = fmtMoney(totalProfit, '£', true);
         profitEl.className = `text-3xl font-black tracking-tight ${totalProfit > 0 ? 'text-emerald-400' : (totalProfit < 0 ? 'text-rose-400' : 'text-white')}`;
+        $('br-profit-sub').textContent = `${filtered.length} games • Buy-Ins ${fmtMoney(totalBuyIn)} • Expenses ${fmtMoney(totalExpenses)}`;
 
-        const roi = totalBuyIn > 0 ? ((totalProfit / totalBuyIn) * 100).toFixed(1) : '0.0';
-        $('br-profit-sub').textContent = `${filtered.length} entries • ROI ${totalBuyIn > 0 ? (Number(roi) > 0 ? '+' : '') + roi + '%' : '-'}`;
+        // 6-Card Stats Grid
+        const totalInvested = totalBuyIn + totalExpenses;
+        const avgRoi = totalInvested > 0 ? (totalProfit / totalInvested) * 100 : null;
+        const avgRoiEl = $('br-stat-avg-roi');
+        avgRoiEl.textContent = fmtSignedPct(avgRoi);
+        avgRoiEl.className = `text-sm font-black mt-0.5 ${pctColorClass(avgRoi)}`;
 
-        $('br-stat-buyin').textContent = fmtMoney(totalBuyIn);
-        $('br-stat-prize').textContent = fmtMoney(totalPrize);
-        const totalWL = wins + losses;
-        const winPct = totalWL > 0 ? Math.round((wins / totalWL) * 100) : 0;
-        $('br-stat-wl').textContent = `${wins}W - ${losses}L (${winPct}%)`;
+        const tournInvested = tournBuyIn + tournExpenses;
+        const tournRoi = tournInvested > 0 ? (tournProfit / tournInvested) * 100 : null;
+        const tournRoiEl = $('br-stat-tourn-roi');
+        tournRoiEl.textContent = fmtSignedPct(tournRoi);
+        tournRoiEl.className = `text-sm font-black mt-0.5 ${pctColorClass(tournRoi)}`;
+
+        const itmPct = tournCount > 0 ? (tournItmCount / tournCount) * 100 : null;
+        const itmEl = $('br-stat-itm');
+        itmEl.textContent = itmPct !== null ? `${itmPct.toFixed(1)}%` : '-';
+        itmEl.className = `text-sm font-black mt-0.5 ${itmPct !== null ? 'text-amber-400' : 'text-slate-400'}`;
+
+        $('br-stat-earnings').textContent = fmtMoney(totalPrize);
+        const avgBuyIn = filtered.length > 0 ? totalBuyIn / filtered.length : 0;
+        $('br-stat-avg-buyin').textContent = fmtMoney(avgBuyIn);
         $('br-stat-expenses').textContent = fmtMoney(totalExpenses);
 
-        const hasTournaments = filtered.some((r) => r.type === 'tournament');
+        // Elimination Breakdown (without Avg % Rank)
+        const hasTournaments = tournCount > 0;
         const tournBox = $('br-tourn-stats-box');
         if (hasTournaments && brFilter.type !== 'cash') {
           tournBox.classList.remove('hidden');
-          $('br-stat-avgrank').textContent = rankCount > 0 ? `Top ${(rankSum / rankCount).toFixed(1)}%` : '-';
           $('br-stat-lasthand').innerHTML = Object.entries(lastHandCounts).map(([label, count]) => `
             <div class="py-1.5 px-1 rounded-lg bg-poker-surface border border-poker-border">
               <div class="text-[9px] font-bold text-slate-400 truncate">${label}</div>
@@ -1639,6 +1677,7 @@
           tournBox.classList.add('hidden');
         }
 
+        // History List
         $('br-records-count').textContent = `${filtered.length}`;
         const listEl = $('br-records-list');
 
@@ -1653,35 +1692,67 @@
 
         const slice = filtered.slice(0, brFilter.visibleLimit);
         listEl.innerHTML = slice.map((r) => {
-          const net = (Number(r.prizeGbp) || 0) - (Number(r.buyInGbp) || 0) - (Number(r.expensesGbp) || 0);
+          const buyIn = Number(r.buyInGbp) || 0;
+          const prize = Number(r.prizeGbp) || 0;
+          const expenses = Number(r.expensesGbp) || 0;
+          const net = prize - buyIn - expenses;
           const netColor = net > 0 ? 'text-emerald-400' : (net < 0 ? 'text-rose-400' : 'text-slate-300');
-          const outBadge = r.outcome === 'WIN'
-            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-300">WIN</span>`
-            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-500/20 text-rose-300">LOSE</span>`;
-          const fmtBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-poker-elevated text-slate-300">${escapeHtml(r.format || 'In-Person')}</span>`;
-          const rankInfo = (r.type === 'tournament' && r.finishedPlace && r.totalEntries)
-            ? `<span>#${r.finishedPlace}/${r.totalEntries} (${Number(r.rankPct).toFixed(1)}%)</span>`
-            : '';
+
+          const typeLabel = r.type === 'tournament' ? 'Tournament' : 'Cash Game';
+          const fmtLabel = r.format || 'In-Person';
+          const loc = (r.location || '').trim();
+          const tName = (r.tournament || '').trim();
+
+          const titleParts = [typeLabel, fmtLabel];
+          if (loc) titleParts.push(loc);
+          if (
+            tName &&
+            tName.toLowerCase() !== fmtLabel.toLowerCase() &&
+            tName.toLowerCase() !== loc.toLowerCase() &&
+            tName.toLowerCase() !== typeLabel.toLowerCase()
+          ) {
+            titleParts.push(tName);
+          }
+
+          const outcomeLabel = r.outcome === 'WIN' ? 'Win' : 'Lose';
+          const outcomeColor = r.outcome === 'WIN' ? 'text-emerald-400' : 'text-rose-400';
+
+          // Line 2: Tournament rank, rank%, last hand
+          let line2Html = '';
+          if (r.type === 'tournament') {
+            const metaParts = [];
+            if (r.finishedPlace && r.totalEntries) {
+              metaParts.push(`Rank: ${r.finishedPlace}/${r.totalEntries}`);
+            } else if (r.finishedPlace) {
+              metaParts.push(`Rank: #${r.finishedPlace}`);
+            }
+            if (typeof r.rankPct === 'number' && !isNaN(r.rankPct)) {
+              metaParts.push(`${r.rankPct.toFixed(1)}%`);
+            }
+            if (r.lastHand) {
+              metaParts.push(escapeHtml(r.lastHand));
+            }
+            if (metaParts.length > 0) {
+              line2Html = `<div class="text-[11px] font-semibold text-slate-400 mt-1">${metaParts.join(' &bull; ')}</div>`;
+            }
+          }
+
+          // Line 3: Buy-In (and Expenses if > 0)
+          const buyInLine = `Buy-In: ${fmtMoney(buyIn)}${expenses > 0 ? ` &bull; Expenses: ${fmtMoney(expenses)}` : ''}`;
 
           return `
             <div class="p-3.5 rounded-2xl bg-poker-card border border-poker-border">
-              <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    ${outBadge}
-                    ${fmtBadge}
-                    <span class="text-xs font-extrabold text-white truncate">${escapeHtml(r.tournament || r.location || (r.type === 'tournament' ? 'Tournament' : 'Cash Game'))}</span>
+                  <div class="text-[11px] font-bold text-slate-500 mb-0.5">${escapeHtml(fmtDateDMY(r.date))}</div>
+                  <div class="text-xs font-extrabold text-white leading-snug break-words">
+                    ${escapeHtml(titleParts.join(' - '))} - <span class="${outcomeColor}">${outcomeLabel}</span>
                   </div>
-                  <div class="text-[11px] font-semibold text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
-                    <span>${escapeHtml(r.date || '')}</span>
-                    ${r.location ? `<span>&bull; ${escapeHtml(r.location)}</span>` : ''}
-                    ${rankInfo ? `<span>&bull; ${rankInfo}</span>` : ''}
-                    ${r.lastHand ? `<span>&bull; ${escapeHtml(r.lastHand)}</span>` : ''}
-                  </div>
+                  ${line2Html}
+                  <div class="text-[11px] font-bold text-slate-300 mt-1">${buyInLine}</div>
                 </div>
-                <div class="text-right shrink-0">
+                <div class="text-right shrink-0 pt-0.5">
                   <div class="text-sm font-black ${netColor}">${fmtMoney(net, '£', true)}</div>
-                  <div class="text-[10px] font-bold text-slate-500">BI ${fmtMoney(r.buyInGbp)}</div>
                 </div>
               </div>
               <div class="flex items-center justify-end gap-2 mt-2.5 pt-2 border-t border-poker-border/60">
