@@ -16,11 +16,11 @@
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
             poker: {
-              bg: '#0b0f14',
-              surface: '#111822',
-              card: '#151e2b',
-              elevated: '#1c2738',
-              border: '#243247'
+              bg: '#1f2329',
+              surface: '#272c34',
+              card: '#2f353f',
+              elevated: '#3a414d',
+              border: '#485160'
             }
           }
         }
@@ -30,10 +30,23 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #0b0f14;
-      color: #f1f5f9;
+      background-color: #1f2329;
+      color: #f8fafc;
       font-family: 'Inter', system-ui, sans-serif;
       overscroll-behavior-y: none;
+    }
+    input[type="date"] {
+      color-scheme: dark;
+    }
+    select option {
+      background-color: #272c34;
+      color: #f8fafc;
+    }
+    .text-slate-400 {
+      color: #b8c2d0 !important;
+    }
+    .text-slate-500 {
+      color: #9ca7b8 !important;
     }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -43,11 +56,11 @@
     input[type="number"] { -moz-appearance: textfield; }
     .poker-felt {
       background: radial-gradient(ellipse at center, #14532d 0%, #0d3b20 65%, #072414 100%);
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65), 0 8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65), 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .table-rail {
-      background: linear-gradient(145deg, #273449 0%, #151e2b 100%);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      background: linear-gradient(145deg, #434b59 0%, #272c34 100%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
   </style>
 </head>
@@ -122,18 +135,48 @@
         <input id="input-venue" type="text" autocomplete="off" class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label for="input-buyin" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Buy-In</label>
-          <input id="input-buyin" type="number" step="any" inputmode="decimal" class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+      <!-- Tournament Only: Optional Tournament Name -->
+      <div id="setup-tourn-name-row">
+        <label for="input-tourn-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tournament (Optional)</label>
+        <input id="input-tourn-name" type="text" autocomplete="off" class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <!-- Format & Currency (Tournament & Cash Game) -->
+      <div id="setup-common-options" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Format</label>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-poker-surface border border-poker-border">
+              <button type="button" data-setup-format="Online" class="setup-format-btn py-2 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Online</button>
+              <button type="button" data-setup-format="In-Person" class="setup-format-btn py-2 rounded-lg text-xs font-bold text-slate-400">In-Person</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Currency</label>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-poker-surface border border-poker-border">
+              <button type="button" data-setup-curr="GBP" class="setup-curr-btn py-2 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300">GBP £</button>
+              <button type="button" data-setup-curr="USD" class="setup-curr-btn py-2 rounded-lg text-xs font-bold text-slate-400">USD $</button>
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="input-starting-stack" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Starting Stack</label>
-          <input id="input-starting-stack" type="number" step="any" inputmode="numeric" required class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+        <div id="setup-fx-preview" class="text-[11px] font-bold text-slate-400 px-3 py-2 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-between gap-2">
+          <span id="setup-stakes-preview">Buy-In (GBP): £0.00</span>
+          <span id="setup-rate-preview">GBP Base</span>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label id="label-setup-buyin" for="input-buyin" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Buy-In</label>
+          <input id="input-buyin" type="number" step="any" inputmode="decimal" class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label id="label-setup-stack" for="input-starting-stack" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Starting Stack</label>
+          <input id="input-starting-stack" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <div id="setup-blinds-row" class="grid grid-cols-2 gap-3">
         <div>
           <label for="input-bb" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Big Blind (BB)</label>
           <input id="input-bb" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
@@ -169,6 +212,9 @@
       <button id="btn-next-level" type="button" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-extrabold text-amber-300 hover:bg-amber-500/25 active:scale-95 transition whitespace-nowrap">
         Next Level
       </button>
+      <button id="btn-top-up" type="button" class="hidden px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/40 text-xs font-extrabold text-sky-300 hover:bg-sky-500/25 active:scale-95 transition whitespace-nowrap">
+        + Top Up
+      </button>
     </div>
 
     <!-- Blinds Banner (Clickable to Edit, No Pencil Icon) -->
@@ -190,9 +236,55 @@
     </button>
 
     <!-- Quick Bet Reference -->
-    <div class="mb-4 p-3 rounded-2xl bg-poker-surface border border-poker-border">
+    <div class="mb-3.5 p-3 rounded-2xl bg-poker-surface border border-poker-border">
       <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-2 text-center">Quick Bet Reference</div>
       <div id="quick-bets-grid" class="grid grid-cols-5 gap-1.5 text-center"></div>
+    </div>
+
+    <!-- Live HUD Stats & Action Buttons (Tournament & Cash Game) -->
+    <div id="session-hud-panel" class="mb-4 p-3 rounded-2xl bg-poker-surface border border-poker-border space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Session Stats</span>
+        <span class="text-[10px] font-semibold text-slate-500">Tap +1 &bull; Hold to undo</span>
+      </div>
+      <!-- 4-Stat Readout: Hands, VPIP %, PFR %, 3-Bet % -->
+      <div class="grid grid-cols-4 gap-1.5 text-center">
+        <div class="py-1.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+          <div class="text-[9px] font-bold uppercase text-slate-400">Hands</div>
+          <div id="hud-stat-hands" class="text-xs font-black text-white mt-0.5">0</div>
+        </div>
+        <div class="py-1.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+          <div class="text-[9px] font-bold uppercase text-slate-400">VPIP</div>
+          <div id="hud-stat-vpip" class="text-xs font-black text-emerald-400 mt-0.5">0%</div>
+        </div>
+        <div class="py-1.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+          <div class="text-[9px] font-bold uppercase text-slate-400">PFR</div>
+          <div id="hud-stat-pfr" class="text-xs font-black text-sky-400 mt-0.5">0%</div>
+        </div>
+        <div class="py-1.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+          <div class="text-[9px] font-bold uppercase text-slate-400">3-Bet</div>
+          <div id="hud-stat-3bet" class="text-xs font-black text-violet-300 mt-0.5">0%</div>
+        </div>
+      </div>
+      <!-- Action Buttons: Fold, Call, Raise, 3-Bet -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" data-hud-action="fold" class="hud-action-btn select-none py-2.5 px-1 rounded-xl bg-poker-card border border-poker-border hover:bg-poker-elevated active:scale-95 transition flex flex-col items-center justify-center">
+          <span class="text-[11px] font-extrabold text-slate-200">Fold</span>
+          <span id="hud-cnt-fold" class="text-[10px] font-bold text-slate-400 mt-0.5">0</span>
+        </button>
+        <button type="button" data-hud-action="call" class="hud-action-btn select-none py-2.5 px-1 rounded-xl bg-emerald-500/15 border border-emerald-500/35 hover:bg-emerald-500/25 active:scale-95 transition flex flex-col items-center justify-center">
+          <span class="text-[11px] font-extrabold text-emerald-300">Call</span>
+          <span id="hud-cnt-call" class="text-[10px] font-bold text-emerald-200/80 mt-0.5">0</span>
+        </button>
+        <button type="button" data-hud-action="raise" class="hud-action-btn select-none py-2.5 px-1 rounded-xl bg-sky-500/15 border border-sky-500/35 hover:bg-sky-500/25 active:scale-95 transition flex flex-col items-center justify-center">
+          <span class="text-[11px] font-extrabold text-sky-300">Raise</span>
+          <span id="hud-cnt-raise" class="text-[10px] font-bold text-sky-200/80 mt-0.5">0</span>
+        </button>
+        <button type="button" data-hud-action="threeBet" class="hud-action-btn select-none py-2.5 px-1 rounded-xl bg-violet-500/15 border border-violet-500/35 hover:bg-violet-500/25 active:scale-95 transition flex flex-col items-center justify-center">
+          <span class="text-[11px] font-extrabold text-violet-300">3-Bet</span>
+          <span id="hud-cnt-threeBet" class="text-[10px] font-bold text-violet-200/80 mt-0.5">0</span>
+        </button>
+      </div>
     </div>
 
     <!-- WIN / LOSE Buttons -->
@@ -211,89 +303,102 @@
       <span id="flow-count" class="text-[11px] font-bold text-slate-500"></span>
     </div>
     <div id="stack-flow-list" class="space-y-2"></div>
+
+    <!-- Bottom Finish Session Button (Tournament & Cash Game) -->
+    <div id="session-finish-bar" class="mt-6 pt-4 border-t border-poker-border">
+      <button id="btn-finish-session" type="button" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm tracking-wide active:scale-[0.99] transition shadow-lg shadow-amber-500/15">
+        Finish Session
+      </button>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
   <!-- SCREEN 4: BANKROLL MANAGEMENT                                         -->
   <!-- ===================================================================== -->
   <div id="screen-bankroll" class="hidden min-h-screen max-w-lg mx-auto px-4 pt-4 pb-12">
-    <!-- Top Bar -->
-    <div class="flex items-center justify-between mb-4">
+    <!-- Top Header -->
+    <div class="flex items-center justify-between gap-2 mb-4">
       <button id="btn-br-home" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-slate-200 hover:bg-poker-elevated active:scale-95 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" /></svg>
         <span>Home</span>
       </button>
 
-      <h2 class="text-base font-black text-white">Bankroll</h2>
+      <h2 class="text-base font-black tracking-tight text-white">Bankroll</h2>
 
       <div class="flex items-center gap-2">
-        <button id="btn-open-sync-br" type="button" class="relative p-2.5 rounded-xl bg-poker-card border border-poker-border text-slate-300 hover:bg-poker-elevated active:scale-95 transition" aria-label="Sync">
+        <button id="btn-open-sync-br" type="button" class="relative p-2 rounded-xl bg-poker-card border border-poker-border text-slate-200 hover:bg-poker-elevated active:scale-95 transition" aria-label="Google Drive Sync">
           <span id="sync-dot-br" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-slate-500"></span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.5 9A7 7 0 0118.4 7M18.5 15A7 7 0 015.6 17" /></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
         </button>
-        <button id="btn-br-add" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs active:scale-95 transition">
+        <button id="btn-br-add" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs active:scale-95 transition shadow-lg shadow-emerald-500/20">
           + Add
         </button>
       </div>
     </div>
 
-    <!-- Total Profit Hero Card -->
+    <!-- Hero Profit Card -->
     <div class="p-4 rounded-2xl bg-poker-card border border-poker-border text-center mb-3">
       <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Total Profit (GBP)</div>
       <div id="br-total-profit" class="text-3xl font-black tracking-tight text-white">£0.00</div>
-      <div id="br-profit-sub" class="text-xs font-semibold text-slate-400 mt-1">0 games &bull; Buy-Ins £0.00 &bull; Expenses £0.00</div>
+      <div id="br-profit-sub" class="text-[11px] font-semibold text-slate-400 mt-1">0 games • Buy-Ins £0.00 • Expenses £0.00</div>
     </div>
 
-    <!-- 6-Card Stats Grid: AVG ROI, TOURN ROI, ITM %, EARNINGS, AVG BUY-IN, AVG % RANK -->
-    <div class="grid grid-cols-3 gap-2 mb-3.5 text-center">
-      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+    <!-- 6-Card Stats Grid -->
+    <div class="grid grid-cols-3 gap-2 mb-3.5">
+      <div class="p-2.5 rounded-2xl bg-poker-card border border-poker-border text-center">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg ROI</div>
-        <div id="br-stat-avg-roi" class="text-sm font-black text-white mt-0.5">-</div>
+        <div id="br-stat-avg-roi" class="text-sm font-black text-slate-400 mt-0.5">-</div>
       </div>
-      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+      <div class="p-2.5 rounded-2xl bg-poker-card border border-poker-border text-center">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tourn ROI</div>
-        <div id="br-stat-tourn-roi" class="text-sm font-black text-white mt-0.5">-</div>
+        <div id="br-stat-tourn-roi" class="text-sm font-black text-slate-400 mt-0.5">-</div>
       </div>
-      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+      <div class="p-2.5 rounded-2xl bg-poker-card border border-poker-border text-center">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">ITM %</div>
-        <div id="br-stat-itm" class="text-sm font-black text-amber-400 mt-0.5">-</div>
+        <div id="br-stat-itm" class="text-sm font-black text-slate-400 mt-0.5">-</div>
       </div>
-      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+      <div class="p-2.5 rounded-2xl bg-poker-card border border-poker-border text-center">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Earnings</div>
         <div id="br-stat-earnings" class="text-sm font-black text-emerald-400 mt-0.5">£0.00</div>
       </div>
-      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+      <div class="p-2.5 rounded-2xl bg-poker-card border border-poker-border text-center">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg Buy-In</div>
         <div id="br-stat-avg-buyin" class="text-sm font-black text-white mt-0.5">£0.00</div>
       </div>
-      <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
+      <div class="p-2.5 rounded-2xl bg-poker-card border border-poker-border text-center">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg % Rank</div>
-        <div id="br-stat-avg-rank" class="text-sm font-black text-sky-400 mt-0.5">-</div>
+        <div id="br-stat-avg-rank" class="text-sm font-black text-slate-400 mt-0.5">-</div>
       </div>
     </div>
 
-    <!-- Primary Filters Dropdowns: Game | Format | Date -->
-    <div class="grid grid-cols-3 gap-2 mb-3">
-      <div class="min-w-0">
+    <!-- History Header -->
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">History</h3>
+      <span id="br-records-count" class="text-[11px] font-bold text-slate-400">0</span>
+    </div>
+
+    <!-- 3 Primary Dropdown Filters (Game / Format / Date) -->
+    <div class="grid grid-cols-3 gap-2 mb-2.5">
+      <div>
         <label for="br-type-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Game</label>
-        <select id="br-type-select" class="w-full px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-          <option value="all" selected>All</option>
+        <select id="br-type-select" class="w-full h-9 px-2.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <option value="all">All</option>
           <option value="tournament">Tournament</option>
           <option value="cash">Cash Game</option>
         </select>
       </div>
-      <div class="min-w-0">
+      <div>
         <label for="br-format-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Format</label>
-        <select id="br-format-select" class="w-full px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-          <option value="all" selected>All</option>
+        <select id="br-format-select" class="w-full h-9 px-2.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <option value="all">All</option>
           <option value="Online">Online</option>
           <option value="In-Person">In-Person</option>
         </select>
       </div>
-      <div class="min-w-0">
+      <div>
         <label for="br-range-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Date</label>
-        <select id="br-range-select" class="w-full px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-sky-400">
-          <option value="all" selected>All Time</option>
+        <select id="br-range-select" class="w-full h-9 px-2.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <option value="all">All Time</option>
           <option value="30d">30 Days</option>
           <option value="7d">7 Days</option>
           <option value="today">Today</option>
@@ -302,39 +407,35 @@
       </div>
     </div>
 
-    <!-- Custom Date Range & Last N Games Inputs -->
-    <div id="br-custom-range-box" class="hidden space-y-2.5 mb-3.5 p-2.5 rounded-xl bg-poker-card border border-poker-border">
+    <!-- Custom Date Range & Last N Games -->
+    <div id="br-custom-range-box" class="hidden mb-2.5 p-3 rounded-2xl bg-poker-surface border border-poker-border space-y-2.5">
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label for="br-date-from" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">From</label>
-          <input id="br-date-from" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-semibold text-white" />
+          <label for="br-date-from" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">From</label>
+          <input id="br-date-from" type="date" class="w-full px-2.5 py-1.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white" />
         </div>
         <div>
-          <label for="br-date-to" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">To</label>
-          <input id="br-date-to" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-semibold text-white" />
+          <label for="br-date-to" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">To</label>
+          <input id="br-date-to" type="date" class="w-full px-2.5 py-1.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white" />
         </div>
       </div>
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-poker-border/70">
-        <div class="flex items-center gap-2">
-          <label for="br-last-games" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Last</label>
-          <input id="br-last-games" type="number" min="1" step="1" inputmode="numeric" class="w-20 px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-black text-white text-center focus:outline-none focus:border-sky-400" />
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Games</span>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+          <span>Last</span>
+          <input id="br-last-games" type="number" min="1" step="1" inputmode="numeric" class="w-20 px-2.5 py-1.5 rounded-xl bg-poker-card border border-poker-border text-xs font-black text-white text-center focus:outline-none focus:border-emerald-500" />
+          <span>games</span>
         </div>
-        <button id="btn-br-clear-custom" type="button" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border active:scale-95 transition">Clear</button>
+        <button id="btn-br-clear-custom" type="button" class="px-2.5 py-1.5 rounded-lg bg-poker-card border border-poker-border text-[11px] font-bold text-slate-300 hover:bg-poker-elevated">
+          Clear
+        </button>
       </div>
     </div>
 
-    <!-- Records List & History Controls -->
-    <div class="flex items-center justify-between mb-2">
-      <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">History</h3>
-      <span id="br-records-count" class="text-[11px] font-bold text-slate-500">0</span>
-    </div>
-
-    <!-- History Filter & Sort Dropdowns -->
-    <div class="grid grid-cols-2 gap-2 mb-3">
+    <!-- History Filter, Sort By & Reset Filters -->
+    <div class="grid grid-cols-3 gap-2 mb-3">
       <div>
         <label for="br-hfilter-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Filter</label>
-        <select id="br-hfilter-select" class="w-full px-3 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+        <select id="br-hfilter-select" class="w-full h-9 px-2.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
           <option value="all">All</option>
           <option value="notes">Notes</option>
           <option value="Won">Won</option>
@@ -349,35 +450,41 @@
       </div>
       <div>
         <label for="br-sort-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sort By</label>
-        <select id="br-sort-select" class="w-full px-3 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+        <select id="br-sort-select" class="w-full h-9 px-2.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
           <option value="date_desc">Date (Newest)</option>
-          <option value="earnings_desc">Earnings (High → Low)</option>
           <option value="profit_desc">Net Profit (High → Low)</option>
           <option value="buyin_desc">Buy-In (High → Low)</option>
           <option value="rank_asc">Rank % (Best → Worst)</option>
         </select>
       </div>
+      <div class="flex flex-col justify-end">
+        <span class="block text-[10px] font-bold uppercase tracking-wider text-transparent mb-1 select-none" aria-hidden="true">Reset</span>
+        <button id="btn-br-reset-filters" type="button" class="w-full h-9 px-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-slate-200 hover:bg-poker-elevated hover:border-slate-500 active:scale-95 transition whitespace-nowrap">
+          Reset Filters
+        </button>
+      </div>
     </div>
 
-    <!-- Active History Filter Stats Banner -->
-    <div id="br-hfilter-summary" class="hidden mb-3 p-3 rounded-xl bg-poker-surface border border-sky-500/30 space-y-2.5">
+    <!-- Active History Filter Stats Summary -->
+    <div id="br-hfilter-summary" class="hidden mb-3 p-3 rounded-2xl bg-poker-surface border border-poker-border space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div id="br-hfilter-summary-title" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400"></div>
-          <div id="br-hfilter-summary-ratio" class="text-xs font-bold text-slate-200 mt-0.5"></div>
+        <div>
+          <div id="br-hfilter-summary-title" class="text-xs font-extrabold text-white"></div>
+          <div id="br-hfilter-summary-ratio" class="text-[11px] font-semibold text-slate-400"></div>
         </div>
-        <div id="br-hfilter-summary-pct" class="text-lg font-black text-white shrink-0">0.0%</div>
+        <div id="br-hfilter-summary-pct" class="text-base font-black text-emerald-400"></div>
       </div>
-      <!-- Optional Rating Tier Filter (only visible for Poker Play / Mental Game Rating filters) -->
-      <div id="br-rating-tier-row" class="hidden grid grid-cols-4 gap-1.5 pt-2 border-t border-poker-border/70">
-        <button type="button" data-rtier="all" class="br-rtier-btn py-1 rounded-lg text-[10px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300">All</button>
-        <button type="button" data-rtier="high" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">8 – 10</button>
-        <button type="button" data-rtier="mid" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">5 – 7.9</button>
-        <button type="button" data-rtier="low" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">0 – 4.9</button>
+      <div id="br-rating-tier-row" class="hidden grid grid-cols-4 gap-1.5 pt-1">
+        <button type="button" data-rtier="all" class="br-rtier-btn py-1 rounded-lg text-[10px] font-extrabold border bg-violet-500/20 border-violet-400/50 text-violet-300">All</button>
+        <button type="button" data-rtier="high" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">8–10</button>
+        <button type="button" data-rtier="mid" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">5–7.9</button>
+        <button type="button" data-rtier="low" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">0–4.9</button>
       </div>
     </div>
 
+    <!-- Records List -->
     <div id="br-records-list" class="space-y-2.5"></div>
+
     <button id="btn-br-load-more" type="button" class="hidden w-full mt-3 py-2.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:bg-poker-elevated">
       Load More
     </button>
@@ -388,73 +495,55 @@
   <!-- ===================================================================== -->
   <div id="modal-hand" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 pt-4 overflow-y-auto">
     <div class="w-full max-w-md rounded-2xl bg-poker-card border border-poker-border p-4 shadow-2xl">
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between mb-3">
-        <span id="hand-modal-badge" class="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300">WIN</span>
-        <button id="btn-close-hand-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-poker-elevated">
+      <!-- Modal Header (Centered WIN/LOSE) -->
+      <div class="relative flex items-center justify-center mb-3 min-h-[32px]">
+        <span id="hand-modal-badge" class="px-3.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300">WIN</span>
+        <button id="btn-close-hand-modal" type="button" class="absolute right-0 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-poker-elevated">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
 
       <!-- STEP 1: POKER TABLE + CENTERED HAND INPUT -->
       <div id="hand-step-1">
-        <div class="text-center text-xs font-bold text-slate-400 mb-3">Enter hand &amp; tap position</div>
         <div class="relative w-full max-w-[340px] h-[250px] mx-auto my-2 flex items-center justify-center">
-          <!-- Outer Rail & Felt -->
-          <div class="w-[240px] h-[155px] rounded-[85px] table-rail p-2.5 flex items-center justify-center">
-            <div class="w-full h-full rounded-[75px] poker-felt border border-emerald-500/30 flex flex-col items-center justify-center relative px-4">
-              <!-- Dealer Button -->
-              <div class="absolute -bottom-1.5 right-10 w-6 h-6 rounded-full bg-white text-slate-950 text-[10px] font-black flex items-center justify-center shadow-md border border-slate-300">D</div>
-              <!-- Centered Manual Hand Input -->
-              <label for="input-hand-cards" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-200/80 mb-1">Hand</label>
-              <input id="input-hand-cards" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" class="w-24 text-center py-2 px-2 rounded-xl bg-black/50 border border-emerald-400/40 text-base font-black text-white tracking-wider focus:outline-none focus:border-emerald-300" />
+          <!-- Table Rail & Felt -->
+          <div class="table-rail w-[250px] h-[155px] rounded-[999px] p-2.5 flex items-center justify-center">
+            <div class="poker-felt w-full h-full rounded-[999px] border border-emerald-400/20 flex items-center justify-center px-4">
+              <input id="input-hand-cards" type="text" maxlength="6" autocomplete="off" class="w-24 py-2 px-2 rounded-xl bg-black/40 border border-emerald-300/35 text-center text-lg font-black tracking-wider text-white focus:outline-none focus:border-emerald-400" />
             </div>
           </div>
 
-          <!-- 7 Seat Position Buttons (Clockwise: BTN, SB, BB, UTG, LJ, HJ, CO) -->
-          <button type="button" data-pos="BTN" class="pos-seat-btn absolute bottom-1 right-10 w-12 h-12 rounded-full bg-poker-elevated border-2 border-amber-400/60 text-amber-300 text-xs font-black hover:bg-amber-500 hover:text-slate-950 active:scale-95 transition shadow-lg">BTN</button>
-          <button type="button" data-pos="SB" class="pos-seat-btn absolute bottom-1 left-10 w-12 h-12 rounded-full bg-poker-elevated border-2 border-poker-border text-white text-xs font-black hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition shadow-lg">SB</button>
-          <button type="button" data-pos="BB" class="pos-seat-btn absolute top-1/2 -translate-y-1/2 left-0 w-12 h-12 rounded-full bg-poker-elevated border-2 border-poker-border text-white text-xs font-black hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition shadow-lg">BB</button>
-          <button type="button" data-pos="UTG" class="pos-seat-btn absolute top-1 left-8 w-12 h-12 rounded-full bg-poker-elevated border-2 border-poker-border text-white text-xs font-black hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition shadow-lg">UTG</button>
-          <button type="button" data-pos="LJ" class="pos-seat-btn absolute -top-1 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-poker-elevated border-2 border-poker-border text-white text-xs font-black hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition shadow-lg">LJ</button>
-          <button type="button" data-pos="HJ" class="pos-seat-btn absolute top-1 right-8 w-12 h-12 rounded-full bg-poker-elevated border-2 border-poker-border text-white text-xs font-black hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition shadow-lg">HJ</button>
-          <button type="button" data-pos="CO" class="pos-seat-btn absolute top-1/2 -translate-y-1/2 right-0 w-12 h-12 rounded-full bg-poker-elevated border-2 border-poker-border text-white text-xs font-black hover:bg-emerald-500 hover:text-slate-950 active:scale-95 transition shadow-lg">CO</button>
+          <!-- 9-Max Position Buttons Around Table (Clockwise: BTN -> SB -> BB -> UTG -> UTG+1 -> UTG+2 -> LJ -> HJ -> CO) -->
+          <button type="button" data-pos="BTN" class="pos-seat-btn absolute bottom-1 left-[27%] px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 hover:border-amber-300 text-[11px] font-black text-amber-300 shadow-md active:scale-95 transition">BTN</button>
+          <button type="button" data-pos="SB" class="pos-seat-btn absolute bottom-7 left-4 px-2.5 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[11px] font-black text-white shadow-md active:scale-95 transition">SB</button>
+          <button type="button" data-pos="BB" class="pos-seat-btn absolute top-1/2 -translate-y-1/2 left-0 px-2.5 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[11px] font-black text-white shadow-md active:scale-95 transition">BB</button>
+          <button type="button" data-pos="UTG" class="pos-seat-btn absolute top-6 left-4 px-2.5 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[11px] font-black text-white shadow-md active:scale-95 transition">UTG</button>
+          <button type="button" data-pos="UTG+1" class="pos-seat-btn absolute top-1 left-1/2 -translate-x-1/2 px-2 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[10px] font-black text-white shadow-md active:scale-95 transition">UTG+1</button>
+          <button type="button" data-pos="UTG+2" class="pos-seat-btn absolute top-6 right-3 px-2 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[10px] font-black text-white shadow-md active:scale-95 transition">UTG+2</button>
+          <button type="button" data-pos="LJ" class="pos-seat-btn absolute top-1/2 -translate-y-1/2 right-0 px-2.5 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[11px] font-black text-white shadow-md active:scale-95 transition">LJ</button>
+          <button type="button" data-pos="HJ" class="pos-seat-btn absolute bottom-7 right-4 px-2.5 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[11px] font-black text-white shadow-md active:scale-95 transition">HJ</button>
+          <button type="button" data-pos="CO" class="pos-seat-btn absolute bottom-1 right-[27%] px-2.5 py-1.5 rounded-xl bg-poker-surface border border-poker-border hover:border-emerald-400 text-[11px] font-black text-white shadow-md active:scale-95 transition">CO</button>
         </div>
       </div>
 
-      <!-- STEP 2: NEW STACK & ELIMINATION DETAILS -->
-      <form id="hand-step-2" class="hidden space-y-3">
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-xs">
+      <!-- STEP 2: NEW STACK INPUT -->
+      <form id="hand-step-2" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-poker-surface border border-poker-border">
           <div class="flex items-center gap-2">
-            <span id="step2-hand-display" class="font-black text-white">-</span>
-            <span id="step2-pos-display" class="px-2 py-0.5 rounded bg-poker-elevated text-slate-300 font-bold">BTN</span>
+            <span id="step2-hand-display" class="text-sm font-black text-white">Hand</span>
+            <span id="step2-pos-display" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-poker-elevated text-emerald-300">BTN</span>
           </div>
-          <button id="btn-hand-back-step1" type="button" class="text-sky-400 font-bold text-xs">Change</button>
+          <button id="btn-hand-back-step1" type="button" class="text-[11px] font-bold text-sky-400 hover:text-sky-300">Change</button>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="input-new-stack" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">New Stack</label>
+            <label id="label-input-new-stack" for="input-new-stack" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">New Stack</label>
             <span id="step2-current-stack-info" class="text-[11px] font-bold text-slate-400"></span>
           </div>
-          <input id="input-new-stack" type="number" step="any" inputmode="numeric" required class="w-full px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-lg font-black text-white focus:outline-none focus:border-emerald-500" />
+          <input id="input-new-stack" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-lg font-black text-white focus:outline-none focus:border-emerald-500" />
           <div id="step2-delta-preview" class="text-xs font-extrabold mt-1 text-slate-400"></div>
           <div id="step2-error" class="hidden text-xs font-bold text-rose-400 mt-1"></div>
-        </div>
-
-        <!-- Elimination Box (Only shown when LOSE & New Stack == 0) -->
-        <div id="elim-box" class="hidden space-y-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-300">Elimination Details</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-elim="Cooler" class="elim-reason-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Cooler</button>
-            <button type="button" data-elim="Flip" class="elim-reason-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Flip</button>
-            <button type="button" data-elim="Blinded Down" class="elim-reason-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Blinded Down</button>
-            <button type="button" data-elim="Mistake" class="elim-reason-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Mistake</button>
-          </div>
-          <div>
-            <label for="input-elim-prize" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Prize</label>
-            <input id="input-elim-prize" type="number" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-rose-400" />
-          </div>
         </div>
 
         <button id="btn-save-hand" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm active:scale-[0.99] transition">
@@ -479,21 +568,21 @@
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="modal-bb" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Big Blind (BB)</label>
-          <input id="modal-bb" type="number" step="any" inputmode="decimal" required class="w-full px-3 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-base font-bold text-white focus:outline-none focus:border-amber-400" />
+          <input id="modal-bb" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-base font-black text-white focus:outline-none focus:border-amber-400" />
         </div>
         <div>
           <label for="modal-sb" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Small Blind (SB)</label>
-          <input id="modal-sb" type="number" step="any" inputmode="decimal" required class="w-full px-3 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-base font-bold text-white focus:outline-none focus:border-amber-400" />
+          <input id="modal-sb" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-base font-black text-white focus:outline-none focus:border-amber-400" />
         </div>
       </div>
 
       <div id="modal-avg-wrapper">
         <label for="modal-next-avg" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Average Stack</label>
-        <input id="modal-next-avg" type="number" step="any" inputmode="numeric" class="w-full px-3 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-base font-bold text-white focus:outline-none focus:border-amber-400" />
+        <input id="modal-next-avg" type="number" step="any" inputmode="decimal" class="w-full px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-base font-black text-white focus:outline-none focus:border-sky-400" />
       </div>
 
       <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm active:scale-[0.99] transition">
-        Save
+        Save Blinds
       </button>
     </form>
   </div>
@@ -504,14 +593,208 @@
   <div id="modal-value-edit" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 pt-12">
     <form id="value-edit-form" class="w-full max-w-sm rounded-2xl bg-poker-card border border-poker-border p-4 space-y-3.5 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 id="value-edit-title" class="text-sm font-black text-white">Edit Stack Depth</h3>
+        <h3 id="value-edit-title" class="text-sm font-black text-white">Edit Value</h3>
         <button id="btn-close-value-modal" type="button" class="text-slate-400 hover:text-white p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
-      <input id="input-value-edit" type="number" step="any" inputmode="numeric" required class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-xl font-black text-white focus:outline-none focus:border-emerald-500" />
+      <input id="input-value-edit" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-xl font-black text-white focus:outline-none focus:border-emerald-500" />
       <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm active:scale-[0.99] transition">
         Update
+      </button>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CASH GAME TOP-UP (BB / USD / GBP)                              -->
+  <!-- ===================================================================== -->
+  <div id="modal-topup" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 pt-12">
+    <form id="topup-form" class="w-full max-w-sm rounded-2xl bg-poker-card border border-poker-border p-4 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">Top Up</h3>
+        <button id="btn-close-topup-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-poker-surface border border-poker-border">
+        <button type="button" data-topup-unit="BB" class="topup-unit-btn py-2 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300">BB</button>
+        <button type="button" data-topup-unit="USD" class="topup-unit-btn py-2 rounded-lg text-xs font-bold text-slate-400">USD $</button>
+        <button type="button" data-topup-unit="GBP" class="topup-unit-btn py-2 rounded-lg text-xs font-bold text-slate-400">GBP £</button>
+      </div>
+
+      <div>
+        <label id="label-topup-amount" for="input-topup-amount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Amount (BB)</label>
+        <input id="input-topup-amount" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-xl font-black text-white focus:outline-none focus:border-sky-400" />
+      </div>
+
+      <div id="topup-preview" class="px-3 py-2.5 rounded-xl bg-poker-surface border border-poker-border text-xs font-bold text-slate-300 flex items-center justify-between">
+        <span id="topup-preview-bb">+0 BB</span>
+        <span id="topup-preview-gbp" class="text-emerald-400">+£0.00</span>
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm active:scale-[0.99] transition">
+        Add Top Up
+      </button>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: FINISH CASH GAME SESSION                                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-finish-session" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-3 pt-8 overflow-y-auto">
+    <form id="finish-session-form" class="w-full max-w-md rounded-2xl bg-poker-card border border-poker-border p-4 space-y-3.5 shadow-2xl mb-8">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">Finish Cash Session</h3>
+        <button id="btn-close-finish-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Cash-Out Unit</div>
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-poker-surface border border-poker-border">
+          <button type="button" data-finish-unit="BB" class="finish-unit-btn py-2 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300">BB</button>
+          <button type="button" data-finish-unit="USD" class="finish-unit-btn py-2 rounded-lg text-xs font-bold text-slate-400">USD $</button>
+          <button type="button" data-finish-unit="GBP" class="finish-unit-btn py-2 rounded-lg text-xs font-bold text-slate-400">GBP £</button>
+        </div>
+      </div>
+
+      <div>
+        <label id="label-finish-amount" for="input-finish-amount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cash-Out Chips (BB)</label>
+        <input id="input-finish-amount" type="number" step="any" inputmode="decimal" required class="w-full px-3.5 py-3 rounded-xl bg-poker-surface border border-poker-border text-xl font-black text-white focus:outline-none focus:border-amber-400" />
+      </div>
+
+      <div class="p-3 rounded-xl bg-poker-surface border border-poker-border space-y-1.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-400">Total Buy-In (GBP)</span>
+          <span id="finish-preview-buyin" class="font-black text-white">£0.00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-400">Cash-Out</span>
+          <span id="finish-preview-cashout" class="font-black text-sky-400">£0.00 (0 BB)</span>
+        </div>
+        <div class="flex items-center justify-between pt-1.5 border-t border-poker-border/70">
+          <span class="font-extrabold text-slate-300">Net Profit (GBP)</span>
+          <span id="finish-preview-net" class="text-sm font-black text-white">£0.00</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="input-finish-poker-rating" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Poker Play Rating (/10)</label>
+          <input id="input-finish-poker-rating" type="number" min="0" max="10" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="input-finish-mental-rating" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Mental Game Rating (/10)</label>
+          <input id="input-finish-mental-rating" type="number" min="0" max="10" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <div>
+        <label for="input-finish-notes" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
+        <input id="input-finish-notes" type="text" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-medium text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm active:scale-[0.99] transition">
+        Finish &amp; Save to Bankroll
+      </button>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: FINISH TOURNAMENT SESSION                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-finish-tourn" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-3 pt-4 overflow-y-auto">
+    <form id="finish-tourn-form" class="w-full max-w-md rounded-2xl bg-poker-card border border-poker-border p-4 space-y-3 shadow-2xl mb-8">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">Finish Tournament Session</h3>
+        <button id="btn-close-finish-tourn" type="button" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Prize / Expenditures Currency Toggle & Live Rate -->
+      <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-poker-surface border border-poker-border">
+        <div class="grid grid-cols-2 gap-1 w-36">
+          <button type="button" data-ft-curr="GBP" class="ft-curr-btn py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300">GBP £</button>
+          <button type="button" data-ft-curr="USD" class="ft-curr-btn py-1.5 rounded-lg text-xs font-bold text-slate-400">USD $</button>
+        </div>
+        <div id="ft-rate-display" class="text-[11px] font-bold text-slate-400 text-right">GBP Base</div>
+      </div>
+
+      <!-- Prize & Expenditures -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="input-ft-prize" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Prize</label>
+          <input id="input-ft-prize" type="number" step="any" inputmode="decimal" required class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label for="input-ft-expenses" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Expenditures</label>
+          <input id="input-ft-expenses" type="number" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+
+      <!-- Finished Place, Total Entry, % Rank -->
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label for="input-ft-place" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Finished</label>
+          <input id="input-ft-place" type="number" step="1" inputmode="numeric" class="w-full px-2.5 py-2 rounded-xl bg-poker-surface border border-poker-border text-xs font-bold text-white" />
+        </div>
+        <div>
+          <label for="input-ft-entries" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total Entry</label>
+          <input id="input-ft-entries" type="number" step="1" inputmode="numeric" class="w-full px-2.5 py-2 rounded-xl bg-poker-surface border border-poker-border text-xs font-bold text-white" />
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">% Rank</div>
+          <div id="ft-rank-preview" class="w-full px-2.5 py-2 rounded-xl bg-poker-surface/60 border border-poker-border text-xs font-black text-sky-400 text-center">-</div>
+        </div>
+      </div>
+
+      <!-- Finished With (4+2 Layout) -->
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Finished With</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-ft-lasthand="Cooler" class="ft-lasthand-btn h-9 px-1 rounded-lg text-[11px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Cooler</button>
+          <button type="button" data-ft-lasthand="Flip" class="ft-lasthand-btn h-9 px-1 rounded-lg text-[11px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Flip</button>
+          <button type="button" data-ft-lasthand="Mistake" class="ft-lasthand-btn h-9 px-1 rounded-lg text-[11px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Mistake</button>
+          <button type="button" data-ft-lasthand="Blinded Down" class="ft-lasthand-btn h-9 px-1 rounded-lg text-[10px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Blinded Down</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+          <button type="button" data-ft-lasthand="Final Table" class="ft-lasthand-btn h-9 px-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Final Table</button>
+          <button type="button" data-ft-lasthand="Won" class="ft-lasthand-btn h-9 px-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Won</button>
+        </div>
+      </div>
+
+      <!-- Ratings (/10) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="input-ft-poker-rating" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Poker Play Rating (/10)</label>
+          <input id="input-ft-poker-rating" type="number" min="0" max="10" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="input-ft-mental-rating" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Mental Game Rating (/10)</label>
+          <input id="input-ft-mental-rating" type="number" min="0" max="10" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <!-- Optional Notes -->
+      <div>
+        <label for="input-ft-notes" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
+        <input id="input-ft-notes" type="text" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-medium text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <!-- Live GBP Net Preview -->
+      <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-poker-surface border border-poker-border">
+        <div class="flex items-center gap-2">
+          <span id="ft-outcome-badge" class="px-2 py-0.5 rounded text-[11px] font-black bg-slate-700 text-slate-300">-</span>
+          <span id="ft-buyin-info" class="text-[11px] font-bold text-slate-400">BI £0.00</span>
+        </div>
+        <span id="ft-net-preview" class="text-sm font-black text-white">Net: £0.00</span>
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm active:scale-[0.99] transition">
+        Finish &amp; Save to Bankroll
       </button>
     </form>
   </div>
@@ -743,9 +1026,13 @@
 
       let activeSessionId = null;
       let setupGameType = 'tournament';
-      let handFlowState = { outcome: 'win', cards: '', position: '', elimReason: '' };
+      let setupOptions = { format: 'Online', currency: 'GBP' };
+      let handFlowState = { outcome: 'win', cards: '', position: '' };
       let blindsModalMode = 'next'; // next | edit
       let valueEditTarget = 'stack'; // stack | avg
+      let topUpUnit = 'BB'; // BB | USD | GBP
+      let finishUnit = 'BB'; // BB | USD | GBP
+      let finishTournState = { currency: 'GBP', lastHand: '' };
       let confirmCallback = null;
 
       let brFilter = { type: 'all', format: 'all', range: 'all', from: '', to: '', lastGames: 0, historyFilter: 'all', ratingTier: 'all', sortBy: 'date_desc', visibleLimit: 30 };
@@ -757,6 +1044,125 @@
       // ---------------------------------------------------------------------
       // UTILITIES & SCHEMA NORMALIZATION (IDEMPOTENT & LEGACY COMPATIBLE)
       // ---------------------------------------------------------------------
+      let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function showScreen(screenId) {
+        ['screen-home', 'screen-setup', 'screen-game', 'screen-bankroll'].forEach((id) => {
+          const el = $(id);
+          if (el) el.classList.toggle('hidden', id !== screenId);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function fmtChips(n) {
+        const num = Number(n);
+        if (isNaN(num)) return '0';
+        if (Number.isInteger(num)) return num.toLocaleString('en-GB');
+        return num.toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+
+      function fmtBB(stack, bb) {
+        const b = Number(bb);
+        if (!b || b <= 0) return '0.0';
+        return ((Number(stack) || 0) / b).toFixed(1);
+      }
+
+      function fmtMoney(val, sym = '£', signed = false) {
+        const num = Number(val) || 0;
+        const absStr = Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (num < 0) return `-${sym}${absStr}`;
+        if (signed && num > 0) return `+${sym}${absStr}`;
+        return `${sym}${absStr}`;
+      }
+
+      function formatHandNotation(raw) {
+        const clean = String(raw || '').trim().replace(/\s+/g, '');
+        if (!clean) return '';
+        return clean
+          .replace(/10/g, 'T')
+          .replace(/[akqjt]/gi, (ch) => ch.toUpperCase())
+          .replace(/([AKQJT2-9]{2})([SO])$/i, (_, r, s) => r + s.toLowerCase());
+      }
+
+      function loadStorage() {
+        try {
+          const fxRaw = localStorage.getItem(STORAGE_FX_KEY);
+          if (fxRaw) {
+            const fxParsed = JSON.parse(fxRaw);
+            if (fxParsed && fxParsed.rate > 0) usdToGbpRate = Number(fxParsed.rate);
+          }
+        } catch (_) {}
+
+        try {
+          const cfgRaw = localStorage.getItem(STORAGE_SYNC_CFG_KEY) || localStorage.getItem('pst_sync_cfg_v1');
+          if (cfgRaw) {
+            const parsed = JSON.parse(cfgRaw);
+            if (parsed && typeof parsed === 'object') {
+              syncConfig = {
+                url: parsed.url || '',
+                autoSync: parsed.autoSync !== false,
+                lastSyncedAt: Number(parsed.lastSyncedAt) || 0
+              };
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const sessRaw = localStorage.getItem(STORAGE_SESSIONS_KEY) || localStorage.getItem('pst_sessions_v1');
+          if (sessRaw) {
+            const parsed = JSON.parse(sessRaw);
+            if (Array.isArray(parsed)) {
+              sessions = parsed.map(normalizeSession).filter(Boolean);
+            }
+          }
+        } catch (_) {
+          sessions = [];
+        }
+
+        try {
+          const brRaw = localStorage.getItem(STORAGE_BANKROLL_KEY) || localStorage.getItem('pst_bankroll_v1');
+          if (brRaw) {
+            const parsed = JSON.parse(brRaw);
+            if (Array.isArray(parsed)) {
+              bankrollRecords = parsed.map(normalizeBankrollRecord).filter(Boolean);
+            }
+          }
+        } catch (_) {
+          bankrollRecords = [];
+        }
+      }
+
+      function saveStorage(triggerSync = false) {
+        try {
+          localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(sessions));
+          localStorage.setItem(STORAGE_BANKROLL_KEY, JSON.stringify(bankrollRecords));
+          localStorage.setItem(STORAGE_SYNC_CFG_KEY, JSON.stringify(syncConfig));
+        } catch (err) {
+          console.error('Storage save error:', err);
+        }
+        if (triggerSync && syncConfig.url && syncConfig.autoSync !== false) {
+          scheduleAutoSync();
+        }
+      }
+
       function generateId(prefix = 'id') {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       }
@@ -794,6 +1200,16 @@
         return null;
       }
 
+      function normalizeLocation(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return '';
+        const lower = trimmed.toLowerCase();
+        if (lower === 'gg') return 'GG Poker';
+        if (lower === 'ps') return 'Pokerstars';
+        if (lower === 'gv') return 'Grosvenor';
+        return trimmed;
+      }
+
       function normalizeBankrollRecord(raw) {
         if (!raw || typeof raw !== 'object') return null;
         const r = { ...raw };
@@ -811,7 +1227,7 @@
         else r.format = r.format === 'Online' ? 'Online' : 'In-Person';
 
         r.date = r.date || r.sessionDate || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : todayISO());
-        r.location = r.location ?? r.venue ?? r.site ?? r.casino ?? '';
+        r.location = normalizeLocation(r.location ?? r.venue ?? r.site ?? r.casino ?? '');
         r.tournament = r.tournament ?? r.name ?? r.event ?? r.eventName ?? r.stakes ?? r.game ?? '';
         r.currency = String(r.currency || 'GBP').toUpperCase();
 
@@ -884,6 +1300,7 @@
         r.pokerRating = pr !== null ? Math.min(10, Math.max(0, pr)) : null;
         r.mentalRating = mr !== null ? Math.min(10, Math.max(0, mr)) : null;
         r.notes = typeof r.notes === 'string' ? r.notes : '';
+        r.linkedSessionId = r.linkedSessionId || null;
         r.createdAt = Number(r.createdAt || r.timestamp || Date.now());
         r.updatedAt = Number(r.updatedAt || r.createdAt || Date.now());
         r.deleted = Boolean(r.deleted);
@@ -895,15 +1312,49 @@
         const s = { ...raw };
         s.id = s.id || generateId('sess');
         s.type = String(s.type || 'tournament').toLowerCase().includes('cash') ? 'cash' : 'tournament';
-        s.venue = s.venue || '';
+        s.venue = normalizeLocation(s.venue || '');
+        s.tournamentName = typeof s.tournamentName === 'string' ? s.tournamentName : '';
+        s.format = s.format === 'Online' || s.format === 'In-Person' ? s.format : 'Online';
+        s.currency = String(s.currency || 'GBP').toUpperCase();
+        s.fxRate = firstPosNum(s.fxRate) || (s.currency === 'USD' ? usdToGbpRate : 1);
+        s.date = s.date || (s.createdAt ? new Date(s.createdAt).toISOString().slice(0, 10) : todayISO());
         s.buyIn = Number(s.buyIn) || 0;
+        s.buyInOrig = firstNum(s.buyInOrig, s.initialBuyInOrig, s.buyIn) ?? 0;
+        s.buyInGbp = firstNum(s.buyInGbp, s.initialBuyInGbp) ?? Number((s.buyInOrig * s.fxRate).toFixed(2));
         s.startingStack = Number(s.startingStack) || 0;
         s.currentStack = firstNum(s.currentStack) ?? s.startingStack;
         s.avgStack = firstNum(s.avgStack, s.averageStack) ?? s.startingStack;
-        s.bb = Number(s.bb) || 100;
-        s.sb = firstNum(s.sb) ?? Math.round(s.bb / 2);
+        s.bb = Number(s.bb) || (s.type === 'cash' ? 0.1 : 100);
+        s.sb = firstNum(s.sb) ?? (s.type === 'cash' ? Number((s.bb / 2).toFixed(4)) : Math.round(s.bb / 2));
         s.level = Number(s.level) || 1;
         s.status = s.status || 'active';
+        s.bankrollId = s.bankrollId || null;
+
+        // Live HUD Stats for both Tournament & Cash Game (no ATS)
+        const hs = s.hudStats && typeof s.hudStats === 'object' ? s.hudStats : {};
+        s.hudStats = {
+          fold: Math.max(0, Number(hs.fold) || 0),
+          call: Math.max(0, Number(hs.call) || 0),
+          raise: Math.max(0, Number(hs.raise) || 0),
+          threeBet: Math.max(0, Number(hs.threeBet) || 0)
+        };
+
+        // Cash game GBP / BB conversion fields
+        if (s.type === 'cash') {
+          s.initialBuyInOrig = firstNum(s.initialBuyInOrig, s.buyInOrig, s.buyIn) ?? 0;
+          s.initialBuyInGbp = firstNum(s.initialBuyInGbp, s.buyInGbp) ?? Number((s.initialBuyInOrig * s.fxRate).toFixed(2));
+          s.bbValueOrig = firstPosNum(s.bbValueOrig) || (s.startingStack > 0 && s.initialBuyInOrig > 0 ? s.initialBuyInOrig / s.startingStack : s.bb);
+          s.bbValueGbp = firstPosNum(s.bbValueGbp) || (s.startingStack > 0 && s.initialBuyInGbp > 0 ? s.initialBuyInGbp / s.startingStack : s.bbValueOrig * s.fxRate);
+          s.cashOutGbp = firstNum(s.cashOutGbp);
+        } else {
+          s.prizeGbp = firstNum(s.prizeGbp);
+          s.expensesGbp = firstNum(s.expensesGbp) ?? 0;
+          s.finishedPlace = firstPosNum(s.finishedPlace);
+          s.totalEntries = firstPosNum(s.totalEntries);
+          s.rankPct = firstNum(s.rankPct);
+          s.elimReason = s.elimReason || '';
+        }
+
         s.history = Array.isArray(s.history) ? s.history : (Array.isArray(s.events) ? s.events : []);
         s.createdAt = Number(s.createdAt || Date.now());
         s.updatedAt = Number(s.updatedAt || s.createdAt || Date.now());
@@ -911,116 +1362,174 @@
         return s;
       }
 
-      function escapeHtml(str) {
-        return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+      function fmtStake(val) {
+        const n = Number(val) || 0;
+        if (n >= 1 && Number.isInteger(n)) return String(n);
+        if (n < 0.01 && n > 0) return n.toFixed(3);
+        return n.toFixed(2);
       }
 
-      function fmtChips(n) {
-        const num = Number(n) || 0;
-        return Number.isInteger(num)
-          ? num.toLocaleString('en-US')
-          : num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      function getCashStakesString(s) {
+        const sym = s.currency === 'USD' ? '$' : '£';
+        return `${sym}${fmtStake(s.sb)} / ${sym}${fmtStake(s.bb)}`;
       }
 
-      function fmtBB(chips, bb) {
-        if (!bb || bb <= 0) return '0.0';
-        return (Number(chips || 0) / Number(bb)).toFixed(1);
+      function cashBBToGbp(s, bbCount) {
+        const rate = Number(s.bbValueGbp) || 0;
+        return Number(((Number(bbCount) || 0) * rate).toFixed(2));
       }
 
-      function fmtMoney(n, symbol = '£', signed = false) {
-        const num = Number(n) || 0;
-        const abs = Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (signed) {
-          if (num > 0) return `+${symbol}${abs}`;
-          if (num < 0) return `-${symbol}${abs}`;
-          return `${symbol}${abs}`;
+      function syncCashSessionToBankroll(s, extra = null) {
+        if (!s || s.type !== 'cash' || s.deleted) return;
+
+        const now = Date.now();
+        const fx = Number(s.fxRate) || (s.currency === 'USD' ? usdToGbpRate : 1);
+        const buyInGbp = Number((Number(s.buyInGbp) || 0).toFixed(2));
+        const buyInOrig = Number((Number(s.buyInOrig) || (fx > 0 ? buyInGbp / fx : buyInGbp)).toFixed(2));
+        const prizeGbp = (s.status === 'finished' && typeof s.cashOutGbp === 'number' && !isNaN(s.cashOutGbp))
+          ? Number(s.cashOutGbp.toFixed(2))
+          : cashBBToGbp(s, s.currentStack);
+        const prizeOrig = Number((fx > 0 ? prizeGbp / fx : prizeGbp).toFixed(2));
+        const outcome = (prizeGbp > 0 && prizeGbp > buyInGbp) ? 'WIN' : 'LOSE';
+        const stakesName = getCashStakesString(s);
+
+        let rec = null;
+        if (s.bankrollId) {
+          rec = bankrollRecords.find((r) => r.id === s.bankrollId);
         }
-        return num < 0 ? `-${symbol}${abs}` : `${symbol}${abs}`;
-      }
-
-      function formatHandNotation(raw) {
-        let s = String(raw || '').trim().replace(/\s+/g, '');
-        if (!s) return '';
-        s = s.replace(/10/g, 'T');
-        const upper = s.toUpperCase();
-        if (upper.length === 2) {
-          return upper;
+        if (!rec) {
+          rec = bankrollRecords.find((r) => r.linkedSessionId === s.id);
         }
-        if (upper.length === 3) {
-          const c1 = upper[0];
-          const c2 = upper[1];
-          const suit = upper[2];
-          if (suit === 'S' || suit === 'O') {
-            return c1 === c2 ? `${c1}${c2}` : `${c1}${c2}${suit.toLowerCase()}`;
+
+        if (rec) {
+          if (rec.deleted) return;
+          s.bankrollId = rec.id;
+          rec._schemaV2 = true;
+          rec.type = 'cash';
+          rec.format = s.format || 'Online';
+          rec.date = s.date || todayISO();
+          rec.location = normalizeLocation(s.venue);
+          rec.tournament = stakesName;
+          rec.currency = s.currency || 'GBP';
+          rec.fxRate = fx;
+          rec.buyInOrig = buyInOrig;
+          rec.prizeOrig = prizeOrig;
+          rec.buyInGbp = buyInGbp;
+          rec.prizeGbp = prizeGbp;
+          rec.earningsGbp = prizeGbp;
+          rec.outcome = outcome;
+          rec.linkedSessionId = s.id;
+          if (extra) {
+            if (extra.pokerRating !== undefined) rec.pokerRating = extra.pokerRating;
+            if (extra.mentalRating !== undefined) rec.mentalRating = extra.mentalRating;
+            if (extra.notes !== undefined) rec.notes = extra.notes;
           }
-          return upper;
+          rec.updatedAt = now;
+        } else {
+          const brId = generateId('br');
+          s.bankrollId = brId;
+          bankrollRecords.unshift({
+            id: brId,
+            _schemaV2: true,
+            type: 'cash',
+            format: s.format || 'Online',
+            date: s.date || todayISO(),
+            location: normalizeLocation(s.venue),
+            tournament: stakesName,
+            currency: s.currency || 'GBP',
+            fxRate: fx,
+            buyInOrig,
+            prizeOrig,
+            expensesOrig: 0,
+            buyInGbp,
+            prizeGbp,
+            earningsGbp: prizeGbp,
+            bountyGbp: 0,
+            expensesGbp: 0,
+            outcome,
+            finishedPlace: null,
+            totalEntries: null,
+            rankPct: null,
+            lastHand: '',
+            pokerRating: extra && extra.pokerRating !== undefined ? extra.pokerRating : null,
+            mentalRating: extra && extra.mentalRating !== undefined ? extra.mentalRating : null,
+            notes: extra && extra.notes !== undefined ? extra.notes : '',
+            linkedSessionId: s.id,
+            createdAt: now,
+            updatedAt: now,
+            deleted: false
+          });
         }
-        return upper;
       }
 
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = $('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-      }
+      function syncTournamentSessionToBankroll(s, finishData) {
+        if (!s || s.type !== 'tournament' || s.deleted) return;
 
-      function showScreen(screenId) {
-        ['screen-home', 'screen-setup', 'screen-game', 'screen-bankroll'].forEach((id) => {
-          $(id).classList.toggle('hidden', id !== screenId);
-        });
-        window.scrollTo(0, 0);
-      }
+        const now = Date.now();
+        const buyInGbp = Number((Number(s.buyInGbp) || 0).toFixed(2));
+        const prizeGbp = Number((Number(finishData.prizeGbp) || 0).toFixed(2));
+        const expensesGbp = Number((Number(finishData.expensesGbp) || 0).toFixed(2));
+        const currency = finishData.currency || s.currency || 'GBP';
+        const fx = Number(finishData.fxRate) || (currency === 'USD' ? usdToGbpRate : 1);
+        const buyInOrig = Number((fx > 0 ? buyInGbp / fx : buyInGbp).toFixed(2));
+        const prizeOrig = Number((Number(finishData.prizeOrig) || 0).toFixed(2));
+        const expensesOrig = Number((Number(finishData.expensesOrig) || 0).toFixed(2));
+        const outcome = (prizeGbp > 0 && prizeGbp > buyInGbp) ? 'WIN' : 'LOSE';
+        const finishedPlace = finishData.finishedPlace || null;
+        const totalEntries = finishData.totalEntries || null;
+        const rankPct = (finishedPlace && totalEntries && finishedPlace <= totalEntries)
+          ? Number(((finishedPlace / totalEntries) * 100).toFixed(2))
+          : null;
 
-      // ---------------------------------------------------------------------
-      // STORAGE & GOOGLE DRIVE SYNC (TOMBSTONE SOFT-DELETE + LEGACY COMPAT)
-      // ---------------------------------------------------------------------
-      function loadStorage() {
-        try {
-          const rawSessions = localStorage.getItem(STORAGE_SESSIONS_KEY);
-          if (rawSessions) {
-            sessions = (JSON.parse(rawSessions) || []).map(normalizeSession).filter(Boolean);
-          }
-        } catch (e) { sessions = []; }
-
-        try {
-          const rawBr = localStorage.getItem(STORAGE_BANKROLL_KEY);
-          if (rawBr) {
-            bankrollRecords = (JSON.parse(rawBr) || []).map(normalizeBankrollRecord).filter(Boolean);
-          }
-        } catch (e) { bankrollRecords = []; }
-
-        try {
-          const rawCfg = localStorage.getItem(STORAGE_SYNC_CFG_KEY);
-          if (rawCfg) syncConfig = { ...syncConfig, ...(JSON.parse(rawCfg) || {}) };
-        } catch (e) {}
-
-        try {
-          const rawFx = localStorage.getItem(STORAGE_FX_KEY);
-          if (rawFx) {
-            const parsed = JSON.parse(rawFx);
-            if (parsed && parsed.rate > 0) usdToGbpRate = parsed.rate;
-          }
-        } catch (e) {}
-      }
-
-      function saveStorage(triggerSync = true) {
-        try {
-          localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(sessions));
-          localStorage.setItem(STORAGE_BANKROLL_KEY, JSON.stringify(bankrollRecords));
-          localStorage.setItem(STORAGE_SYNC_CFG_KEY, JSON.stringify(syncConfig));
-        } catch (e) {
-          console.error('Storage save failed', e);
+        let rec = null;
+        if (s.bankrollId) {
+          rec = bankrollRecords.find((r) => r.id === s.bankrollId && !r.deleted);
         }
-        if (triggerSync && syncConfig.url && syncConfig.autoSync) {
-          scheduleAutoSync();
+        if (!rec) {
+          rec = bankrollRecords.find((r) => r.linkedSessionId === s.id && !r.deleted);
+        }
+
+        const payload = {
+          _schemaV2: true,
+          type: 'tournament',
+          format: s.format || 'Online',
+          date: s.date || todayISO(),
+          location: normalizeLocation(s.venue),
+          tournament: (s.tournamentName || '').trim(),
+          currency,
+          fxRate: fx,
+          buyInOrig,
+          prizeOrig,
+          expensesOrig,
+          buyInGbp,
+          prizeGbp,
+          earningsGbp: prizeGbp,
+          bountyGbp: 0,
+          expensesGbp,
+          outcome,
+          finishedPlace,
+          totalEntries,
+          rankPct,
+          lastHand: finishData.lastHand || '',
+          pokerRating: finishData.pokerRating ?? null,
+          mentalRating: finishData.mentalRating ?? null,
+          notes: finishData.notes || '',
+          linkedSessionId: s.id,
+          updatedAt: now
+        };
+
+        if (rec) {
+          s.bankrollId = rec.id;
+          Object.assign(rec, payload);
+        } else {
+          const brId = generateId('br');
+          s.bankrollId = brId;
+          bankrollRecords.unshift({
+            id: brId,
+            ...payload,
+            createdAt: now,
+            deleted: false
+          });
         }
       }
 
@@ -1186,6 +1695,8 @@
             usdToGbpRate = Number(data.rates.GBP);
             localStorage.setItem(STORAGE_FX_KEY, JSON.stringify({ rate: usdToGbpRate, date: todayISO() }));
             updateBrFormPreview();
+            updateSetupPreview();
+            updateFinishTournPreview();
           }
         } catch (e) {}
       }
@@ -1226,24 +1737,53 @@
 
         container.innerHTML = visible.map((s) => {
           const isOut = s.status === 'out';
+          const isFinished = s.status === 'finished';
+          const isCash = s.type === 'cash';
           const bb = Number(s.bb) || 1;
-          const bbDepth = fmtBB(s.currentStack, bb);
-          const typeBadge = s.type === 'tournament'
+          const bbDepth = isCash ? (Number(s.currentStack) || 0).toFixed(1) : fmtBB(s.currentStack, bb);
+          const typeBadge = !isCash
             ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-amber-500/15 text-amber-300">Tournament</span>`
             : `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-300">Cash</span>`;
 
           let statusHtml = '';
-          if (isOut) {
-            const buyIn = Number(s.buyIn) || 0;
-            const prize = Number(s.prize) || 0;
-            const net = prize - buyIn;
-            const netColor = net >= 0 ? 'text-emerald-400' : 'text-rose-400';
-            const netStr = net >= 0 ? `+${fmtChips(net)}` : `-${fmtChips(Math.abs(net))}`;
+          if (isCash) {
+            const buyInGbp = Number(s.buyInGbp) || 0;
+            const curGbp = isFinished && typeof s.cashOutGbp === 'number' ? s.cashOutGbp : cashBBToGbp(s, s.currentStack);
+            const netGbp = Number((curGbp - buyInGbp).toFixed(2));
+            const netColor = netGbp > 0 ? 'text-emerald-400' : (netGbp < 0 ? 'text-rose-400' : 'text-slate-300');
+            if (isFinished) {
+              statusHtml = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-sky-500/20 text-sky-300">FINISHED</span>
+                    <span class="text-slate-400 font-bold">${escapeHtml(getCashStakesString(s))}</span>
+                  </div>
+                  <span class="font-black ${netColor}">${fmtMoney(netGbp, '£', true)}</span>
+                </div>`;
+            } else {
+              statusHtml = `
+                <div class="flex items-center justify-between mt-2 text-xs">
+                  <span class="text-slate-400 font-bold">${escapeHtml(getCashStakesString(s))}</span>
+                  <span class="font-black text-emerald-400">${fmtChips(s.currentStack)} BB <span class="${netColor} font-bold">(${fmtMoney(netGbp, '£', true)})</span></span>
+                </div>`;
+            }
+          } else if (isOut || isFinished) {
+            const buyInGbp = Number(s.buyInGbp ?? s.buyIn) || 0;
+            const prizeGbp = Number(s.prizeGbp ?? s.prize) || 0;
+            const expensesGbp = Number(s.expensesGbp) || 0;
+            const net = Number((prizeGbp - buyInGbp - expensesGbp).toFixed(2));
+            const netColor = net > 0 ? 'text-emerald-400' : (net < 0 ? 'text-rose-400' : 'text-slate-300');
+            const badgeHtml = s.elimReason === 'Won'
+              ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300">WON</span>`
+              : `<span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-sky-500/20 text-sky-300">${isFinished ? 'FINISHED' : 'OUT'}</span>`;
             statusHtml = `
-              <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-rose-500/20 text-rose-300">OUT</span>
-                ${s.elimReason ? `<span class="text-slate-400 font-bold">${escapeHtml(s.elimReason)}</span>` : ''}
-                <span class="font-black ${netColor}">Net: ${netStr}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                  ${badgeHtml}
+                  ${s.elimReason && s.elimReason !== 'Won' ? `<span class="text-slate-400 font-bold">${escapeHtml(s.elimReason)}</span>` : ''}
+                  ${s.finishedPlace && s.totalEntries ? `<span class="text-slate-400 font-bold">#${s.finishedPlace}/${s.totalEntries}</span>` : ''}
+                </div>
+                <span class="font-black ${netColor}">${fmtMoney(net, '£', true)}</span>
               </div>`;
           } else {
             statusHtml = `
@@ -1258,7 +1798,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
                   ${typeBadge}
-                  <span class="text-sm font-extrabold text-white truncate">${escapeHtml(s.venue || (s.type === 'tournament' ? 'Tournament' : 'Cash Game'))}</span>
+                  <span class="text-sm font-extrabold text-white truncate">${escapeHtml(normalizeLocation(s.venue) || (s.type === 'tournament' ? 'Tournament' : 'Cash Game'))}</span>
                 </div>
                 ${statusHtml}
               </div>
@@ -1281,7 +1821,11 @@
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const id = btn.dataset.deleteSession;
-            openConfirm('Delete Session?', 'This session will be permanently deleted.', () => {
+            const targetSess = sessions.find((s) => s.id === id);
+            const desc = targetSess && targetSess.bankrollId
+              ? 'This session will be removed from Home. Its Bankroll history record will stay saved.'
+              : 'This session will be permanently deleted.';
+            openConfirm('Delete Session?', desc, () => {
               const target = sessions.find((s) => s.id === id);
               if (target) {
                 target.deleted = true;
@@ -1297,10 +1841,65 @@
       // ---------------------------------------------------------------------
       // SCREEN 2: SESSION SETUP
       // ---------------------------------------------------------------------
+      function updateSetupOptionsUI() {
+        document.querySelectorAll('.setup-format-btn').forEach((btn) => {
+          const active = btn.dataset.setupFormat === setupOptions.format;
+          btn.className = active
+            ? 'setup-format-btn py-2 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300'
+            : 'setup-format-btn py-2 rounded-lg text-xs font-bold text-slate-400';
+        });
+        document.querySelectorAll('.setup-curr-btn').forEach((btn) => {
+          const active = btn.dataset.setupCurr === setupOptions.currency;
+          btn.className = active
+            ? 'setup-curr-btn py-2 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300'
+            : 'setup-curr-btn py-2 rounded-lg text-xs font-bold text-slate-400';
+        });
+        updateSetupPreview();
+      }
+
+      function updateSetupPreview() {
+        const rate = setupOptions.currency === 'USD' ? usdToGbpRate : 1;
+        const sym = setupOptions.currency === 'USD' ? '$' : '£';
+        $('setup-rate-preview').textContent = setupOptions.currency === 'USD'
+          ? `1 USD = £${usdToGbpRate.toFixed(4)}`
+          : 'GBP Base';
+
+        const buyIn = parseFloat($('input-buyin').value);
+        const startVal = parseFloat($('input-starting-stack').value);
+
+        if (setupGameType === 'cash') {
+          if (buyIn > 0 && startVal > 0) {
+            const bb = buyIn / startVal;
+            const sb = bb / 2;
+            const buyInGbp = buyIn * rate;
+            $('setup-stakes-preview').textContent = `Stakes: ${sym}${fmtStake(sb)} / ${sym}${fmtStake(bb)} (${fmtMoney(buyInGbp)})`;
+          } else {
+            $('setup-stakes-preview').textContent = 'Stakes: -';
+          }
+        } else {
+          const buyInGbp = buyIn > 0 ? buyIn * rate : 0;
+          $('setup-stakes-preview').textContent = `Buy-In (GBP): ${fmtMoney(buyInGbp)}`;
+        }
+      }
+
       function openSetup(type) {
         setupGameType = type;
-        $('setup-title').textContent = type === 'tournament' ? 'New Tournament' : 'New Cash Game';
+        const isCash = type === 'cash';
+        $('setup-title').textContent = isCash ? 'New Cash Game' : 'New Tournament';
         $('setup-form').reset();
+
+        $('setup-tourn-name-row').classList.toggle('hidden', isCash);
+        $('setup-blinds-row').classList.toggle('hidden', isCash);
+        $('input-bb').required = !isCash;
+        $('input-sb').required = !isCash;
+        $('input-buyin').required = isCash;
+
+        $('label-setup-buyin').textContent = 'Buy-In';
+        $('label-setup-stack').textContent = isCash ? 'Starting Stack (BB)' : 'Starting Stack';
+
+        setupOptions = { format: 'Online', currency: 'GBP' };
+        updateSetupOptionsUI();
+
         showScreen('screen-setup');
         setTimeout(() => $('input-venue').focus(), 50);
       }
@@ -1314,14 +1913,76 @@
 
       function recalcSessionStack(session) {
         let stack = Number(session.startingStack) || 0;
+        let buyInGbp = session.type === 'cash' ? (Number(session.initialBuyInGbp) || 0) : 0;
+        let buyInOrig = session.type === 'cash' ? (Number(session.initialBuyInOrig) || 0) : 0;
+
         (session.history || []).forEach((item) => {
           if (item.kind === 'hand' || item.kind === 'stack_update') {
             stack = Number(item.newStack);
+          } else if (item.kind === 'topup') {
+            stack = firstNum(item.newStack) ?? Number((stack + (Number(item.addedBB) || 0)).toFixed(2));
+            buyInGbp += Number(item.addedGbp) || 0;
+            buyInOrig += Number(item.addedOrig) || 0;
           }
         });
-        session.currentStack = stack;
+
+        session.currentStack = Number(stack.toFixed(2));
+        if (session.type === 'cash') {
+          session.buyInGbp = Number(buyInGbp.toFixed(2));
+          session.buyInOrig = Number(buyInOrig.toFixed(2));
+          session.buyIn = session.buyInOrig;
+        }
         if (stack > 0 && session.status === 'out') {
           session.status = 'active';
+        }
+      }
+
+      function renderHudPanel(s) {
+        const panel = $('session-hud-panel');
+        if (!panel) return;
+        panel.classList.remove('hidden');
+
+        if (!s.hudStats) {
+          s.hudStats = { fold: 0, call: 0, raise: 0, threeBet: 0 };
+        }
+        const h = s.hudStats;
+        const fold = Number(h.fold) || 0;
+        const call = Number(h.call) || 0;
+        const raise = Number(h.raise) || 0;
+        const threeBet = Number(h.threeBet) || 0;
+        const hands = fold + call + raise + threeBet;
+
+        const vpip = hands > 0 ? ((call + raise + threeBet) / hands) * 100 : 0;
+        const pfr = hands > 0 ? ((raise + threeBet) / hands) * 100 : 0;
+        const threeBetPct = hands > 0 ? (threeBet / hands) * 100 : 0;
+
+        $('hud-stat-hands').textContent = String(hands);
+        $('hud-stat-vpip').textContent = `${vpip.toFixed(1)}%`;
+        $('hud-stat-pfr').textContent = `${pfr.toFixed(1)}%`;
+        $('hud-stat-3bet').textContent = `${threeBetPct.toFixed(1)}%`;
+
+        $('hud-cnt-fold').textContent = String(fold);
+        $('hud-cnt-call').textContent = String(call);
+        $('hud-cnt-raise').textContent = String(raise);
+        $('hud-cnt-threeBet').textContent = String(threeBet);
+      }
+
+      function adjustHudStat(action, delta) {
+        const s = getActiveSession();
+        if (!s) return;
+        if (!s.hudStats) s.hudStats = { fold: 0, call: 0, raise: 0, threeBet: 0 };
+
+        const cur = Number(s.hudStats[action]) || 0;
+        if (delta < 0 && cur <= 0) return;
+
+        s.hudStats[action] = Math.max(0, cur + delta);
+        s.updatedAt = Date.now();
+        saveStorage(true);
+        renderHudPanel(s);
+
+        if (delta < 0) {
+          const labels = { fold: 'Fold', call: 'Call', raise: 'Raise', threeBet: '3-Bet' };
+          showToast(`Undo ${labels[action] || action} (-1)`);
         }
       }
 
@@ -1333,45 +1994,92 @@
           return;
         }
 
+        const isCash = s.type === 'cash';
         const bb = Number(s.bb) || 1;
-        $('game-venue').textContent = s.venue || (s.type === 'tournament' ? 'Tournament' : 'Cash Game');
-        $('game-subtitle').textContent = s.buyIn ? `Buy-In ${fmtChips(s.buyIn)}` : (s.type === 'tournament' ? 'Tournament' : 'Cash Game');
-        $('game-level-label').textContent = s.type === 'tournament' ? `LEVEL ${s.level || 1}` : 'STAKES';
-        $('game-blinds-display').textContent = `${fmtChips(s.sb)} / ${fmtChips(s.bb)}`;
+        const sym = s.currency === 'USD' ? '$' : '£';
 
-        const stackBB = fmtBB(s.currentStack, bb);
-        const avgStack = Number(s.avgStack ?? s.startingStack) || 0;
-        const avgBB = fmtBB(avgStack, bb);
+        $('game-venue').textContent = normalizeLocation(s.venue) || (isCash ? 'Cash Game' : 'Tournament');
 
-        $('game-stack-display').textContent = `${fmtChips(s.currentStack)} (${stackBB} BB)`;
-        $('game-avg-display').textContent = `${fmtChips(avgStack)} (${avgBB} BB)`;
+        if (isCash) {
+          const buyInGbp = Number(s.buyInGbp) || 0;
+          const curGbp = s.status === 'finished' && typeof s.cashOutGbp === 'number'
+            ? s.cashOutGbp
+            : cashBBToGbp(s, s.currentStack);
+          const netGbp = Number((curGbp - buyInGbp).toFixed(2));
+          $('game-subtitle').textContent = `Buy-In ${fmtMoney(buyInGbp)} • Net ${fmtMoney(netGbp, '£', true)}`;
+          $('btn-next-level').classList.add('hidden');
+          $('btn-top-up').classList.remove('hidden');
+          $('game-level-label').textContent = 'STAKES';
+          $('game-blinds-display').textContent = getCashStakesString(s);
 
-        // Quick Bet Reference
-        const multipliers = [2.2, 3.5, 7, 8, 12];
-        $('quick-bets-grid').innerHTML = multipliers.map((m) => {
-          const val = Math.round(bb * m);
-          return `
-            <div class="py-2 px-1 rounded-xl bg-poker-card border border-poker-border">
-              <div class="text-[10px] font-bold text-slate-400">${m}bb</div>
-              <div class="text-xs font-black text-white mt-0.5">${fmtChips(val)}</div>
-            </div>`;
-        }).join('');
+          const avgBB = Number(s.avgStack ?? s.startingStack) || 0;
+          $('game-stack-display').textContent = `${fmtChips(s.currentStack)} BB (${fmtMoney(curGbp)})`;
+          $('game-avg-display').textContent = `${fmtChips(avgBB)} BB (${fmtMoney(cashBBToGbp(s, avgBB))})`;
 
+          // Quick Bet Reference for Cash Game (decimal stakes)
+          const multipliers = [2.2, 3.5, 7, 8, 12];
+          $('quick-bets-grid').innerHTML = multipliers.map((m) => {
+            const val = bb * m;
+            return `
+              <div class="py-2 px-1 rounded-xl bg-poker-card border border-poker-border">
+                <div class="text-[10px] font-bold text-slate-400">${m}bb</div>
+                <div class="text-xs font-black text-white mt-0.5">${sym}${fmtStake(val)}</div>
+              </div>`;
+          }).join('');
+
+          $('btn-finish-session').textContent = s.status === 'finished' ? 'Update Cash-Out' : 'Finish Session';
+        } else {
+          const buyInGbp = Number(s.buyInGbp) || 0;
+          const subParts = [];
+          if (s.tournamentName) subParts.push(s.tournamentName);
+          if (buyInGbp > 0) subParts.push(`Buy-In ${fmtMoney(buyInGbp)}`);
+          $('game-subtitle').textContent = subParts.length > 0 ? subParts.join(' • ') : 'Tournament';
+          $('btn-next-level').classList.remove('hidden');
+          $('btn-top-up').classList.add('hidden');
+          $('game-level-label').textContent = `LEVEL ${s.level || 1}`;
+          $('game-blinds-display').textContent = `${fmtChips(s.sb)} / ${fmtChips(s.bb)}`;
+
+          const stackBB = fmtBB(s.currentStack, bb);
+          const avgStack = Number(s.avgStack ?? s.startingStack) || 0;
+          const avgBB = fmtBB(avgStack, bb);
+
+          $('game-stack-display').textContent = `${fmtChips(s.currentStack)} (${stackBB} BB)`;
+          $('game-avg-display').textContent = `${fmtChips(avgStack)} (${avgBB} BB)`;
+
+          // Quick Bet Reference for Tournament
+          const multipliers = [2.2, 3.5, 7, 8, 12];
+          $('quick-bets-grid').innerHTML = multipliers.map((m) => {
+            const val = Math.round(bb * m);
+            return `
+              <div class="py-2 px-1 rounded-xl bg-poker-card border border-poker-border">
+                <div class="text-[10px] font-bold text-slate-400">${m}bb</div>
+                <div class="text-xs font-black text-white mt-0.5">${fmtChips(val)}</div>
+              </div>`;
+          }).join('');
+
+          $('btn-finish-session').textContent = (s.status === 'finished' || s.status === 'out') ? 'Update Finish Results' : 'Finish Session';
+        }
+
+        renderHudPanel(s);
         renderStackFlow(s);
       }
 
       function renderStackFlow(s) {
         const listEl = $('stack-flow-list');
         const items = s.history || [];
+        const isCash = s.type === 'cash';
         $('flow-count').textContent = `${items.filter((i) => i.kind === 'hand').length} hands`;
 
         const rows = [];
 
         // Starting Stack anchor row
+        const startLabel = isCash
+          ? `${fmtChips(s.startingStack)} BB (${fmtMoney(s.initialBuyInGbp ?? cashBBToGbp(s, s.startingStack))})`
+          : fmtChips(s.startingStack);
         rows.push(`
           <div class="px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-between text-xs">
             <span class="font-bold text-slate-400">Starting Stack</span>
-            <span class="font-black text-white">${fmtChips(s.startingStack)}</span>
+            <span class="font-black text-white">${startLabel}</span>
           </div>`);
 
         items.forEach((item, idx) => {
@@ -1385,20 +2093,43 @@
             return;
           }
 
+          if (item.kind === 'topup') {
+            const addedBB = Number(item.addedBB) || 0;
+            const addedGbp = Number(item.addedGbp) || 0;
+            rows.push(`
+              <div class="px-3.5 py-2.5 rounded-xl bg-poker-card border border-sky-500/35 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-sky-500/20 text-sky-300">TOP UP</span>
+                    <span class="text-xs font-extrabold text-white">+${fmtChips(addedBB)} BB (${fmtMoney(addedGbp)})</span>
+                  </div>
+                  <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Stack: ${fmtChips(item.newStack)} BB (${fmtMoney(cashBBToGbp(s, item.newStack))})</div>
+                </div>
+                <button type="button" data-del-flow="${idx}" class="btn-del-flow p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0" aria-label="Delete top up">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>`);
+            return;
+          }
+
           const delta = Number(item.delta) || 0;
           const bbAtTime = Number(item.bb) || Number(s.bb) || 1;
-          const deltaBB = (delta / bbAtTime).toFixed(1);
           const sign = delta > 0 ? '+' : '';
           const deltaColor = delta > 0 ? 'text-emerald-400' : (delta < 0 ? 'text-rose-400' : 'text-slate-300');
-          const deltaText = `${sign}${fmtChips(delta)} (${sign}${deltaBB} BB)`;
+          const deltaText = isCash
+            ? `${sign}${fmtChips(delta)} BB (${fmtMoney(cashBBToGbp(s, delta), '£', true)})`
+            : `${sign}${fmtChips(delta)} (${sign}${(delta / bbAtTime).toFixed(1)} BB)`;
 
           if (item.kind === 'stack_update') {
+            const stackLabel = isCash
+              ? `${fmtChips(item.newStack)} BB (${fmtMoney(cashBBToGbp(s, item.newStack))})`
+              : fmtChips(item.newStack);
             rows.push(`
               <div class="px-3.5 py-2.5 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-sky-500/15 text-sky-300">STACK UPDATE</span>
-                    <span class="text-xs font-extrabold text-white">${fmtChips(item.newStack)}</span>
+                    <span class="text-xs font-extrabold text-white">${stackLabel}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -1416,6 +2147,9 @@
           const badge = isWin
             ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300">WIN</span>`
             : `<span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-rose-500/20 text-rose-300">LOSE</span>`;
+          const stackSub = isCash
+            ? `Stack: ${fmtChips(item.newStack)} BB (${fmtMoney(cashBBToGbp(s, item.newStack))})`
+            : `Stack: ${fmtChips(item.newStack)} (${fmtBB(item.newStack, bbAtTime)} BB)`;
 
           rows.push(`
             <div class="px-3.5 py-2.5 rounded-xl bg-poker-card border border-poker-border flex items-center justify-between gap-2">
@@ -1425,7 +2159,7 @@
                   ${item.cards ? `<span class="text-sm font-black text-white">${escapeHtml(item.cards)}</span>` : ''}
                   ${item.position ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-poker-elevated text-slate-300">${escapeHtml(item.position)}</span>` : ''}
                 </div>
-                <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Stack: ${fmtChips(item.newStack)} (${fmtBB(item.newStack, bbAtTime)} BB)</div>
+                <div class="text-[11px] font-semibold text-slate-400 mt-0.5">${stackSub}</div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-xs font-black ${deltaColor}">${deltaText}</span>
@@ -1446,6 +2180,7 @@
             s.history.splice(idx, 1);
             recalcSessionStack(s);
             s.updatedAt = Date.now();
+            if (s.type === 'cash') syncCashSessionToBankroll(s);
             saveStorage(true);
             renderGameDashboard();
           });
@@ -1459,24 +2194,21 @@
         const s = getActiveSession();
         if (!s) return;
 
-        handFlowState = { outcome, cards: '', position: '', elimReason: '' };
+        handFlowState = { outcome, cards: '', position: '' };
 
         const badge = $('hand-modal-badge');
         if (outcome === 'win') {
           badge.textContent = 'WIN';
-          badge.className = 'px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300';
+          badge.className = 'px-3.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300';
         } else {
           badge.textContent = 'LOSE';
-          badge.className = 'px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-rose-500/20 text-rose-300';
+          badge.className = 'px-3.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-rose-500/20 text-rose-300';
         }
 
         $('input-hand-cards').value = '';
         $('hand-step-1').classList.remove('hidden');
         $('hand-step-2').classList.add('hidden');
-        $('elim-box').classList.add('hidden');
         $('step2-error').classList.add('hidden');
-        $('input-elim-prize').value = '';
-        updateElimButtonsUI();
 
         $('modal-hand').classList.remove('hidden');
         setTimeout(() => $('input-hand-cards').focus(), 50);
@@ -1493,9 +2225,13 @@
         handFlowState.cards = formatHandNotation($('input-hand-cards').value);
         handFlowState.position = pos;
 
+        const isCash = s.type === 'cash';
         $('step2-hand-display').textContent = handFlowState.cards || 'Hand';
         $('step2-pos-display').textContent = pos;
-        $('step2-current-stack-info').textContent = `Current: ${fmtChips(s.currentStack)}`;
+        $('label-input-new-stack').textContent = isCash ? 'New Stack (BB)' : 'New Stack';
+        $('step2-current-stack-info').textContent = isCash
+          ? `Current: ${fmtChips(s.currentStack)} BB (${fmtMoney(cashBBToGbp(s, s.currentStack))})`
+          : `Current: ${fmtChips(s.currentStack)}`;
 
         const input = $('input-new-stack');
         input.value = s.currentStack;
@@ -1510,39 +2246,29 @@
         }, 40);
       }
 
-      function updateElimButtonsUI() {
-        document.querySelectorAll('.elim-reason-btn').forEach((btn) => {
-          const active = btn.dataset.elim === handFlowState.elimReason;
-          btn.className = active
-            ? 'elim-reason-btn py-2 rounded-lg text-xs font-black bg-rose-500 text-white border border-rose-400'
-            : 'elim-reason-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300';
-        });
-      }
-
       function updateHandStep2Preview() {
         const s = getActiveSession();
         if (!s) return;
 
+        const isCash = s.type === 'cash';
         const cur = Number(s.currentStack) || 0;
         const val = parseFloat($('input-new-stack').value);
         const errEl = $('step2-error');
         const deltaEl = $('step2-delta-preview');
-        const elimBox = $('elim-box');
         const saveBtn = $('btn-save-hand');
 
         if (isNaN(val) || val < 0) {
           deltaEl.textContent = '';
           errEl.classList.add('hidden');
-          elimBox.classList.add('hidden');
           saveBtn.disabled = true;
           return;
         }
 
         let errMsg = '';
         if (handFlowState.outcome === 'lose' && val > cur) {
-          errMsg = `Cannot exceed current stack (${fmtChips(cur)}) on LOSE.`;
+          errMsg = `Cannot exceed current stack (${fmtChips(cur)}${isCash ? ' BB' : ''}) on LOSE.`;
         } else if (handFlowState.outcome === 'win' && val < cur) {
-          errMsg = `Cannot be less than current stack (${fmtChips(cur)}) on WIN.`;
+          errMsg = `Cannot be less than current stack (${fmtChips(cur)}${isCash ? ' BB' : ''}) on WIN.`;
         }
 
         if (errMsg) {
@@ -1556,18 +2282,19 @@
           saveBtn.classList.remove('opacity-50');
         }
 
-        const delta = val - cur;
+        const delta = Number((val - cur).toFixed(2));
         const bb = Number(s.bb) || 1;
         const sign = delta > 0 ? '+' : '';
-        deltaEl.textContent = `Change: ${sign}${fmtChips(delta)} (${sign}${(delta / bb).toFixed(1)} BB)`;
+        if (isCash) {
+          deltaEl.textContent = `Change: ${sign}${fmtChips(delta)} BB (${fmtMoney(cashBBToGbp(s, delta), '£', true)})`;
+        } else {
+          deltaEl.textContent = `Change: ${sign}${fmtChips(delta)} (${sign}${(delta / bb).toFixed(1)} BB)`;
+        }
         deltaEl.className = `text-xs font-extrabold mt-1 ${delta > 0 ? 'text-emerald-400' : (delta < 0 ? 'text-rose-400' : 'text-slate-400')}`;
-
-        const showElim = handFlowState.outcome === 'lose' && val === 0 && !errMsg;
-        elimBox.classList.toggle('hidden', !showElim);
       }
 
       // ---------------------------------------------------------------------
-      // BLINDS / NEXT LEVEL & VALUE EDIT MODALS
+      // BLINDS / NEXT LEVEL, VALUE EDIT, TOP-UP & FINISH CASH SESSION MODALS
       // ---------------------------------------------------------------------
       function openBlindsModal(mode) {
         const s = getActiveSession();
@@ -1581,7 +2308,7 @@
           $('modal-avg-wrapper').classList.remove('hidden');
           $('modal-next-avg').value = s.avgStack ?? s.startingStack ?? '';
         } else {
-          $('blinds-modal-title').textContent = 'Edit Blinds';
+          $('blinds-modal-title').textContent = s.type === 'cash' ? 'Edit Stakes' : 'Edit Blinds';
           $('modal-bb').value = s.bb;
           $('modal-sb').value = s.sb;
           $('modal-avg-wrapper').classList.add('hidden');
@@ -1598,8 +2325,11 @@
         const s = getActiveSession();
         if (!s) return;
         valueEditTarget = target;
+        const unitSuffix = s.type === 'cash' ? ' (BB)' : '';
 
-        $('value-edit-title').textContent = target === 'stack' ? 'Edit Stack Depth' : 'Edit Average Stack';
+        $('value-edit-title').textContent = target === 'stack'
+          ? `Edit Stack Depth${unitSuffix}`
+          : `Edit Average Stack${unitSuffix}`;
         const input = $('input-value-edit');
         input.value = target === 'stack' ? s.currentStack : (s.avgStack ?? s.startingStack);
 
@@ -1607,6 +2337,214 @@
         setTimeout(() => {
           input.focus();
           input.select();
+        }, 40);
+      }
+
+      function convertCashUnitAmount(s, val, unit) {
+        const num = Number(val) || 0;
+        const bbValGbp = Number(s.bbValueGbp) || 0.01;
+        const fx = Number(s.fxRate) || usdToGbpRate || 0.79;
+        let gbp = 0;
+        let bb = 0;
+        if (unit === 'BB') {
+          bb = num;
+          gbp = num * bbValGbp;
+        } else if (unit === 'GBP') {
+          gbp = num;
+          bb = gbp / bbValGbp;
+        } else {
+          // USD
+          const usdRate = s.currency === 'USD' ? fx : usdToGbpRate;
+          gbp = num * usdRate;
+          bb = gbp / bbValGbp;
+        }
+        const orig = s.currency === 'USD' ? (gbp / fx) : gbp;
+        return {
+          bb: Number(bb.toFixed(2)),
+          gbp: Number(gbp.toFixed(2)),
+          orig: Number(orig.toFixed(2))
+        };
+      }
+
+      function updateTopUpUI() {
+        document.querySelectorAll('.topup-unit-btn').forEach((btn) => {
+          const active = btn.dataset.topupUnit === topUpUnit;
+          btn.className = active
+            ? 'topup-unit-btn py-2 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300'
+            : 'topup-unit-btn py-2 rounded-lg text-xs font-bold text-slate-400';
+        });
+        const unitLbl = topUpUnit === 'BB' ? 'Amount (BB)' : (topUpUnit === 'USD' ? 'Amount (USD $)' : 'Amount (GBP £)');
+        $('label-topup-amount').textContent = unitLbl;
+        updateTopUpPreview();
+      }
+
+      function updateTopUpPreview() {
+        const s = getActiveSession();
+        if (!s || s.type !== 'cash') return;
+        const val = parseFloat($('input-topup-amount').value);
+        if (!val || val <= 0) {
+          $('topup-preview-bb').textContent = '+0 BB';
+          $('topup-preview-gbp').textContent = '+£0.00';
+          return;
+        }
+        const conv = convertCashUnitAmount(s, val, topUpUnit);
+        $('topup-preview-bb').textContent = `+${fmtChips(conv.bb)} BB`;
+        $('topup-preview-gbp').textContent = `+${fmtMoney(conv.gbp)}`;
+      }
+
+      function openTopUpModal() {
+        const s = getActiveSession();
+        if (!s || s.type !== 'cash') return;
+        topUpUnit = 'BB';
+        $('input-topup-amount').value = '';
+        updateTopUpUI();
+        $('modal-topup').classList.remove('hidden');
+        setTimeout(() => $('input-topup-amount').focus(), 40);
+      }
+
+      function updateFinishModalUI() {
+        document.querySelectorAll('.finish-unit-btn').forEach((btn) => {
+          const active = btn.dataset.finishUnit === finishUnit;
+          btn.className = active
+            ? 'finish-unit-btn py-2 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300'
+            : 'finish-unit-btn py-2 rounded-lg text-xs font-bold text-slate-400';
+        });
+        const unitLbl = finishUnit === 'BB'
+          ? 'Cash-Out Chips (BB)'
+          : (finishUnit === 'USD' ? 'Cash-Out Amount (USD $)' : 'Cash-Out Amount (GBP £)');
+        $('label-finish-amount').textContent = unitLbl;
+        updateFinishPreview();
+      }
+
+      function updateFinishPreview() {
+        const s = getActiveSession();
+        if (!s || s.type !== 'cash') return;
+        const buyInGbp = Number(s.buyInGbp) || 0;
+        const val = parseFloat($('input-finish-amount').value);
+        const conv = !isNaN(val) && val >= 0
+          ? convertCashUnitAmount(s, val, finishUnit)
+          : { bb: 0, gbp: 0, orig: 0 };
+        const net = Number((conv.gbp - buyInGbp).toFixed(2));
+
+        $('finish-preview-buyin').textContent = fmtMoney(buyInGbp);
+        $('finish-preview-cashout').textContent = `${fmtMoney(conv.gbp)} (${fmtChips(conv.bb)} BB)`;
+        const netEl = $('finish-preview-net');
+        netEl.textContent = fmtMoney(net, '£', true);
+        netEl.className = `text-sm font-black ${net > 0 ? 'text-emerald-400' : (net < 0 ? 'text-rose-400' : 'text-white')}`;
+      }
+
+      function openFinishSessionModal() {
+        const s = getActiveSession();
+        if (!s || s.type !== 'cash') return;
+        finishUnit = 'BB';
+        $('input-finish-amount').value = s.currentStack ?? 0;
+
+        // Pre-fill ratings & notes from linked bankroll record if present
+        const linked = s.bankrollId ? bankrollRecords.find((r) => r.id === s.bankrollId && !r.deleted) : null;
+        $('input-finish-poker-rating').value = linked && linked.pokerRating !== null ? linked.pokerRating : '';
+        $('input-finish-mental-rating').value = linked && linked.mentalRating !== null ? linked.mentalRating : '';
+        $('input-finish-notes').value = linked && linked.notes ? linked.notes : '';
+
+        updateFinishModalUI();
+        $('modal-finish-session').classList.remove('hidden');
+        setTimeout(() => {
+          $('input-finish-amount').focus();
+          $('input-finish-amount').select();
+        }, 40);
+      }
+
+      function updateFinishTournUI() {
+        document.querySelectorAll('.ft-curr-btn').forEach((btn) => {
+          const active = btn.dataset.ftCurr === finishTournState.currency;
+          btn.className = active
+            ? 'ft-curr-btn py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300'
+            : 'ft-curr-btn py-1.5 rounded-lg text-xs font-bold text-slate-400';
+        });
+
+        document.querySelectorAll('.ft-lasthand-btn').forEach((btn) => {
+          const val = btn.dataset.ftLasthand;
+          const active = val === finishTournState.lastHand;
+          const isBottomRow = val === 'Final Table' || val === 'Won';
+          const sizeCls = isBottomRow
+            ? 'h-9 px-2 text-xs'
+            : (val === 'Blinded Down' ? 'h-9 px-1 text-[10px] leading-tight' : 'h-9 px-1 text-[11px] leading-tight');
+          let activeCls = 'bg-amber-500/20 border-amber-400 text-amber-300';
+          if (val === 'Won') activeCls = 'bg-emerald-500/20 border-emerald-400 text-emerald-300';
+          else if (val === 'Final Table') activeCls = 'bg-sky-500/20 border-sky-400 text-sky-300';
+          btn.className = active
+            ? `ft-lasthand-btn ${sizeCls} rounded-lg font-black border ${activeCls} flex items-center justify-center text-center`
+            : `ft-lasthand-btn ${sizeCls} rounded-lg font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center`;
+        });
+      }
+
+      function updateFinishTournPreview() {
+        const s = getActiveSession();
+        if (!s || s.type !== 'tournament') return;
+
+        const rate = finishTournState.currency === 'USD' ? usdToGbpRate : 1;
+        $('ft-rate-display').textContent = finishTournState.currency === 'USD'
+          ? `1 USD = £${usdToGbpRate.toFixed(4)}`
+          : 'GBP Base';
+
+        const buyInGbp = Number(s.buyInGbp) || 0;
+        const prizeOrig = parseFloat($('input-ft-prize').value) || 0;
+        const expensesOrig = parseFloat($('input-ft-expenses').value) || 0;
+        const prizeGbp = prizeOrig * rate;
+        const expensesGbp = expensesOrig * rate;
+        const netGbp = prizeGbp - buyInGbp - expensesGbp;
+
+        $('ft-buyin-info').textContent = `BI ${fmtMoney(buyInGbp)}`;
+
+        const isWin = prizeGbp > 0 && prizeGbp > buyInGbp;
+        const badge = $('ft-outcome-badge');
+        if (buyInGbp === 0 && prizeGbp === 0) {
+          badge.textContent = '-';
+          badge.className = 'px-2 py-0.5 rounded text-[11px] font-black bg-slate-700 text-slate-300';
+        } else if (isWin) {
+          badge.textContent = 'WIN';
+          badge.className = 'px-2 py-0.5 rounded text-[11px] font-black bg-emerald-500/20 text-emerald-300';
+        } else {
+          badge.textContent = 'LOSE';
+          badge.className = 'px-2 py-0.5 rounded text-[11px] font-black bg-rose-500/20 text-rose-300';
+        }
+
+        const netEl = $('ft-net-preview');
+        netEl.textContent = `Net: ${fmtMoney(netGbp, '£', true)}`;
+        netEl.className = `text-sm font-black ${netGbp > 0 ? 'text-emerald-400' : (netGbp < 0 ? 'text-rose-400' : 'text-white')}`;
+
+        const place = parseFloat($('input-ft-place').value);
+        const entries = parseFloat($('input-ft-entries').value);
+        if (place > 0 && entries > 0 && place <= entries) {
+          $('ft-rank-preview').textContent = `${((place / entries) * 100).toFixed(1)}%`;
+        } else {
+          $('ft-rank-preview').textContent = '-';
+        }
+      }
+
+      function openFinishTournModal() {
+        const s = getActiveSession();
+        if (!s || s.type !== 'tournament') return;
+
+        const linked = s.bankrollId ? bankrollRecords.find((r) => r.id === s.bankrollId && !r.deleted) : null;
+        finishTournState = {
+          currency: (linked && linked.currency) || s.currency || 'GBP',
+          lastHand: (linked && linked.lastHand) || s.elimReason || ''
+        };
+
+        $('input-ft-prize').value = linked ? (linked.prizeOrig ?? linked.prizeGbp ?? 0) : (s.prize ?? 0);
+        $('input-ft-expenses').value = linked ? (linked.expensesOrig ?? linked.expensesGbp ?? '') : (s.expensesGbp || '');
+        $('input-ft-place').value = linked ? (linked.finishedPlace ?? '') : (s.finishedPlace ?? '');
+        $('input-ft-entries').value = linked ? (linked.totalEntries ?? '') : (s.totalEntries ?? '');
+        $('input-ft-poker-rating').value = linked && linked.pokerRating !== null ? linked.pokerRating : '';
+        $('input-ft-mental-rating').value = linked && linked.mentalRating !== null ? linked.mentalRating : '';
+        $('input-ft-notes').value = linked && linked.notes ? linked.notes : '';
+
+        updateFinishTournUI();
+        updateFinishTournPreview();
+        $('modal-finish-tourn').classList.remove('hidden');
+        setTimeout(() => {
+          $('input-ft-prize').focus();
+          $('input-ft-prize').select();
         }, 40);
       }
 
@@ -1678,17 +2616,6 @@
           if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
           return Number(b.createdAt || 0) - Number(a.createdAt || 0);
         };
-
-        if (sortBy === 'earnings_desc') {
-          return list.sort((a, b) => {
-            const diff = (Number(b.prizeGbp) || 0) - (Number(a.prizeGbp) || 0);
-            if (diff !== 0) return diff;
-            const netA = (Number(a.prizeGbp) || 0) - (Number(a.buyInGbp) || 0) - (Number(a.expensesGbp) || 0);
-            const netB = (Number(b.prizeGbp) || 0) - (Number(b.buyInGbp) || 0) - (Number(b.expensesGbp) || 0);
-            if (netB !== netA) return netB - netA;
-            return byDateDesc(a, b);
-          });
-        }
 
         if (sortBy === 'profit_desc') {
           return list.sort((a, b) => {
@@ -1915,7 +2842,7 @@
 
           const typeLabel = r.type === 'tournament' ? 'Tournament' : 'Cash Game';
           const fmtLabel = r.format || 'In-Person';
-          const loc = (r.location || '').trim();
+          const loc = normalizeLocation(r.location);
           const tName = (r.tournament || '').trim();
 
           const titleParts = [typeLabel, fmtLabel];
@@ -1924,13 +2851,11 @@
             tName &&
             tName.toLowerCase() !== fmtLabel.toLowerCase() &&
             tName.toLowerCase() !== loc.toLowerCase() &&
+            normalizeLocation(tName).toLowerCase() !== loc.toLowerCase() &&
             tName.toLowerCase() !== typeLabel.toLowerCase()
           ) {
             titleParts.push(tName);
           }
-
-          const outcomeLabel = r.outcome === 'WIN' ? 'Win' : 'Lose';
-          const outcomeColor = r.outcome === 'WIN' ? 'text-emerald-400' : 'text-rose-400';
 
           // Line 2: Tournament rank, rank%, last hand
           let line2Html = '';
@@ -1976,7 +2901,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="text-[11px] font-bold text-slate-500 mb-0.5">${escapeHtml(fmtDateDMY(r.date))}</div>
                   <div class="text-xs font-extrabold text-white leading-snug break-words">
-                    ${escapeHtml(titleParts.join(' - '))} - <span class="${outcomeColor}">${outcomeLabel}</span>
+                    ${escapeHtml(titleParts.join(' - '))}
                   </div>
                   ${line2Html}
                   <div class="text-[11px] font-bold text-slate-300 mt-1">${buyInLine}</div>
@@ -2019,11 +2944,26 @@
         listEl.querySelectorAll('.btn-del-br').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.delBr;
-            openConfirm('Delete Entry?', 'This bankroll record will be permanently deleted.', () => {
+            const rec = bankrollRecords.find((x) => x.id === id);
+            const linkedSess = rec
+              ? sessions.find((s) => !s.deleted && (s.id === rec.linkedSessionId || s.bankrollId === rec.id))
+              : null;
+            const desc = linkedSess
+              ? 'This bankroll record and its linked Home session will be permanently deleted.'
+              : 'This bankroll record will be permanently deleted.';
+            openConfirm('Delete Entry?', desc, () => {
               const target = bankrollRecords.find((x) => x.id === id);
               if (target) {
+                const now = Date.now();
                 target.deleted = true;
-                target.updatedAt = Date.now();
+                target.updatedAt = now;
+                // Also delete linked Home session if it still exists
+                const sessToDelete = sessions.find((s) => !s.deleted && (s.id === target.linkedSessionId || s.bankrollId === target.id));
+                if (sessToDelete) {
+                  sessToDelete.deleted = true;
+                  sessToDelete.updatedAt = now;
+                  if (activeSessionId === sessToDelete.id) activeSessionId = null;
+                }
                 saveStorage(true);
                 renderBankrollScreen();
               }
@@ -2190,6 +3130,23 @@
           showScreen('screen-home');
         });
 
+        document.querySelectorAll('.setup-format-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setupOptions.format = btn.dataset.setupFormat;
+            updateSetupOptionsUI();
+          });
+        });
+
+        document.querySelectorAll('.setup-curr-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setupOptions.currency = btn.dataset.setupCurr;
+            updateSetupOptionsUI();
+          });
+        });
+
+        $('input-buyin').addEventListener('input', updateSetupPreview);
+        $('input-starting-stack').addEventListener('input', updateSetupPreview);
+
         $('input-bb').addEventListener('input', () => {
           const bb = parseFloat($('input-bb').value);
           if (!isNaN(bb) && bb > 0) {
@@ -2203,22 +3160,83 @@
         $('setup-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const startingStack = parseFloat($('input-starting-stack').value);
+          const buyIn = parseFloat($('input-buyin').value) || 0;
+          const venue = normalizeLocation($('input-venue').value);
+          const format = setupOptions.format;
+          const currency = setupOptions.currency;
+          const rate = currency === 'USD' ? usdToGbpRate : 1;
+          const buyInGbp = Number((buyIn * rate).toFixed(2));
+          const now = Date.now();
+
+          if (setupGameType === 'cash') {
+            if (isNaN(buyIn) || buyIn <= 0 || isNaN(startingStack) || startingStack <= 0) {
+              showToast('Enter valid Buy-In & Starting Stack (BB)');
+              return;
+            }
+            const bbOrig = buyIn / startingStack;
+            const sbOrig = bbOrig / 2;
+            const bbValGbp = buyInGbp / startingStack;
+
+            const newSession = {
+              id: generateId('sess'),
+              type: 'cash',
+              format,
+              date: todayISO(),
+              venue,
+              currency,
+              fxRate: rate,
+              buyIn,
+              initialBuyInOrig: buyIn,
+              initialBuyInGbp: buyInGbp,
+              buyInOrig: buyIn,
+              buyInGbp,
+              startingStack,
+              currentStack: startingStack,
+              avgStack: startingStack,
+              sb: Number(sbOrig.toFixed(4)),
+              bb: Number(bbOrig.toFixed(4)),
+              bbValueOrig: bbOrig,
+              bbValueGbp: bbValGbp,
+              level: 1,
+              status: 'active',
+              cashOutGbp: null,
+              bankrollId: null,
+              hudStats: { fold: 0, call: 0, raise: 0, threeBet: 0 },
+              history: [],
+              createdAt: now,
+              updatedAt: now,
+              deleted: false
+            };
+
+            sessions.unshift(newSession);
+            activeSessionId = newSession.id;
+            syncCashSessionToBankroll(newSession);
+            saveStorage(true);
+            renderGameDashboard();
+            showScreen('screen-game');
+            return;
+          }
+
           const bb = parseFloat($('input-bb').value);
           const sb = parseFloat($('input-sb').value);
-          const buyIn = parseFloat($('input-buyin').value) || 0;
-          const venue = $('input-venue').value.trim();
-
           if (isNaN(startingStack) || startingStack <= 0 || isNaN(bb) || bb <= 0 || isNaN(sb) || sb < 0) {
             showToast('Enter valid stack & blind values');
             return;
           }
 
-          const now = Date.now();
+          const tournamentName = $('input-tourn-name').value.trim();
           const newSession = {
             id: generateId('sess'),
-            type: setupGameType,
+            type: 'tournament',
+            format,
+            date: todayISO(),
             venue,
+            tournamentName,
+            currency,
+            fxRate: rate,
             buyIn,
+            buyInOrig: buyIn,
+            buyInGbp,
             startingStack,
             currentStack: startingStack,
             avgStack: startingStack,
@@ -2228,6 +3246,13 @@
             status: 'active',
             elimReason: '',
             prize: 0,
+            prizeGbp: 0,
+            expensesGbp: 0,
+            finishedPlace: null,
+            totalEntries: null,
+            rankPct: null,
+            bankrollId: null,
+            hudStats: { fold: 0, call: 0, raise: 0, threeBet: 0 },
             history: [],
             createdAt: now,
             updatedAt: now,
@@ -2249,11 +3274,220 @@
         });
 
         $('btn-next-level').addEventListener('click', () => openBlindsModal('next'));
+        $('btn-top-up').addEventListener('click', openTopUpModal);
+        $('btn-finish-session').addEventListener('click', () => {
+          const s = getActiveSession();
+          if (!s) return;
+          if (s.type === 'cash') openFinishSessionModal();
+          else openFinishTournModal();
+        });
         $('btn-edit-blinds').addEventListener('click', () => openBlindsModal('edit'));
         $('btn-edit-stack').addEventListener('click', () => openValueEditModal('stack'));
         $('btn-edit-avg').addEventListener('click', () => openValueEditModal('avg'));
         $('btn-log-win').addEventListener('click', () => openHandModal('win'));
         $('btn-log-lose').addEventListener('click', () => openHandModal('lose'));
+
+        // Live HUD Action Buttons (Tap = +1, Long Press >= 450ms = -1 Undo)
+        document.querySelectorAll('.hud-action-btn').forEach((btn) => {
+          let pressTimer = null;
+          let longPressed = false;
+          let pointerActive = false;
+
+          const startPress = (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            pointerActive = true;
+            longPressed = false;
+            clearTimeout(pressTimer);
+            pressTimer = setTimeout(() => {
+              if (!pointerActive) return;
+              longPressed = true;
+              adjustHudStat(btn.dataset.hudAction, -1);
+              if (navigator.vibrate) {
+                try { navigator.vibrate(25); } catch (_) {}
+              }
+            }, 450);
+          };
+
+          const endPress = () => {
+            if (!pointerActive) return;
+            pointerActive = false;
+            clearTimeout(pressTimer);
+            if (!longPressed) {
+              adjustHudStat(btn.dataset.hudAction, 1);
+            }
+          };
+
+          const cancelPress = () => {
+            pointerActive = false;
+            clearTimeout(pressTimer);
+          };
+
+          btn.addEventListener('pointerdown', startPress);
+          btn.addEventListener('pointerup', endPress);
+          btn.addEventListener('pointercancel', cancelPress);
+          btn.addEventListener('pointerleave', cancelPress);
+          btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        });
+
+        // Top-Up Modal
+        $('btn-close-topup-modal').addEventListener('click', () => $('modal-topup').classList.add('hidden'));
+        document.querySelectorAll('.topup-unit-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            topUpUnit = btn.dataset.topupUnit;
+            updateTopUpUI();
+          });
+        });
+        $('input-topup-amount').addEventListener('input', updateTopUpPreview);
+        $('topup-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const s = getActiveSession();
+          if (!s || s.type !== 'cash') return;
+          const val = parseFloat($('input-topup-amount').value);
+          if (isNaN(val) || val <= 0) return;
+
+          const conv = convertCashUnitAmount(s, val, topUpUnit);
+          const prevStack = Number(s.currentStack) || 0;
+          const newStack = Number((prevStack + conv.bb).toFixed(2));
+
+          s.history.push({
+            id: generateId('top'),
+            kind: 'topup',
+            inputUnit: topUpUnit,
+            inputVal: val,
+            addedBB: conv.bb,
+            addedGbp: conv.gbp,
+            addedOrig: conv.orig,
+            prevStack,
+            newStack,
+            delta: conv.bb,
+            bb: s.bb,
+            createdAt: Date.now()
+          });
+
+          s.currentStack = newStack;
+          s.buyInGbp = Number(((Number(s.buyInGbp) || 0) + conv.gbp).toFixed(2));
+          s.buyInOrig = Number(((Number(s.buyInOrig) || 0) + conv.orig).toFixed(2));
+          s.buyIn = s.buyInOrig;
+          if (s.status === 'finished') {
+            s.status = 'active';
+            s.cashOutGbp = null;
+          }
+          s.updatedAt = Date.now();
+
+          syncCashSessionToBankroll(s);
+          saveStorage(true);
+          $('modal-topup').classList.add('hidden');
+          renderGameDashboard();
+          showToast(`Top Up +${fmtChips(conv.bb)} BB (${fmtMoney(conv.gbp)})`);
+        });
+
+        // Finish Cash Session Modal
+        $('btn-close-finish-modal').addEventListener('click', () => $('modal-finish-session').classList.add('hidden'));
+        document.querySelectorAll('.finish-unit-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            finishUnit = btn.dataset.finishUnit;
+            updateFinishModalUI();
+          });
+        });
+        $('input-finish-amount').addEventListener('input', updateFinishPreview);
+        $('finish-session-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const s = getActiveSession();
+          if (!s || s.type !== 'cash') return;
+          const val = parseFloat($('input-finish-amount').value);
+          if (isNaN(val) || val < 0) return;
+
+          const conv = convertCashUnitAmount(s, val, finishUnit);
+          const rawPokerRating = parseFloat($('input-finish-poker-rating').value);
+          const rawMentalRating = parseFloat($('input-finish-mental-rating').value);
+          const pokerRating = !isNaN(rawPokerRating) ? Math.min(10, Math.max(0, rawPokerRating)) : null;
+          const mentalRating = !isNaN(rawMentalRating) ? Math.min(10, Math.max(0, rawMentalRating)) : null;
+          const notes = $('input-finish-notes').value.trim();
+
+          s.currentStack = conv.bb;
+          s.cashOutGbp = conv.gbp;
+          s.prize = conv.gbp;
+          s.status = 'finished';
+          s.updatedAt = Date.now();
+
+          syncCashSessionToBankroll(s, { pokerRating, mentalRating, notes });
+          saveStorage(true);
+          $('modal-finish-session').classList.add('hidden');
+          renderHomeSessions();
+          showScreen('screen-home');
+          showToast('Cash session saved to Bankroll');
+        });
+
+        // Finish Tournament Session Modal
+        $('btn-close-finish-tourn').addEventListener('click', () => $('modal-finish-tourn').classList.add('hidden'));
+        document.querySelectorAll('.ft-curr-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            finishTournState.currency = btn.dataset.ftCurr;
+            updateFinishTournUI();
+            updateFinishTournPreview();
+          });
+        });
+        document.querySelectorAll('.ft-lasthand-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            finishTournState.lastHand = finishTournState.lastHand === btn.dataset.ftLasthand ? '' : btn.dataset.ftLasthand;
+            updateFinishTournUI();
+          });
+        });
+        ['input-ft-prize', 'input-ft-expenses', 'input-ft-place', 'input-ft-entries'].forEach((id) => {
+          $(id).addEventListener('input', updateFinishTournPreview);
+        });
+        $('finish-tourn-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const s = getActiveSession();
+          if (!s || s.type !== 'tournament') return;
+
+          const rate = finishTournState.currency === 'USD' ? usdToGbpRate : 1;
+          const prizeOrig = parseFloat($('input-ft-prize').value) || 0;
+          const expensesOrig = parseFloat($('input-ft-expenses').value) || 0;
+          const prizeGbp = Number((prizeOrig * rate).toFixed(2));
+          const expensesGbp = Number((expensesOrig * rate).toFixed(2));
+          const finishedPlace = parseInt($('input-ft-place').value, 10) || null;
+          const totalEntries = parseInt($('input-ft-entries').value, 10) || null;
+          const rankPct = (finishedPlace && totalEntries && finishedPlace <= totalEntries)
+            ? Number(((finishedPlace / totalEntries) * 100).toFixed(2))
+            : null;
+          const rawPokerRating = parseFloat($('input-ft-poker-rating').value);
+          const rawMentalRating = parseFloat($('input-ft-mental-rating').value);
+          const pokerRating = !isNaN(rawPokerRating) ? Math.min(10, Math.max(0, rawPokerRating)) : null;
+          const mentalRating = !isNaN(rawMentalRating) ? Math.min(10, Math.max(0, rawMentalRating)) : null;
+          const notes = $('input-ft-notes').value.trim();
+
+          s.status = 'finished';
+          s.elimReason = finishTournState.lastHand || '';
+          s.prize = prizeOrig;
+          s.prizeGbp = prizeGbp;
+          s.expensesGbp = expensesGbp;
+          s.finishedPlace = finishedPlace;
+          s.totalEntries = totalEntries;
+          s.rankPct = rankPct;
+          s.updatedAt = Date.now();
+
+          syncTournamentSessionToBankroll(s, {
+            currency: finishTournState.currency,
+            fxRate: rate,
+            prizeOrig,
+            expensesOrig,
+            prizeGbp,
+            expensesGbp,
+            finishedPlace,
+            totalEntries,
+            lastHand: finishTournState.lastHand || '',
+            pokerRating,
+            mentalRating,
+            notes
+          });
+
+          saveStorage(true);
+          $('modal-finish-tourn').classList.add('hidden');
+          renderHomeSessions();
+          showScreen('screen-home');
+          showToast('Tournament saved to Bankroll');
+        });
 
         // Hand modal
         $('btn-close-hand-modal').addEventListener('click', closeHandModal);
@@ -2266,25 +3500,19 @@
           $('input-hand-cards').focus();
         });
         $('input-new-stack').addEventListener('input', updateHandStep2Preview);
-        document.querySelectorAll('.elim-reason-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            handFlowState.elimReason = btn.dataset.elim;
-            updateElimButtonsUI();
-          });
-        });
 
         $('hand-step-2').addEventListener('submit', (e) => {
           e.preventDefault();
           const s = getActiveSession();
           if (!s) return;
 
-          const cur = Number(s.currentStack) || 0;
           const newStack = parseFloat($('input-new-stack').value);
+          const cur = Number(s.currentStack) || 0;
           if (isNaN(newStack) || newStack < 0) return;
           if (handFlowState.outcome === 'lose' && newStack > cur) return;
           if (handFlowState.outcome === 'win' && newStack < cur) return;
 
-          const delta = newStack - cur;
+          const delta = Number((newStack - cur).toFixed(2));
           s.history.push({
             id: generateId('h'),
             kind: 'hand',
@@ -2300,21 +3528,22 @@
           });
 
           s.currentStack = newStack;
+          if (s.type === 'cash' && s.status === 'finished') {
+            s.status = 'active';
+            s.cashOutGbp = null;
+          }
           s.updatedAt = Date.now();
 
-          const isEliminated = handFlowState.outcome === 'lose' && newStack === 0;
+          const isEliminated = s.type !== 'cash' && handFlowState.outcome === 'lose' && newStack === 0;
           if (isEliminated) {
-            s.status = 'out';
-            s.elimReason = handFlowState.elimReason || '';
-            s.prize = parseFloat($('input-elim-prize').value) || 0;
             saveStorage(true);
             closeHandModal();
-            renderHomeSessions();
-            showScreen('screen-home');
-            showToast('Session closed');
+            renderGameDashboard();
+            openFinishTournModal();
             return;
           }
 
+          if (s.type === 'cash') syncCashSessionToBankroll(s);
           saveStorage(true);
           closeHandModal();
           renderGameDashboard();
@@ -2344,7 +3573,11 @@
           s.bb = bb;
           s.sb = sb;
 
-          if (blindsModalMode === 'next') {
+          if (s.type === 'cash') {
+            const fx = Number(s.fxRate) || (s.currency === 'USD' ? usdToGbpRate : 1);
+            s.bbValueOrig = bb;
+            s.bbValueGbp = bb * fx;
+          } else if (blindsModalMode === 'next') {
             s.level = (s.level || 1) + 1;
             const nextAvg = parseFloat($('modal-next-avg').value);
             if (!isNaN(nextAvg) && nextAvg > 0) s.avgStack = nextAvg;
@@ -2359,6 +3592,7 @@
           }
 
           s.updatedAt = Date.now();
+          if (s.type === 'cash') syncCashSessionToBankroll(s);
           saveStorage(true);
           $('modal-blinds').classList.add('hidden');
           renderGameDashboard();
@@ -2382,18 +3616,23 @@
                 kind: 'stack_update',
                 prevStack: prev,
                 newStack: val,
-                delta: val - prev,
+                delta: Number((val - prev).toFixed(2)),
                 bb: s.bb,
                 level: s.level || 1,
                 createdAt: Date.now()
               });
               s.currentStack = val;
+              if (s.type === 'cash' && s.status === 'finished') {
+                s.status = 'active';
+                s.cashOutGbp = null;
+              }
             }
           } else {
             s.avgStack = val;
           }
 
           s.updatedAt = Date.now();
+          if (s.type === 'cash') syncCashSessionToBankroll(s);
           saveStorage(true);
           $('modal-value-edit').classList.add('hidden');
           renderGameDashboard();
@@ -2442,6 +3681,24 @@
           brFilter.sortBy = $('br-sort-select').value;
           brFilter.visibleLimit = 30;
           renderBankrollScreen();
+        });
+
+        $('btn-br-reset-filters').addEventListener('click', () => {
+          brFilter.type = 'all';
+          brFilter.format = 'all';
+          brFilter.range = 'all';
+          brFilter.from = '';
+          brFilter.to = '';
+          brFilter.lastGames = 0;
+          brFilter.historyFilter = 'all';
+          brFilter.ratingTier = 'all';
+          brFilter.sortBy = 'date_desc';
+          brFilter.visibleLimit = 30;
+          $('br-date-from').value = '';
+          $('br-date-to').value = '';
+          $('br-last-games').value = '';
+          renderBankrollScreen();
+          showToast('Filters reset');
         });
 
         document.querySelectorAll('.br-rtier-btn').forEach((btn) => {
@@ -2524,7 +3781,7 @@
         $('br-entry-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const date = $('br-input-date').value || todayISO();
-          const location = $('br-input-location').value.trim();
+          const location = normalizeLocation($('br-input-location').value);
           const tournament = $('br-input-tournament').value.trim();
           const buyInOrig = parseFloat($('br-input-buyin').value) || 0;
           const prizeOrig = parseFloat($('br-input-prize').value) || 0;
