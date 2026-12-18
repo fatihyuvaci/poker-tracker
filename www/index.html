@@ -237,51 +237,6 @@
       </div>
     </div>
 
-    <!-- Filter Row 1: Type (All | Tournament | Cash Game) -->
-    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-poker-surface border border-poker-border mb-2">
-      <button type="button" data-br-type="all" class="br-type-btn py-2 rounded-lg text-xs font-extrabold transition-colors bg-poker-elevated text-white">All</button>
-      <button type="button" data-br-type="tournament" class="br-type-btn py-2 rounded-lg text-xs font-bold transition-colors text-slate-400 hover:text-white">Tournament</button>
-      <button type="button" data-br-type="cash" class="br-type-btn py-2 rounded-lg text-xs font-bold transition-colors text-slate-400 hover:text-white">Cash Game</button>
-    </div>
-
-    <!-- Filter Row 2: Format (All | Online | In-Person) -->
-    <div class="grid grid-cols-3 gap-1.5 mb-2">
-      <button type="button" data-br-format="all" class="br-format-btn py-1.5 rounded-lg text-[11px] font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-300">All</button>
-      <button type="button" data-br-format="Online" class="br-format-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">Online</button>
-      <button type="button" data-br-format="In-Person" class="br-format-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400">In-Person</button>
-    </div>
-
-    <!-- Filter Row 3: Date Range (All Time | 30 Days | 7 Days | Today | Custom) -->
-    <div class="grid grid-cols-5 gap-1 mb-3">
-      <button type="button" data-br-range="all" class="br-range-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] whitespace-nowrap font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300">All Time</button>
-      <button type="button" data-br-range="30d" class="br-range-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] whitespace-nowrap font-bold border bg-poker-card border-poker-border text-slate-400">30 Days</button>
-      <button type="button" data-br-range="7d" class="br-range-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] whitespace-nowrap font-bold border bg-poker-card border-poker-border text-slate-400">7 Days</button>
-      <button type="button" data-br-range="today" class="br-range-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] whitespace-nowrap font-bold border bg-poker-card border-poker-border text-slate-400">Today</button>
-      <button type="button" data-br-range="custom" class="br-range-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] whitespace-nowrap font-bold border bg-poker-card border-poker-border text-slate-400">Custom</button>
-    </div>
-
-    <!-- Custom Date Range & Last N Games Inputs -->
-    <div id="br-custom-range-box" class="hidden space-y-2.5 mb-3 p-2.5 rounded-xl bg-poker-card border border-poker-border">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label for="br-date-from" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">From</label>
-          <input id="br-date-from" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-semibold text-white" />
-        </div>
-        <div>
-          <label for="br-date-to" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">To</label>
-          <input id="br-date-to" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-semibold text-white" />
-        </div>
-      </div>
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-poker-border/70">
-        <div class="flex items-center gap-2">
-          <label for="br-last-games" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Last</label>
-          <input id="br-last-games" type="number" min="1" step="1" inputmode="numeric" class="w-20 px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-black text-white text-center focus:outline-none focus:border-sky-400" />
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Games</span>
-        </div>
-        <button id="btn-br-clear-custom" type="button" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border active:scale-95 transition">Clear</button>
-      </div>
-    </div>
-
     <!-- Total Profit Hero Card -->
     <div class="p-4 rounded-2xl bg-poker-card border border-poker-border text-center mb-3">
       <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Total Profit (GBP)</div>
@@ -289,8 +244,8 @@
       <div id="br-profit-sub" class="text-xs font-semibold text-slate-400 mt-1">0 games &bull; Buy-Ins £0.00 &bull; Expenses £0.00</div>
     </div>
 
-    <!-- 6-Card Stats Grid: AVG ROI, TOURN ROI, ITM %, EARNINGS, AVG BUY-IN, EXPENSES -->
-    <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+    <!-- 6-Card Stats Grid: AVG ROI, TOURN ROI, ITM %, EARNINGS, AVG BUY-IN, AVG % RANK -->
+    <div class="grid grid-cols-3 gap-2 mb-3.5 text-center">
       <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg ROI</div>
         <div id="br-stat-avg-roi" class="text-sm font-black text-white mt-0.5">-</div>
@@ -312,22 +267,116 @@
         <div id="br-stat-avg-buyin" class="text-sm font-black text-white mt-0.5">£0.00</div>
       </div>
       <div class="p-2.5 rounded-xl bg-poker-card border border-poker-border">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Expenses</div>
-        <div id="br-stat-expenses" class="text-sm font-black text-rose-400 mt-0.5">£0.00</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg % Rank</div>
+        <div id="br-stat-avg-rank" class="text-sm font-black text-sky-400 mt-0.5">-</div>
       </div>
     </div>
 
-    <!-- Elimination Breakdown (No Avg % Rank) -->
-    <div id="br-tourn-stats-box" class="hidden p-3 rounded-xl bg-poker-card border border-poker-border mb-4">
-      <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Elimination Breakdown</div>
-      <div id="br-stat-lasthand" class="grid grid-cols-4 gap-1.5 text-center"></div>
+    <!-- Primary Filters Dropdowns: Game | Format | Date -->
+    <div class="grid grid-cols-3 gap-2 mb-3">
+      <div class="min-w-0">
+        <label for="br-type-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Game</label>
+        <select id="br-type-select" class="w-full px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <option value="all" selected>All</option>
+          <option value="tournament">Tournament</option>
+          <option value="cash">Cash Game</option>
+        </select>
+      </div>
+      <div class="min-w-0">
+        <label for="br-format-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Format</label>
+        <select id="br-format-select" class="w-full px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <option value="all" selected>All</option>
+          <option value="Online">Online</option>
+          <option value="In-Person">In-Person</option>
+        </select>
+      </div>
+      <div class="min-w-0">
+        <label for="br-range-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+        <select id="br-range-select" class="w-full px-2.5 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+          <option value="all" selected>All Time</option>
+          <option value="30d">30 Days</option>
+          <option value="7d">7 Days</option>
+          <option value="today">Today</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
     </div>
 
-    <!-- Records List -->
-    <div class="flex items-center justify-between mb-2.5">
+    <!-- Custom Date Range & Last N Games Inputs -->
+    <div id="br-custom-range-box" class="hidden space-y-2.5 mb-3.5 p-2.5 rounded-xl bg-poker-card border border-poker-border">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="br-date-from" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">From</label>
+          <input id="br-date-from" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-semibold text-white" />
+        </div>
+        <div>
+          <label for="br-date-to" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">To</label>
+          <input id="br-date-to" type="date" class="w-full px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-semibold text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-poker-border/70">
+        <div class="flex items-center gap-2">
+          <label for="br-last-games" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Last</label>
+          <input id="br-last-games" type="number" min="1" step="1" inputmode="numeric" class="w-20 px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border text-xs font-black text-white text-center focus:outline-none focus:border-sky-400" />
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Games</span>
+        </div>
+        <button id="btn-br-clear-custom" type="button" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-poker-surface border border-poker-border active:scale-95 transition">Clear</button>
+      </div>
+    </div>
+
+    <!-- Records List & History Controls -->
+    <div class="flex items-center justify-between mb-2">
       <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">History</h3>
       <span id="br-records-count" class="text-[11px] font-bold text-slate-500">0</span>
     </div>
+
+    <!-- History Filter & Sort Dropdowns -->
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <div>
+        <label for="br-hfilter-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Filter</label>
+        <select id="br-hfilter-select" class="w-full px-3 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <option value="all">All</option>
+          <option value="notes">Notes</option>
+          <option value="Won">Won</option>
+          <option value="Final Table">Final Table</option>
+          <option value="Cooler">Cooler</option>
+          <option value="Flip">Flip</option>
+          <option value="Blinded Down">Blinded Down</option>
+          <option value="Mistake">Mistake</option>
+          <option value="pokerRating">Poker Play Rating</option>
+          <option value="mentalRating">Mental Game Rating</option>
+        </select>
+      </div>
+      <div>
+        <label for="br-sort-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sort By</label>
+        <select id="br-sort-select" class="w-full px-3 py-2 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+          <option value="date_desc">Date (Newest)</option>
+          <option value="earnings_desc">Earnings (High → Low)</option>
+          <option value="profit_desc">Net Profit (High → Low)</option>
+          <option value="buyin_desc">Buy-In (High → Low)</option>
+          <option value="rank_asc">Rank % (Best → Worst)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active History Filter Stats Banner -->
+    <div id="br-hfilter-summary" class="hidden mb-3 p-3 rounded-xl bg-poker-surface border border-sky-500/30 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="br-hfilter-summary-title" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400"></div>
+          <div id="br-hfilter-summary-ratio" class="text-xs font-bold text-slate-200 mt-0.5"></div>
+        </div>
+        <div id="br-hfilter-summary-pct" class="text-lg font-black text-white shrink-0">0.0%</div>
+      </div>
+      <!-- Optional Rating Tier Filter (only visible for Poker Play / Mental Game Rating filters) -->
+      <div id="br-rating-tier-row" class="hidden grid grid-cols-4 gap-1.5 pt-2 border-t border-poker-border/70">
+        <button type="button" data-rtier="all" class="br-rtier-btn py-1 rounded-lg text-[10px] font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300">All</button>
+        <button type="button" data-rtier="high" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">8 – 10</button>
+        <button type="button" data-rtier="mid" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">5 – 7.9</button>
+        <button type="button" data-rtier="low" class="br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400">0 – 4.9</button>
+      </div>
+    </div>
+
     <div id="br-records-list" class="space-y-2.5"></div>
     <button id="btn-br-load-more" type="button" class="hidden w-full mt-3 py-2.5 rounded-xl bg-poker-card border border-poker-border text-xs font-bold text-slate-300 hover:bg-poker-elevated">
       Load More
@@ -547,6 +596,12 @@
         </div>
       </div>
 
+      <!-- Expenditures -->
+      <div>
+        <label for="br-input-expenses" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Expenditures</label>
+        <input id="br-input-expenses" type="number" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white" />
+      </div>
+
       <!-- Tournament Only: Finished Place, Total Entry, % Rank -->
       <div id="br-tourn-fields" class="space-y-3">
         <div class="grid grid-cols-3 gap-2">
@@ -564,22 +619,38 @@
           </div>
         </div>
 
-        <!-- Last Hand -->
+        <!-- Finished With (4 equal buttons on top, 2 equal buttons below) -->
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Last Hand</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-form-lasthand="Cooler" class="br-lasthand-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Cooler</button>
-            <button type="button" data-form-lasthand="Flip" class="br-lasthand-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Flip</button>
-            <button type="button" data-form-lasthand="Blinded Down" class="br-lasthand-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Blinded Down</button>
-            <button type="button" data-form-lasthand="Mistake" class="br-lasthand-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300">Mistake</button>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Finished With</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-form-lasthand="Cooler" class="br-lasthand-btn h-9 px-1 rounded-lg text-[11px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Cooler</button>
+            <button type="button" data-form-lasthand="Flip" class="br-lasthand-btn h-9 px-1 rounded-lg text-[11px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Flip</button>
+            <button type="button" data-form-lasthand="Mistake" class="br-lasthand-btn h-9 px-1 rounded-lg text-[11px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Mistake</button>
+            <button type="button" data-form-lasthand="Blinded Down" class="br-lasthand-btn h-9 px-1 rounded-lg text-[10px] leading-tight font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Blinded Down</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+            <button type="button" data-form-lasthand="Final Table" class="br-lasthand-btn h-9 px-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Final Table</button>
+            <button type="button" data-form-lasthand="Won" class="br-lasthand-btn h-9 px-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center">Won</button>
           </div>
         </div>
       </div>
 
-      <!-- Food & Travel Expenses -->
+      <!-- Self Ratings (/10) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="br-input-poker-rating" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Poker Play Rating (/10)</label>
+          <input id="br-input-poker-rating" type="number" min="0" max="10" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="br-input-mental-rating" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Mental Game Rating (/10)</label>
+          <input id="br-input-mental-rating" type="number" min="0" max="10" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <!-- Optional Notes (same single-line height as rating inputs) -->
       <div>
-        <label for="br-input-expenses" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Food &amp; Travel Expenses</label>
-        <input id="br-input-expenses" type="number" step="any" inputmode="decimal" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-bold text-white" />
+        <label for="br-input-notes" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
+        <input id="br-input-notes" type="text" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-sm font-medium text-white focus:outline-none focus:border-emerald-500" />
       </div>
 
       <!-- Live GBP Net Preview -->
@@ -592,6 +663,24 @@
         Save Entry
       </button>
     </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: VIEW BANKROLL NOTE                                             -->
+  <!-- ===================================================================== -->
+  <div id="modal-br-note" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-poker-card border border-poker-border p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-black text-white">Notes</h3>
+          <div id="br-note-subtitle" class="text-[11px] font-semibold text-slate-400 truncate"></div>
+        </div>
+        <button id="btn-close-br-note" type="button" class="text-slate-400 hover:text-white p-1 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="br-note-content" class="p-3 rounded-xl bg-poker-surface border border-poker-border text-xs font-medium text-slate-200 whitespace-pre-wrap break-words max-h-64 overflow-y-auto"></div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -659,7 +748,7 @@
       let valueEditTarget = 'stack'; // stack | avg
       let confirmCallback = null;
 
-      let brFilter = { type: 'all', format: 'all', range: 'all', from: '', to: '', lastGames: 0, visibleLimit: 30 };
+      let brFilter = { type: 'all', format: 'all', range: 'all', from: '', to: '', lastGames: 0, historyFilter: 'all', ratingTier: 'all', sortBy: 'date_desc', visibleLimit: 30 };
       let brFormState = { editId: null, type: 'tournament', format: 'Online', currency: 'GBP', lastHand: '' };
       let usdToGbpRate = 0.79;
 
@@ -790,6 +879,11 @@
         }
 
         r.lastHand = r.lastHand || r.elimReason || r.eliminationReason || '';
+        const pr = firstNum(r.pokerRating);
+        const mr = firstNum(r.mentalRating);
+        r.pokerRating = pr !== null ? Math.min(10, Math.max(0, pr)) : null;
+        r.mentalRating = mr !== null ? Math.min(10, Math.max(0, mr)) : null;
+        r.notes = typeof r.notes === 'string' ? r.notes : '';
         r.createdAt = Number(r.createdAt || r.timestamp || Date.now());
         r.updatedAt = Number(r.updatedAt || r.createdAt || Date.now());
         r.deleted = Boolean(r.deleted);
@@ -1519,7 +1613,7 @@
       // ---------------------------------------------------------------------
       // SCREEN 4: BANKROLL MANAGEMENT
       // ---------------------------------------------------------------------
-      function getFilteredBankrollRecords() {
+      function getBaseFilteredBankrollRecords() {
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 
@@ -1556,26 +1650,102 @@
         return list;
       }
 
+      function applyHistoryFilter(records) {
+        const hf = brFilter.historyFilter || 'all';
+        if (hf === 'all') return records;
+        if (hf === 'notes') {
+          return records.filter((r) => Boolean((r.notes || '').trim()));
+        }
+        if (hf === 'pokerRating' || hf === 'mentalRating') {
+          const field = hf === 'pokerRating' ? 'pokerRating' : 'mentalRating';
+          return records.filter((r) => {
+            const val = r[field];
+            if (typeof val !== 'number' || isNaN(val)) return false;
+            if (brFilter.ratingTier === 'high') return val >= 8;
+            if (brFilter.ratingTier === 'mid') return val >= 5 && val < 8;
+            if (brFilter.ratingTier === 'low') return val < 5;
+            return true;
+          });
+        }
+        return records.filter((r) => r.type === 'tournament' && r.lastHand === hf);
+      }
+
+      function sortBankrollRecords(records) {
+        const list = records.slice();
+        const sortBy = brFilter.sortBy || 'date_desc';
+
+        const byDateDesc = (a, b) => {
+          if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
+          return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+        };
+
+        if (sortBy === 'earnings_desc') {
+          return list.sort((a, b) => {
+            const diff = (Number(b.prizeGbp) || 0) - (Number(a.prizeGbp) || 0);
+            if (diff !== 0) return diff;
+            const netA = (Number(a.prizeGbp) || 0) - (Number(a.buyInGbp) || 0) - (Number(a.expensesGbp) || 0);
+            const netB = (Number(b.prizeGbp) || 0) - (Number(b.buyInGbp) || 0) - (Number(b.expensesGbp) || 0);
+            if (netB !== netA) return netB - netA;
+            return byDateDesc(a, b);
+          });
+        }
+
+        if (sortBy === 'profit_desc') {
+          return list.sort((a, b) => {
+            const netA = (Number(a.prizeGbp) || 0) - (Number(a.buyInGbp) || 0) - (Number(a.expensesGbp) || 0);
+            const netB = (Number(b.prizeGbp) || 0) - (Number(b.buyInGbp) || 0) - (Number(b.expensesGbp) || 0);
+            if (netB !== netA) return netB - netA;
+            return byDateDesc(a, b);
+          });
+        }
+
+        if (sortBy === 'buyin_desc') {
+          return list.sort((a, b) => {
+            const diff = (Number(b.buyInGbp) || 0) - (Number(a.buyInGbp) || 0);
+            if (diff !== 0) return diff;
+            return byDateDesc(a, b);
+          });
+        }
+
+        if (sortBy === 'rank_asc') {
+          return list.sort((a, b) => {
+            const hasA = typeof a.rankPct === 'number' && !isNaN(a.rankPct) && a.rankPct > 0;
+            const hasB = typeof b.rankPct === 'number' && !isNaN(b.rankPct) && b.rankPct > 0;
+            if (hasA && hasB) {
+              if (a.rankPct !== b.rankPct) return a.rankPct - b.rankPct;
+              return byDateDesc(a, b);
+            }
+            if (hasA && !hasB) return -1;
+            if (!hasA && hasB) return 1;
+            return byDateDesc(a, b);
+          });
+        }
+
+        return list.sort(byDateDesc);
+      }
+
       function renderBankrollFiltersUI() {
-        document.querySelectorAll('.br-type-btn').forEach((btn) => {
-          const active = btn.dataset.brType === brFilter.type;
-          btn.className = active
-            ? 'br-type-btn py-2 rounded-lg text-xs font-extrabold transition-colors bg-poker-elevated text-white'
-            : 'br-type-btn py-2 rounded-lg text-xs font-bold transition-colors text-slate-400 hover:text-white';
-        });
+        if ($('br-type-select')) {
+          $('br-type-select').value = brFilter.type || 'all';
+        }
+        if ($('br-format-select')) {
+          $('br-format-select').value = brFilter.format || 'all';
+        }
+        if ($('br-range-select')) {
+          $('br-range-select').value = brFilter.range || 'all';
+        }
+        if ($('br-hfilter-select')) {
+          $('br-hfilter-select').value = brFilter.historyFilter || 'all';
+        }
+        if ($('br-sort-select')) {
+          $('br-sort-select').value = brFilter.sortBy || 'date_desc';
+        }
 
-        document.querySelectorAll('.br-format-btn').forEach((btn) => {
-          const active = btn.dataset.brFormat === brFilter.format;
+        document.querySelectorAll('.br-rtier-btn').forEach((btn) => {
+          const active = btn.dataset.rtier === (brFilter.ratingTier || 'all');
           btn.className = active
-            ? 'br-format-btn py-1.5 rounded-lg text-[11px] font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-            : 'br-format-btn py-1.5 rounded-lg text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400';
-        });
-
-        document.querySelectorAll('.br-range-btn').forEach((btn) => {
-          const active = btn.dataset.brRange === brFilter.range;
-          btn.className = active
-            ? 'br-range-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] whitespace-nowrap font-extrabold border bg-sky-500/15 border-sky-500/40 text-sky-300'
-            : 'br-range-btn py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] whitespace-nowrap font-bold border bg-poker-card border-poker-border text-slate-400';
+            ? 'br-rtier-btn py-1 rounded-lg text-[10px] font-extrabold border bg-violet-500/20 border-violet-400/50 text-violet-300'
+            : 'br-rtier-btn py-1 rounded-lg text-[10px] font-bold border bg-poker-card border-poker-border text-slate-400';
         });
 
         $('br-custom-range-box').classList.toggle('hidden', brFilter.range !== 'custom');
@@ -1596,7 +1766,14 @@
 
       function renderBankrollScreen() {
         renderBankrollFiltersUI();
-        const filtered = getFilteredBankrollRecords();
+        const baseFiltered = getBaseFilteredBankrollRecords();
+        const filtered = applyHistoryFilter(baseFiltered);
+
+        // Count base tournaments for Finished With percentage denominator
+        let baseTournCount = 0;
+        baseFiltered.forEach((r) => {
+          if (r.type === 'tournament') baseTournCount++;
+        });
 
         let totalBuyIn = 0;
         let totalPrize = 0;
@@ -1609,7 +1786,8 @@
         let tournProfit = 0;
         let tournItmCount = 0;
 
-        const lastHandCounts = { Cooler: 0, Flip: 0, 'Blinded Down': 0, Mistake: 0 };
+        let rankPctSum = 0;
+        let rankedCount = 0;
 
         filtered.forEach((r) => {
           const b = Number(r.buyInGbp) || 0;
@@ -1628,9 +1806,11 @@
             tournExpenses += e;
             tournProfit += net;
             if (p > 0) tournItmCount++;
-            if (r.lastHand && Object.prototype.hasOwnProperty.call(lastHandCounts, r.lastHand)) {
-              lastHandCounts[r.lastHand]++;
-            }
+          }
+
+          if (typeof r.rankPct === 'number' && !isNaN(r.rankPct) && r.rankPct > 0) {
+            rankPctSum += r.rankPct;
+            rankedCount++;
           }
         });
 
@@ -1661,27 +1841,62 @@
         $('br-stat-earnings').textContent = fmtMoney(totalPrize);
         const avgBuyIn = filtered.length > 0 ? totalBuyIn / filtered.length : 0;
         $('br-stat-avg-buyin').textContent = fmtMoney(avgBuyIn);
-        $('br-stat-expenses').textContent = fmtMoney(totalExpenses);
 
-        // Elimination Breakdown (without Avg % Rank)
-        const hasTournaments = tournCount > 0;
-        const tournBox = $('br-tourn-stats-box');
-        if (hasTournaments && brFilter.type !== 'cash') {
-          tournBox.classList.remove('hidden');
-          $('br-stat-lasthand').innerHTML = Object.entries(lastHandCounts).map(([label, count]) => `
-            <div class="py-1.5 px-1 rounded-lg bg-poker-surface border border-poker-border">
-              <div class="text-[9px] font-bold text-slate-400 truncate">${label}</div>
-              <div class="text-xs font-black text-white mt-0.5">${count}</div>
-            </div>`).join('');
+        // Avg % Rank Card (in 6-card grid, only includes entries with rank data)
+        const avgRankEl = $('br-stat-avg-rank');
+        if (rankedCount > 0) {
+          avgRankEl.textContent = `${(rankPctSum / rankedCount).toFixed(1)}%`;
+          avgRankEl.className = 'text-sm font-black text-sky-400 mt-0.5';
         } else {
-          tournBox.classList.add('hidden');
+          avgRankEl.textContent = '-';
+          avgRankEl.className = 'text-sm font-black text-slate-400 mt-0.5';
+        }
+
+        // Active History Filter Stats Banner (Count / Total & % or Avg Rating)
+        const summaryBox = $('br-hfilter-summary');
+        const tierRow = $('br-rating-tier-row');
+        const hf = brFilter.historyFilter || 'all';
+        if (hf === 'all') {
+          summaryBox.classList.add('hidden');
+          tierRow.classList.add('hidden');
+        } else {
+          summaryBox.classList.remove('hidden');
+          if (hf === 'notes') {
+            tierRow.classList.add('hidden');
+            const total = baseFiltered.length;
+            const pct = total > 0 ? ((filtered.length / total) * 100).toFixed(1) : '0.0';
+            $('br-hfilter-summary-title').textContent = 'Filtered: With Notes';
+            $('br-hfilter-summary-ratio').textContent = `${filtered.length} out of ${total} games`;
+            $('br-hfilter-summary-pct').textContent = `${pct}%`;
+          } else if (hf === 'pokerRating' || hf === 'mentalRating') {
+            tierRow.classList.remove('hidden');
+            const field = hf === 'pokerRating' ? 'pokerRating' : 'mentalRating';
+            const label = hf === 'pokerRating' ? 'Poker Play Rating' : 'Mental Game Rating';
+            const ratedTotal = baseFiltered.filter((r) => typeof r[field] === 'number' && !isNaN(r[field])).length;
+            const sum = filtered.reduce((acc, r) => acc + Number(r[field] || 0), 0);
+            const avg = filtered.length > 0 ? (sum / filtered.length).toFixed(1) : null;
+            const pctOfRated = ratedTotal > 0 ? ((filtered.length / ratedTotal) * 100).toFixed(1) : '0.0';
+            $('br-hfilter-summary-title').textContent = label;
+            $('br-hfilter-summary-ratio').textContent = brFilter.ratingTier === 'all'
+              ? `${filtered.length} rated out of ${baseFiltered.length} games`
+              : `${filtered.length} out of ${ratedTotal} rated (${pctOfRated}%)`;
+            $('br-hfilter-summary-pct').textContent = avg !== null ? `${avg} / 10` : '-';
+          } else {
+            tierRow.classList.add('hidden');
+            const total = baseTournCount;
+            const pct = total > 0 ? ((filtered.length / total) * 100).toFixed(1) : '0.0';
+            $('br-hfilter-summary-title').textContent = `Finished With: ${hf}`;
+            $('br-hfilter-summary-ratio').textContent = `${filtered.length} out of ${total} tournaments`;
+            $('br-hfilter-summary-pct').textContent = `${pct}%`;
+          }
         }
 
         // History List
-        $('br-records-count').textContent = `${filtered.length}`;
+        const sorted = sortBankrollRecords(filtered);
+        $('br-records-count').textContent = `${sorted.length}`;
         const listEl = $('br-records-list');
 
-        if (filtered.length === 0) {
+        if (sorted.length === 0) {
           listEl.innerHTML = `
             <div class="py-10 text-center rounded-2xl bg-poker-surface/60 border border-dashed border-poker-border text-xs font-semibold text-slate-500">
               No bankroll entries found
@@ -1690,7 +1905,7 @@
           return;
         }
 
-        const slice = filtered.slice(0, brFilter.visibleLimit);
+        const slice = sorted.slice(0, brFilter.visibleLimit);
         listEl.innerHTML = slice.map((r) => {
           const buyIn = Number(r.buyInGbp) || 0;
           const prize = Number(r.prizeGbp) || 0;
@@ -1739,6 +1954,21 @@
 
           // Line 3: Buy-In (and Expenses if > 0)
           const buyInLine = `Buy-In: ${fmtMoney(buyIn)}${expenses > 0 ? ` &bull; Expenses: ${fmtMoney(expenses)}` : ''}`;
+          const ratingParts = [];
+          if (typeof r.pokerRating === 'number' && !isNaN(r.pokerRating)) ratingParts.push(`Play: ${r.pokerRating}/10`);
+          if (typeof r.mentalRating === 'number' && !isNaN(r.mentalRating)) ratingParts.push(`Mental: ${r.mentalRating}/10`);
+          const ratingLineHtml = ratingParts.length > 0
+            ? `<div class="text-[11px] font-semibold text-violet-300 mt-1">${ratingParts.join(' &bull; ')}</div>`
+            : '';
+          const hasNote = Boolean((r.notes || '').trim());
+          const noteIconBtn = hasNote
+            ? `<button type="button" data-view-note="${escapeHtml(r.id)}" class="btn-view-note inline-flex items-center justify-center p-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 active:scale-95 transition" title="View note" aria-label="View note">
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 4h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h7M8 12h7M8 16h4M4 8h2M4 12h2M4 16h2" />
+                 </svg>
+               </button>`
+            : `<span></span>`;
 
           return `
             <div class="p-3.5 rounded-2xl bg-poker-card border border-poker-border">
@@ -1750,19 +1980,34 @@
                   </div>
                   ${line2Html}
                   <div class="text-[11px] font-bold text-slate-300 mt-1">${buyInLine}</div>
+                  ${ratingLineHtml}
                 </div>
                 <div class="text-right shrink-0 pt-0.5">
                   <div class="text-sm font-black ${netColor}">${fmtMoney(net, '£', true)}</div>
                 </div>
               </div>
-              <div class="flex items-center justify-end gap-2 mt-2.5 pt-2 border-t border-poker-border/60">
-                <button type="button" data-edit-br="${escapeHtml(r.id)}" class="btn-edit-br text-[11px] font-bold text-sky-400 hover:text-sky-300 px-2 py-1">Edit</button>
-                <button type="button" data-del-br="${escapeHtml(r.id)}" class="btn-del-br text-[11px] font-bold text-rose-400 hover:text-rose-300 px-2 py-1">Delete</button>
+              <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-poker-border/60">
+                ${noteIconBtn}
+                <div class="flex items-center gap-2">
+                  <button type="button" data-edit-br="${escapeHtml(r.id)}" class="btn-edit-br text-[11px] font-bold text-sky-400 hover:text-sky-300 px-2 py-1">Edit</button>
+                  <button type="button" data-del-br="${escapeHtml(r.id)}" class="btn-del-br text-[11px] font-bold text-rose-400 hover:text-rose-300 px-2 py-1">Delete</button>
+                </div>
               </div>
             </div>`;
         }).join('');
 
-        $('btn-br-load-more').classList.toggle('hidden', filtered.length <= brFilter.visibleLimit);
+        $('btn-br-load-more').classList.toggle('hidden', sorted.length <= brFilter.visibleLimit);
+
+        listEl.querySelectorAll('.btn-view-note').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rec = bankrollRecords.find((x) => x.id === btn.dataset.viewNote);
+            if (!rec) return;
+            const subParts = [fmtDateDMY(rec.date), rec.location, rec.tournament].filter(Boolean);
+            $('br-note-subtitle').textContent = subParts.join(' • ');
+            $('br-note-content').textContent = (rec.notes || '').trim();
+            $('modal-br-note').classList.remove('hidden');
+          });
+        });
 
         listEl.querySelectorAll('.btn-edit-br').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1808,6 +2053,9 @@
           $('br-input-place').value = editRec.finishedPlace ?? '';
           $('br-input-entries').value = editRec.totalEntries ?? '';
           $('br-input-expenses').value = editRec.expensesOrig ?? editRec.expensesGbp ?? '';
+          $('br-input-poker-rating').value = editRec.pokerRating ?? '';
+          $('br-input-mental-rating').value = editRec.mentalRating ?? '';
+          $('br-input-notes').value = editRec.notes || '';
         } else {
           brFormState = {
             editId: null,
@@ -1849,10 +2097,18 @@
         });
 
         document.querySelectorAll('.br-lasthand-btn').forEach((btn) => {
-          const active = btn.dataset.formLasthand === brFormState.lastHand;
+          const val = btn.dataset.formLasthand;
+          const active = val === brFormState.lastHand;
+          const isBottomRow = val === 'Final Table' || val === 'Won';
+          const sizeCls = isBottomRow
+            ? 'h-9 px-2 text-xs'
+            : (val === 'Blinded Down' ? 'h-9 px-1 text-[10px] leading-tight' : 'h-9 px-1 text-[11px] leading-tight');
+          let activeCls = 'bg-amber-500/20 border-amber-400 text-amber-300';
+          if (val === 'Won') activeCls = 'bg-emerald-500/20 border-emerald-400 text-emerald-300';
+          else if (val === 'Final Table') activeCls = 'bg-sky-500/20 border-sky-400 text-sky-300';
           btn.className = active
-            ? 'br-lasthand-btn py-2 rounded-lg text-xs font-black bg-amber-500/20 border border-amber-400 text-amber-300'
-            : 'br-lasthand-btn py-2 rounded-lg text-xs font-bold bg-poker-surface border border-poker-border text-slate-300';
+            ? `br-lasthand-btn ${sizeCls} rounded-lg font-black border ${activeCls} flex items-center justify-center text-center`
+            : `br-lasthand-btn ${sizeCls} rounded-lg font-bold bg-poker-surface border border-poker-border text-slate-300 flex items-center justify-center text-center`;
         });
 
         const isTourn = brFormState.type === 'tournament';
@@ -2157,25 +2413,40 @@
         });
         $('btn-br-add').addEventListener('click', () => openBrFormModal(null));
 
-        document.querySelectorAll('.br-type-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            brFilter.type = btn.dataset.brType;
-            brFilter.visibleLimit = 30;
-            renderBankrollScreen();
-          });
+        $('br-type-select').addEventListener('change', () => {
+          brFilter.type = $('br-type-select').value;
+          brFilter.visibleLimit = 30;
+          renderBankrollScreen();
         });
 
-        document.querySelectorAll('.br-format-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            brFilter.format = btn.dataset.brFormat;
-            brFilter.visibleLimit = 30;
-            renderBankrollScreen();
-          });
+        $('br-format-select').addEventListener('change', () => {
+          brFilter.format = $('br-format-select').value;
+          brFilter.visibleLimit = 30;
+          renderBankrollScreen();
         });
 
-        document.querySelectorAll('.br-range-btn').forEach((btn) => {
+        $('br-range-select').addEventListener('change', () => {
+          brFilter.range = $('br-range-select').value;
+          brFilter.visibleLimit = 30;
+          renderBankrollScreen();
+        });
+
+        $('br-hfilter-select').addEventListener('change', () => {
+          brFilter.historyFilter = $('br-hfilter-select').value;
+          brFilter.ratingTier = 'all';
+          brFilter.visibleLimit = 30;
+          renderBankrollScreen();
+        });
+
+        $('br-sort-select').addEventListener('change', () => {
+          brFilter.sortBy = $('br-sort-select').value;
+          brFilter.visibleLimit = 30;
+          renderBankrollScreen();
+        });
+
+        document.querySelectorAll('.br-rtier-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            brFilter.range = btn.dataset.brRange;
+            brFilter.ratingTier = btn.dataset.rtier;
             brFilter.visibleLimit = 30;
             renderBankrollScreen();
           });
@@ -2214,6 +2485,10 @@
 
         // Bankroll Entry Form Modal
         $('btn-close-br-form').addEventListener('click', () => $('modal-br-form').classList.add('hidden'));
+        $('btn-close-br-note').addEventListener('click', () => $('modal-br-note').classList.add('hidden'));
+        $('modal-br-note').addEventListener('click', (e) => {
+          if (e.target === $('modal-br-note')) $('modal-br-note').classList.add('hidden');
+        });
 
         document.querySelectorAll('.br-form-type-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -2256,6 +2531,11 @@
           const expensesOrig = parseFloat($('br-input-expenses').value) || 0;
           const finishedPlace = parseInt($('br-input-place').value, 10) || null;
           const totalEntries = parseInt($('br-input-entries').value, 10) || null;
+          const rawPokerRating = parseFloat($('br-input-poker-rating').value);
+          const rawMentalRating = parseFloat($('br-input-mental-rating').value);
+          const pokerRating = !isNaN(rawPokerRating) ? Math.min(10, Math.max(0, rawPokerRating)) : null;
+          const mentalRating = !isNaN(rawMentalRating) ? Math.min(10, Math.max(0, rawMentalRating)) : null;
+          const notes = $('br-input-notes').value.trim();
 
           const rate = brFormState.currency === 'USD' ? usdToGbpRate : 1;
           const buyInGbp = Number((buyInOrig * rate).toFixed(2));
@@ -2292,6 +2572,9 @@
                 totalEntries: brFormState.type === 'tournament' ? totalEntries : null,
                 rankPct,
                 lastHand: brFormState.type === 'tournament' ? brFormState.lastHand : '',
+                pokerRating,
+                mentalRating,
+                notes,
                 updatedAt: now
               });
             }
@@ -2319,6 +2602,9 @@
               totalEntries: brFormState.type === 'tournament' ? totalEntries : null,
               rankPct,
               lastHand: brFormState.type === 'tournament' ? brFormState.lastHand : '',
+              pokerRating,
+              mentalRating,
+              notes,
               createdAt: now,
               updatedAt: now,
               deleted: false
