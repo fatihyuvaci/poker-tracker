@@ -108,12 +108,84 @@
       </button>
     </div>
 
-    <!-- Saved Sessions List -->
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Sessions</h2>
-      <span id="sessions-count" class="text-[11px] font-bold text-slate-500">0</span>
+    <!-- Stats Button & Collapsible Panel -->
+    <div class="mb-3">
+      <button id="btn-toggle-home-stats" type="button" class="w-full px-4 py-3.5 rounded-2xl bg-poker-card border border-poker-border hover:bg-poker-elevated active:scale-[0.99] transition flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-center text-sky-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 16v-4m4 4V8m4 8v-6m4 6v-3" />
+            </svg>
+          </div>
+          <span class="text-sm font-extrabold text-white tracking-tight">Stats</span>
+        </div>
+        <svg id="chevron-home-stats" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="home-stats-panel" class="hidden mt-2.5 p-3.5 rounded-2xl bg-poker-surface border border-poker-border space-y-3">
+        <!-- Filter: All | Cash Game | Tournament (Default: All) -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-poker-card border border-poker-border">
+          <button type="button" data-home-stats-filter="all" class="home-stats-filter-btn py-1.5 rounded-lg text-xs font-extrabold bg-poker-elevated text-white transition">All</button>
+          <button type="button" data-home-stats-filter="cash" class="home-stats-filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 transition">Cash Game</button>
+          <button type="button" data-home-stats-filter="tournament" class="home-stats-filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 transition">Tournament</button>
+        </div>
+
+        <!-- Cash Game Only: Profit/Loss per 100 BB -->
+        <div id="home-stats-cash-bb-card" class="hidden p-3 rounded-xl bg-poker-card border border-poker-border text-center">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Cash Game Profit / 100 BB</div>
+          <div id="home-stats-cash-bb100" class="text-2xl font-black text-white mt-1">-</div>
+          <div id="home-stats-cash-bb-sub" class="text-[11px] font-semibold text-slate-400 mt-1"></div>
+        </div>
+
+        <!-- Aggregate Hand Stats: Hands, VPIP %, PFR %, 3-Bet % -->
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="py-2.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+            <div class="text-[9px] font-bold uppercase text-slate-400">Hands</div>
+            <div id="home-stat-hands" class="text-sm font-black text-white mt-0.5">0</div>
+          </div>
+          <div class="py-2.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+            <div class="text-[9px] font-bold uppercase text-slate-400">VPIP</div>
+            <div id="home-stat-vpip" class="text-sm font-black text-emerald-400 mt-0.5">0.0%</div>
+          </div>
+          <div class="py-2.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+            <div class="text-[9px] font-bold uppercase text-slate-400">PFR</div>
+            <div id="home-stat-pfr" class="text-sm font-black text-sky-400 mt-0.5">0.0%</div>
+          </div>
+          <div class="py-2.5 px-1 rounded-xl bg-poker-card border border-poker-border">
+            <div class="text-[9px] font-bold uppercase text-slate-400">3-Bet</div>
+            <div id="home-stat-3bet" class="text-sm font-black text-violet-300 mt-0.5">0.0%</div>
+          </div>
+        </div>
+
+        <div id="home-stats-meta" class="text-[11px] font-semibold text-slate-400 text-center">0 sessions</div>
+      </div>
     </div>
-    <div id="sessions-list" class="space-y-2.5 flex-1"></div>
+
+    <!-- Sessions Button & Collapsible List -->
+    <div class="flex-1 flex flex-col">
+      <button id="btn-toggle-home-sessions" type="button" class="w-full px-4 py-3.5 rounded-2xl bg-poker-card border border-poker-border hover:bg-poker-elevated active:scale-[0.99] transition flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-center text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </div>
+          <span class="text-sm font-extrabold text-white tracking-tight">Sessions</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="sessions-count" class="px-2 py-0.5 rounded-lg bg-poker-surface border border-poker-border text-[11px] font-extrabold text-slate-300">0</span>
+          <svg id="chevron-home-sessions" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </button>
+
+      <div id="home-sessions-panel" class="hidden mt-2.5">
+        <div id="sessions-list" class="space-y-2.5"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -289,18 +361,25 @@
 
     <!-- WIN / LOSE Buttons -->
     <div class="grid grid-cols-2 gap-3 mb-5">
-      <button id="btn-log-win" type="button" class="py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base tracking-wide active:scale-[0.98] transition shadow-lg shadow-emerald-500/20">
+      <button id="btn-log-win" type="button" class="py-3.5 rounded-2xl bg-poker-card border border-poker-border hover:bg-poker-elevated text-white font-black text-base tracking-wide active:scale-[0.98] transition">
         WIN
       </button>
-      <button id="btn-log-lose" type="button" class="py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-black text-base tracking-wide active:scale-[0.98] transition shadow-lg shadow-rose-500/20">
+      <button id="btn-log-lose" type="button" class="py-3.5 rounded-2xl bg-poker-card border border-poker-border hover:bg-poker-elevated text-white font-black text-base tracking-wide active:scale-[0.98] transition">
         LOSE
       </button>
     </div>
 
     <!-- Stack Flow -->
-    <div class="flex items-center justify-between mb-2.5">
+    <div class="flex items-center justify-between mb-2">
       <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Stack Flow</h3>
       <span id="flow-count" class="text-[11px] font-bold text-slate-500"></span>
+    </div>
+    <!-- Stack Flow Filter Toggles -->
+    <div id="stack-flow-filters" class="flex flex-wrap gap-1.5 mb-2.5">
+      <button type="button" data-flow-filter="all" class="flow-filter-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold border bg-poker-elevated border-slate-400/50 text-white transition whitespace-nowrap">All</button>
+      <button type="button" data-flow-filter="stack_update" class="flow-filter-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400 transition whitespace-nowrap">Stack Update</button>
+      <button type="button" id="btn-flow-filter-topup" data-flow-filter="topup" class="flow-filter-btn hidden flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400 transition whitespace-nowrap">Top Up</button>
+      <button type="button" data-flow-filter="hand" class="flow-filter-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400 transition whitespace-nowrap">Win / Lose</button>
     </div>
     <div id="stack-flow-list" class="space-y-2"></div>
 
@@ -1027,6 +1106,10 @@
       let activeSessionId = null;
       let setupGameType = 'tournament';
       let setupOptions = { format: 'Online', currency: 'GBP' };
+      let homeStatsOpen = false;
+      let homeSessionsOpen = false;
+      let homeStatsFilter = 'all'; // all | cash | tournament
+      let stackFlowFilter = 'all'; // all | stack_update | topup | hand
       let handFlowState = { outcome: 'win', cards: '', position: '' };
       let blindsModalMode = 'next'; // next | edit
       let valueEditTarget = 'stack'; // stack | avg
@@ -1042,9 +1125,26 @@
       const $ = (id) => document.getElementById(id);
 
       // ---------------------------------------------------------------------
-      // UTILITIES & SCHEMA NORMALIZATION (IDEMPOTENT & LEGACY COMPATIBLE)
+      // CORE UTILITIES & FORMATTING
       // ---------------------------------------------------------------------
-      let toastTimer = null;
+      function generateId(prefix = 'id') {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function fmtDateDMY(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return '';
+        const parts = isoStr.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return isoStr;
+      }
 
       function escapeHtml(str) {
         return String(str ?? '')
@@ -1055,6 +1155,79 @@
           .replace(/'/g, '&#39;');
       }
 
+      function firstNum(...vals) {
+        for (const v of vals) {
+          if (v !== null && v !== undefined && v !== '') {
+            const n = Number(v);
+            if (Number.isFinite(n)) return n;
+          }
+        }
+        return null;
+      }
+
+      function normalizeLocation(raw) {
+        const s = String(raw ?? '').trim();
+        if (!s) return '';
+        const low = s.toLowerCase();
+        if (low === 'gg') return 'GG Poker';
+        if (low === 'ps') return 'Pokerstars';
+        if (low === 'gv') return 'Grosvenor';
+        return s;
+      }
+
+      function fmtChips(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return '0';
+        const rounded = Math.round(n * 100) / 100;
+        if (Number.isInteger(rounded)) return rounded.toLocaleString('en-GB');
+        return rounded.toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+      }
+
+      function fmtBB(stack, bb) {
+        const s = Number(stack) || 0;
+        const b = Number(bb) || 1;
+        return (s / b).toFixed(1);
+      }
+
+      function fmtStake(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return '0';
+        if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+        if (Math.abs(n * 100 - Math.round(n * 100)) < 1e-4) return n.toFixed(2);
+        return Number(n.toFixed(3)).toString();
+      }
+
+      function fmtMoney(val, symbol = '£', showPlus = false) {
+        const n = Number(val) || 0;
+        const abs = Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (n < 0) return `-${symbol}${abs}`;
+        if (n > 0 && showPlus) return `+${symbol}${abs}`;
+        return `${symbol}${abs}`;
+      }
+
+      function formatHandNotation(raw) {
+        const clean = String(raw || '').trim().replace(/\s+/g, '');
+        if (!clean) return '';
+        const m = clean.match(/^([2-9tjqka]|10)([2-9tjqka]|10)([so])?$/i);
+        if (!m) return clean.toUpperCase();
+        const normRank = (r) => (r === '10' ? 'T' : r.toUpperCase());
+        const r1 = normRank(m[1]);
+        const r2 = normRank(m[2]);
+        const suit = m[3] ? m[3].toLowerCase() : '';
+        return `${r1}${r2}${suit}`;
+      }
+
+      function cashBBToGbp(session, bbAmount) {
+        const bbVal = Number(session && session.bbValueGbp) || 0;
+        return Number(((Number(bbAmount) || 0) * bbVal).toFixed(2));
+      }
+
+      function getCashStakesString(session) {
+        const sym = session && session.currency === 'USD' ? '$' : '£';
+        return `${sym}${fmtStake(session ? session.sb : 0)} / ${sym}${fmtStake(session ? session.bb : 0)}`;
+      }
+
+      let toastTimer = null;
       function showToast(msg) {
         const el = $('toast');
         if (!el) return;
@@ -1069,85 +1242,181 @@
           const el = $(id);
           if (el) el.classList.toggle('hidden', id !== screenId);
         });
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.scrollTo(0, 0);
       }
 
-      function fmtChips(n) {
-        const num = Number(n);
-        if (isNaN(num)) return '0';
-        if (Number.isInteger(num)) return num.toLocaleString('en-GB');
-        return num.toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      function openConfirm(title, desc, cb) {
+        $('confirm-title').textContent = title;
+        $('confirm-desc').textContent = desc;
+        confirmCallback = cb;
+        $('modal-confirm').classList.remove('hidden');
       }
 
-      function fmtBB(stack, bb) {
-        const b = Number(bb);
-        if (!b || b <= 0) return '0.0';
-        return ((Number(stack) || 0) / b).toFixed(1);
+      function closeConfirm() {
+        confirmCallback = null;
+        $('modal-confirm').classList.add('hidden');
       }
 
-      function fmtMoney(val, sym = '£', signed = false) {
-        const num = Number(val) || 0;
-        const absStr = Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (num < 0) return `-${sym}${absStr}`;
-        if (signed && num > 0) return `+${sym}${absStr}`;
-        return `${sym}${absStr}`;
+      function refreshActiveView() {
+        if (!$('screen-bankroll').classList.contains('hidden')) {
+          renderBankrollScreen();
+        } else if (!$('screen-game').classList.contains('hidden')) {
+          renderGameDashboard();
+        } else {
+          renderHomeSessions();
+        }
       }
 
-      function formatHandNotation(raw) {
-        const clean = String(raw || '').trim().replace(/\s+/g, '');
-        if (!clean) return '';
-        return clean
-          .replace(/10/g, 'T')
-          .replace(/[akqjt]/gi, (ch) => ch.toUpperCase())
-          .replace(/([AKQJT2-9]{2})([SO])$/i, (_, r, s) => r + s.toLowerCase());
+      // ---------------------------------------------------------------------
+      // NORMALIZATION, STORAGE & BANKROLL LINKING
+      // ---------------------------------------------------------------------
+      function normalizeSession(raw) {
+        if (!raw || typeof raw !== 'object' || !raw.id) return null;
+        const type = raw.type === 'cash' ? 'cash' : 'tournament';
+        const hud = raw.hudStats || {};
+        return {
+          ...raw,
+          id: String(raw.id),
+          type,
+          format: raw.format || 'Online',
+          date: raw.date || todayISO(),
+          venue: normalizeLocation(raw.venue),
+          currency: raw.currency === 'USD' ? 'USD' : 'GBP',
+          history: Array.isArray(raw.history) ? raw.history : [],
+          hudStats: {
+            fold: Math.max(0, Number(hud.fold) || 0),
+            call: Math.max(0, Number(hud.call) || 0),
+            raise: Math.max(0, Number(hud.raise) || 0),
+            threeBet: Math.max(0, Number(hud.threeBet) || 0)
+          },
+          createdAt: Number(raw.createdAt) || Date.now(),
+          updatedAt: Number(raw.updatedAt || raw.createdAt) || Date.now(),
+          deleted: Boolean(raw.deleted)
+        };
+      }
+
+      function normalizeBankrollRecord(raw) {
+        if (!raw || typeof raw !== 'object' || !raw.id) return null;
+        const type = raw.type === 'cash' ? 'cash' : 'tournament';
+        const format = raw.format || (raw.mode === 'Online' || raw.mode === 'In-Person' ? raw.mode : 'In-Person');
+        const currency = raw.currency === 'USD' ? 'USD' : 'GBP';
+        const fxRate = firstNum(raw.fxRate) || (currency === 'USD' ? usdToGbpRate : 1);
+
+        let buyInGbp = 0;
+        let prizeGbp = 0;
+        let expensesGbp = 0;
+
+        if (raw._schemaV2) {
+          buyInGbp = firstNum(raw.buyInGbp, raw.buyInGBP, raw.buyIn) || 0;
+          prizeGbp = firstNum(raw.prizeGbp, raw.earningsGbp, raw.prizeGBP) || 0;
+          expensesGbp = firstNum(raw.expensesGbp, raw.expensesGBP, raw.expenses) || 0;
+        } else {
+          // Legacy records: read original uppercase GBP fields directly so repeated loads never stack bounties
+          const legacyBuyIn = firstNum(raw.buyInGBP);
+          buyInGbp = legacyBuyIn !== null ? legacyBuyIn : (firstNum(raw.buyInGbp, raw.buyIn) || 0);
+
+          const hasLegacyPrizeFields =
+            firstNum(raw.prizeGBP) !== null ||
+            firstNum(raw.bountyGBP) !== null ||
+            firstNum(raw.cashOutGBP) !== null ||
+            firstNum(raw.earningsGBP) !== null;
+
+          if (hasLegacyPrizeFields) {
+            const pSum = (firstNum(raw.prizeGBP) || 0) + (firstNum(raw.bountyGBP) || 0) + (firstNum(raw.cashOutGBP) || 0);
+            const legEarn = firstNum(raw.earningsGBP);
+            prizeGbp = pSum > 0 ? pSum : (legEarn !== null ? legEarn : pSum);
+          } else {
+            prizeGbp = firstNum(raw.earningsGbp, raw.prizeGbp, raw.prize) || 0;
+          }
+
+          const legacyExp = firstNum(raw.expensesGBP);
+          expensesGbp = legacyExp !== null ? legacyExp : (firstNum(raw.expensesGbp, raw.expenses) || 0);
+        }
+
+        buyInGbp = Number(buyInGbp.toFixed(2));
+        prizeGbp = Number(prizeGbp.toFixed(2));
+        expensesGbp = Number(expensesGbp.toFixed(2));
+
+        const buyInOrig = firstNum(raw.buyInOrig) ?? Number((currency === 'USD' ? buyInGbp / fxRate : buyInGbp).toFixed(2));
+        const prizeOrig = firstNum(raw.prizeOrig) ?? Number((currency === 'USD' ? prizeGbp / fxRate : prizeGbp).toFixed(2));
+        const expensesOrig = firstNum(raw.expensesOrig) ?? Number((currency === 'USD' ? expensesGbp / fxRate : expensesGbp).toFixed(2));
+
+        const finishedPlace = type === 'tournament' ? firstNum(raw.finishedPlace, raw.rank) : null;
+        const totalEntries = type === 'tournament' ? firstNum(raw.totalEntries, raw.entry) : null;
+        let rankPct = firstNum(raw.rankPct);
+        if (type === 'tournament' && finishedPlace > 0 && totalEntries > 0 && finishedPlace <= totalEntries) {
+          rankPct = Number(((finishedPlace / totalEntries) * 100).toFixed(2));
+        } else if (type !== 'tournament') {
+          rankPct = null;
+        }
+
+        const pokerRating = firstNum(raw.pokerRating);
+        const mentalRating = firstNum(raw.mentalRating);
+        const outcome = (prizeGbp > 0 && prizeGbp > buyInGbp) ? 'WIN' : 'LOSE';
+
+        return {
+          ...raw,
+          id: String(raw.id),
+          type,
+          format,
+          date: raw.date || todayISO(),
+          location: normalizeLocation(raw.location || raw.venue || ''),
+          tournament: String(raw.tournament || raw.stakes || '').trim(),
+          currency,
+          fxRate,
+          buyInOrig,
+          prizeOrig,
+          expensesOrig,
+          buyInGbp,
+          prizeGbp,
+          earningsGbp: prizeGbp,
+          expensesGbp,
+          outcome,
+          finishedPlace,
+          totalEntries,
+          rankPct,
+          lastHand: type === 'tournament' ? String(raw.lastHand || '').trim() : '',
+          pokerRating: pokerRating !== null ? Math.min(10, Math.max(0, pokerRating)) : null,
+          mentalRating: mentalRating !== null ? Math.min(10, Math.max(0, mentalRating)) : null,
+          notes: String(raw.notes || ''),
+          createdAt: Number(raw.createdAt || raw.updatedAt) || Date.now(),
+          updatedAt: Number(raw.updatedAt || raw.createdAt) || Date.now(),
+          deleted: Boolean(raw.deleted)
+        };
       }
 
       function loadStorage() {
         try {
-          const fxRaw = localStorage.getItem(STORAGE_FX_KEY);
-          if (fxRaw) {
-            const fxParsed = JSON.parse(fxRaw);
-            if (fxParsed && fxParsed.rate > 0) usdToGbpRate = Number(fxParsed.rate);
-          }
-        } catch (_) {}
-
-        try {
-          const cfgRaw = localStorage.getItem(STORAGE_SYNC_CFG_KEY) || localStorage.getItem('pst_sync_cfg_v1');
-          if (cfgRaw) {
-            const parsed = JSON.parse(cfgRaw);
-            if (parsed && typeof parsed === 'object') {
-              syncConfig = {
-                url: parsed.url || '',
-                autoSync: parsed.autoSync !== false,
-                lastSyncedAt: Number(parsed.lastSyncedAt) || 0
-              };
-            }
-          }
-        } catch (_) {}
-
-        try {
-          const sessRaw = localStorage.getItem(STORAGE_SESSIONS_KEY) || localStorage.getItem('pst_sessions_v1');
-          if (sessRaw) {
-            const parsed = JSON.parse(sessRaw);
-            if (Array.isArray(parsed)) {
-              sessions = parsed.map(normalizeSession).filter(Boolean);
-            }
-          }
+          const rawSess = JSON.parse(localStorage.getItem(STORAGE_SESSIONS_KEY) || '[]');
+          sessions = Array.isArray(rawSess) ? rawSess.map(normalizeSession).filter(Boolean) : [];
         } catch (_) {
           sessions = [];
         }
 
         try {
-          const brRaw = localStorage.getItem(STORAGE_BANKROLL_KEY) || localStorage.getItem('pst_bankroll_v1');
-          if (brRaw) {
-            const parsed = JSON.parse(brRaw);
-            if (Array.isArray(parsed)) {
-              bankrollRecords = parsed.map(normalizeBankrollRecord).filter(Boolean);
-            }
-          }
+          const rawBr = JSON.parse(localStorage.getItem(STORAGE_BANKROLL_KEY) || '[]');
+          bankrollRecords = Array.isArray(rawBr) ? rawBr.map(normalizeBankrollRecord).filter(Boolean) : [];
         } catch (_) {
           bankrollRecords = [];
         }
+
+        try {
+          const rawCfg = JSON.parse(localStorage.getItem(STORAGE_SYNC_CFG_KEY) || '{}');
+          if (rawCfg && typeof rawCfg === 'object') {
+            syncConfig = {
+              url: String(rawCfg.url || ''),
+              autoSync: rawCfg.autoSync !== false,
+              lastSyncedAt: Number(rawCfg.lastSyncedAt) || 0
+            };
+          }
+        } catch (_) {}
+
+        try {
+          const cachedFx = JSON.parse(localStorage.getItem(STORAGE_FX_KEY) || 'null');
+          if (cachedFx && Number(cachedFx.rate) > 0) {
+            usdToGbpRate = Number(cachedFx.rate);
+          }
+        } catch (_) {}
       }
 
       function saveStorage(triggerSync = false) {
@@ -1158,292 +1427,67 @@
         } catch (err) {
           console.error('Storage save error:', err);
         }
-        if (triggerSync && syncConfig.url && syncConfig.autoSync !== false) {
+        if (triggerSync && syncConfig.url && syncConfig.autoSync) {
           scheduleAutoSync();
         }
       }
 
-      function generateId(prefix = 'id') {
-        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      }
-
-      function todayISO() {
-        const d = new Date();
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-
-      function fmtDateDMY(iso) {
-        if (!iso) return '';
-        const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
-        if (match) return `${match[3]}/${match[2]}/${match[1]}`;
-        return String(iso);
-      }
-
-      function firstNum(...vals) {
-        for (const v of vals) {
-          if (v !== undefined && v !== null && v !== '' && !isNaN(Number(v))) {
-            return Number(v);
-          }
-        }
-        return null;
-      }
-
-      function firstPosNum(...vals) {
-        for (const v of vals) {
-          if (v !== undefined && v !== null && v !== '' && !isNaN(Number(v)) && Number(v) > 0) {
-            return Number(v);
-          }
-        }
-        return null;
-      }
-
-      function normalizeLocation(raw) {
-        const trimmed = String(raw || '').trim();
-        if (!trimmed) return '';
-        const lower = trimmed.toLowerCase();
-        if (lower === 'gg') return 'GG Poker';
-        if (lower === 'ps') return 'Pokerstars';
-        if (lower === 'gv') return 'Grosvenor';
-        return trimmed;
-      }
-
-      function normalizeBankrollRecord(raw) {
-        if (!raw || typeof raw !== 'object') return null;
-        const r = { ...raw };
-
-        r.id = r.id || generateId('br');
-        const rawType = String(r.type || r.gameType || r.category || 'tournament').toLowerCase();
-        r.type = rawType.includes('cash') ? 'cash' : 'tournament';
-
-        const rawFmt = String(
-          r.format ?? r.mode ?? r.playMode ?? r.setting ?? r.venueType ??
-          (r.isOnline === true ? 'Online' : (r.isOnline === false ? 'In-Person' : ''))
-        ).toLowerCase();
-        if (rawFmt.includes('online')) r.format = 'Online';
-        else if (rawFmt.includes('person') || rawFmt.includes('live')) r.format = 'In-Person';
-        else r.format = r.format === 'Online' ? 'Online' : 'In-Person';
-
-        r.date = r.date || r.sessionDate || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : todayISO());
-        r.location = normalizeLocation(r.location ?? r.venue ?? r.site ?? r.casino ?? '');
-        r.tournament = r.tournament ?? r.name ?? r.event ?? r.eventName ?? r.stakes ?? r.game ?? '';
-        r.currency = String(r.currency || 'GBP').toUpperCase();
-
-        const rate = firstPosNum(r.fxRate, r.exchangeRate, r.rate) || (r.currency === 'USD' ? usdToGbpRate : 1);
-        r.fxRate = rate;
-
-        const hasLegacyUppercase =
-          r.buyInGBP !== undefined ||
-          r.prizeGBP !== undefined ||
-          r.bountyGBP !== undefined ||
-          r.cashOutGBP !== undefined ||
-          r.expensesGBP !== undefined;
-
-        let buyInGbp = 0;
-        let prizeGbp = 0;
-        let expensesGbp = 0;
-        let buyInOrig = 0;
-        let prizeOrig = 0;
-        let expensesOrig = 0;
-
-        if (r._schemaV2 === true) {
-          buyInGbp = firstNum(r.buyInGbp) ?? 0;
-          prizeGbp = firstNum(r.prizeGbp) ?? 0;
-          expensesGbp = firstNum(r.expensesGbp) ?? 0;
-          buyInOrig = firstNum(r.buyInOrig) ?? Number((buyInGbp / rate).toFixed(2));
-          prizeOrig = firstNum(r.prizeOrig) ?? Number((prizeGbp / rate).toFixed(2));
-          expensesOrig = firstNum(r.expensesOrig) ?? Number((expensesGbp / rate).toFixed(2));
-        } else if (hasLegacyUppercase) {
-          buyInGbp = Number(r.buyInGBP) || 0;
-          const legPrize = Number(r.prizeGBP) || 0;
-          const legBounty = Number(r.bountyGBP) || 0;
-          const legCashOut = Number(r.cashOutGBP) || 0;
-          prizeGbp = Number((legPrize + legBounty + legCashOut).toFixed(2));
-          expensesGbp = Number(r.expensesGBP) || 0;
-
-          buyInOrig = Number((buyInGbp / rate).toFixed(2));
-          prizeOrig = Number((prizeGbp / rate).toFixed(2));
-          expensesOrig = Number((expensesGbp / rate).toFixed(2));
-        } else {
-          buyInGbp = firstNum(r.buyInGbp, r.buyIn) ?? 0;
-          prizeGbp = firstNum(r.prizeGbp, r.earningsGbp, r.cashOutGbp, r.prize) ?? 0;
-          expensesGbp = firstNum(r.expensesGbp, r.expenses) ?? 0;
-          buyInOrig = firstNum(r.buyInOrig) ?? Number((buyInGbp / rate).toFixed(2));
-          prizeOrig = firstNum(r.prizeOrig) ?? Number((prizeGbp / rate).toFixed(2));
-          expensesOrig = firstNum(r.expensesOrig) ?? Number((expensesGbp / rate).toFixed(2));
-        }
-
-        r.buyInOrig = buyInOrig;
-        r.prizeOrig = prizeOrig;
-        r.expensesOrig = expensesOrig;
-        r.buyInGbp = Number((buyInGbp || 0).toFixed(2));
-        r.prizeGbp = Number((prizeGbp || 0).toFixed(2));
-        r.expensesGbp = Number((expensesGbp || 0).toFixed(2));
-
-        // Strict WIN/LOSE rule: earnings must exceed buy-in to count as WIN
-        r.outcome = (r.prizeGbp > 0 && r.prizeGbp > r.buyInGbp) ? 'WIN' : 'LOSE';
-
-        // Support legacy rank / entry fields as well as finishedPlace / totalEntries
-        r.finishedPlace = firstPosNum(r.finishedPlace, r.rank, r.place, r.finish, r.finishPlace);
-        r.totalEntries = firstPosNum(r.totalEntries, r.entry, r.totalEntry, r.entries, r.fieldSize);
-        if (r.finishedPlace > 0 && r.totalEntries > 0 && r.finishedPlace <= r.totalEntries) {
-          r.rankPct = Number(((r.finishedPlace / r.totalEntries) * 100).toFixed(2));
-        } else {
-          r.rankPct = firstNum(r.rankPct, r.percentRank, r.pctRank, r.rankPercent);
-        }
-
-        r.lastHand = r.lastHand || r.elimReason || r.eliminationReason || '';
-        const pr = firstNum(r.pokerRating);
-        const mr = firstNum(r.mentalRating);
-        r.pokerRating = pr !== null ? Math.min(10, Math.max(0, pr)) : null;
-        r.mentalRating = mr !== null ? Math.min(10, Math.max(0, mr)) : null;
-        r.notes = typeof r.notes === 'string' ? r.notes : '';
-        r.linkedSessionId = r.linkedSessionId || null;
-        r.createdAt = Number(r.createdAt || r.timestamp || Date.now());
-        r.updatedAt = Number(r.updatedAt || r.createdAt || Date.now());
-        r.deleted = Boolean(r.deleted);
-        return r;
-      }
-
-      function normalizeSession(raw) {
-        if (!raw || typeof raw !== 'object') return null;
-        const s = { ...raw };
-        s.id = s.id || generateId('sess');
-        s.type = String(s.type || 'tournament').toLowerCase().includes('cash') ? 'cash' : 'tournament';
-        s.venue = normalizeLocation(s.venue || '');
-        s.tournamentName = typeof s.tournamentName === 'string' ? s.tournamentName : '';
-        s.format = s.format === 'Online' || s.format === 'In-Person' ? s.format : 'Online';
-        s.currency = String(s.currency || 'GBP').toUpperCase();
-        s.fxRate = firstPosNum(s.fxRate) || (s.currency === 'USD' ? usdToGbpRate : 1);
-        s.date = s.date || (s.createdAt ? new Date(s.createdAt).toISOString().slice(0, 10) : todayISO());
-        s.buyIn = Number(s.buyIn) || 0;
-        s.buyInOrig = firstNum(s.buyInOrig, s.initialBuyInOrig, s.buyIn) ?? 0;
-        s.buyInGbp = firstNum(s.buyInGbp, s.initialBuyInGbp) ?? Number((s.buyInOrig * s.fxRate).toFixed(2));
-        s.startingStack = Number(s.startingStack) || 0;
-        s.currentStack = firstNum(s.currentStack) ?? s.startingStack;
-        s.avgStack = firstNum(s.avgStack, s.averageStack) ?? s.startingStack;
-        s.bb = Number(s.bb) || (s.type === 'cash' ? 0.1 : 100);
-        s.sb = firstNum(s.sb) ?? (s.type === 'cash' ? Number((s.bb / 2).toFixed(4)) : Math.round(s.bb / 2));
-        s.level = Number(s.level) || 1;
-        s.status = s.status || 'active';
-        s.bankrollId = s.bankrollId || null;
-
-        // Live HUD Stats for both Tournament & Cash Game (no ATS)
-        const hs = s.hudStats && typeof s.hudStats === 'object' ? s.hudStats : {};
-        s.hudStats = {
-          fold: Math.max(0, Number(hs.fold) || 0),
-          call: Math.max(0, Number(hs.call) || 0),
-          raise: Math.max(0, Number(hs.raise) || 0),
-          threeBet: Math.max(0, Number(hs.threeBet) || 0)
-        };
-
-        // Cash game GBP / BB conversion fields
-        if (s.type === 'cash') {
-          s.initialBuyInOrig = firstNum(s.initialBuyInOrig, s.buyInOrig, s.buyIn) ?? 0;
-          s.initialBuyInGbp = firstNum(s.initialBuyInGbp, s.buyInGbp) ?? Number((s.initialBuyInOrig * s.fxRate).toFixed(2));
-          s.bbValueOrig = firstPosNum(s.bbValueOrig) || (s.startingStack > 0 && s.initialBuyInOrig > 0 ? s.initialBuyInOrig / s.startingStack : s.bb);
-          s.bbValueGbp = firstPosNum(s.bbValueGbp) || (s.startingStack > 0 && s.initialBuyInGbp > 0 ? s.initialBuyInGbp / s.startingStack : s.bbValueOrig * s.fxRate);
-          s.cashOutGbp = firstNum(s.cashOutGbp);
-        } else {
-          s.prizeGbp = firstNum(s.prizeGbp);
-          s.expensesGbp = firstNum(s.expensesGbp) ?? 0;
-          s.finishedPlace = firstPosNum(s.finishedPlace);
-          s.totalEntries = firstPosNum(s.totalEntries);
-          s.rankPct = firstNum(s.rankPct);
-          s.elimReason = s.elimReason || '';
-        }
-
-        s.history = Array.isArray(s.history) ? s.history : (Array.isArray(s.events) ? s.events : []);
-        s.createdAt = Number(s.createdAt || Date.now());
-        s.updatedAt = Number(s.updatedAt || s.createdAt || Date.now());
-        s.deleted = Boolean(s.deleted);
-        return s;
-      }
-
-      function fmtStake(val) {
-        const n = Number(val) || 0;
-        if (n >= 1 && Number.isInteger(n)) return String(n);
-        if (n < 0.01 && n > 0) return n.toFixed(3);
-        return n.toFixed(2);
-      }
-
-      function getCashStakesString(s) {
-        const sym = s.currency === 'USD' ? '$' : '£';
-        return `${sym}${fmtStake(s.sb)} / ${sym}${fmtStake(s.bb)}`;
-      }
-
-      function cashBBToGbp(s, bbCount) {
-        const rate = Number(s.bbValueGbp) || 0;
-        return Number(((Number(bbCount) || 0) * rate).toFixed(2));
-      }
-
-      function syncCashSessionToBankroll(s, extra = null) {
-        if (!s || s.type !== 'cash' || s.deleted) return;
-
+      function syncCashSessionToBankroll(s, extra = {}) {
+        if (!s || s.type !== 'cash') return;
         const now = Date.now();
-        const fx = Number(s.fxRate) || (s.currency === 'USD' ? usdToGbpRate : 1);
         const buyInGbp = Number((Number(s.buyInGbp) || 0).toFixed(2));
-        const buyInOrig = Number((Number(s.buyInOrig) || (fx > 0 ? buyInGbp / fx : buyInGbp)).toFixed(2));
-        const prizeGbp = (s.status === 'finished' && typeof s.cashOutGbp === 'number' && !isNaN(s.cashOutGbp))
+        const curGbp = s.status === 'finished' && typeof s.cashOutGbp === 'number'
           ? Number(s.cashOutGbp.toFixed(2))
           : cashBBToGbp(s, s.currentStack);
-        const prizeOrig = Number((fx > 0 ? prizeGbp / fx : prizeGbp).toFixed(2));
-        const outcome = (prizeGbp > 0 && prizeGbp > buyInGbp) ? 'WIN' : 'LOSE';
-        const stakesName = getCashStakesString(s);
+        const currency = s.currency === 'USD' ? 'USD' : 'GBP';
+        const fx = Number(s.fxRate) || (currency === 'USD' ? usdToGbpRate : 1);
+        const buyInOrig = Number((firstNum(s.buyInOrig, s.buyIn) ?? (currency === 'USD' ? buyInGbp / fx : buyInGbp)).toFixed(2));
+        const prizeOrig = Number((currency === 'USD' ? curGbp / fx : curGbp).toFixed(2));
+        const outcome = (curGbp > 0 && curGbp > buyInGbp) ? 'WIN' : 'LOSE';
 
-        let rec = null;
-        if (s.bankrollId) {
-          rec = bankrollRecords.find((r) => r.id === s.bankrollId);
-        }
-        if (!rec) {
-          rec = bankrollRecords.find((r) => r.linkedSessionId === s.id);
-        }
-
+        let rec = bankrollRecords.find((r) => (s.bankrollId && r.id === s.bankrollId) || r.linkedSessionId === s.id);
         if (rec) {
-          if (rec.deleted) return;
-          s.bankrollId = rec.id;
-          rec._schemaV2 = true;
-          rec.type = 'cash';
-          rec.format = s.format || 'Online';
-          rec.date = s.date || todayISO();
-          rec.location = normalizeLocation(s.venue);
-          rec.tournament = stakesName;
-          rec.currency = s.currency || 'GBP';
-          rec.fxRate = fx;
-          rec.buyInOrig = buyInOrig;
-          rec.prizeOrig = prizeOrig;
-          rec.buyInGbp = buyInGbp;
-          rec.prizeGbp = prizeGbp;
-          rec.earningsGbp = prizeGbp;
-          rec.outcome = outcome;
-          rec.linkedSessionId = s.id;
-          if (extra) {
-            if (extra.pokerRating !== undefined) rec.pokerRating = extra.pokerRating;
-            if (extra.mentalRating !== undefined) rec.mentalRating = extra.mentalRating;
-            if (extra.notes !== undefined) rec.notes = extra.notes;
-          }
-          rec.updatedAt = now;
-        } else {
-          const brId = generateId('br');
-          s.bankrollId = brId;
-          bankrollRecords.unshift({
-            id: brId,
+          Object.assign(rec, {
             _schemaV2: true,
+            linkedSessionId: s.id,
             type: 'cash',
             format: s.format || 'Online',
             date: s.date || todayISO(),
             location: normalizeLocation(s.venue),
-            tournament: stakesName,
-            currency: s.currency || 'GBP',
+            tournament: getCashStakesString(s),
+            currency,
+            fxRate: fx,
+            buyInOrig,
+            prizeOrig,
+            buyInGbp,
+            prizeGbp: curGbp,
+            earningsGbp: curGbp,
+            outcome,
+            updatedAt: now,
+            deleted: false
+          });
+          if ('pokerRating' in extra) rec.pokerRating = extra.pokerRating;
+          if ('mentalRating' in extra) rec.mentalRating = extra.mentalRating;
+          if ('notes' in extra) rec.notes = extra.notes;
+          s.bankrollId = rec.id;
+        } else {
+          rec = {
+            id: generateId('br'),
+            _schemaV2: true,
+            linkedSessionId: s.id,
+            type: 'cash',
+            format: s.format || 'Online',
+            date: s.date || todayISO(),
+            location: normalizeLocation(s.venue),
+            tournament: getCashStakesString(s),
+            currency,
             fxRate: fx,
             buyInOrig,
             prizeOrig,
             expensesOrig: 0,
             buyInGbp,
-            prizeGbp,
-            earningsGbp: prizeGbp,
+            prizeGbp: curGbp,
+            earningsGbp: curGbp,
             bountyGbp: 0,
             expensesGbp: 0,
             outcome,
@@ -1451,53 +1495,47 @@
             totalEntries: null,
             rankPct: null,
             lastHand: '',
-            pokerRating: extra && extra.pokerRating !== undefined ? extra.pokerRating : null,
-            mentalRating: extra && extra.mentalRating !== undefined ? extra.mentalRating : null,
-            notes: extra && extra.notes !== undefined ? extra.notes : '',
-            linkedSessionId: s.id,
+            pokerRating: extra.pokerRating ?? null,
+            mentalRating: extra.mentalRating ?? null,
+            notes: extra.notes || '',
             createdAt: now,
             updatedAt: now,
             deleted: false
-          });
+          };
+          s.bankrollId = rec.id;
+          bankrollRecords.unshift(rec);
         }
       }
 
-      function syncTournamentSessionToBankroll(s, finishData) {
-        if (!s || s.type !== 'tournament' || s.deleted) return;
-
+      function syncTournamentSessionToBankroll(s, data = {}) {
+        if (!s || s.type !== 'tournament') return;
         const now = Date.now();
+        const currency = data.currency === 'USD' ? 'USD' : 'GBP';
+        const fxRate = Number(data.fxRate) || (currency === 'USD' ? usdToGbpRate : 1);
         const buyInGbp = Number((Number(s.buyInGbp) || 0).toFixed(2));
-        const prizeGbp = Number((Number(finishData.prizeGbp) || 0).toFixed(2));
-        const expensesGbp = Number((Number(finishData.expensesGbp) || 0).toFixed(2));
-        const currency = finishData.currency || s.currency || 'GBP';
-        const fx = Number(finishData.fxRate) || (currency === 'USD' ? usdToGbpRate : 1);
-        const buyInOrig = Number((fx > 0 ? buyInGbp / fx : buyInGbp).toFixed(2));
-        const prizeOrig = Number((Number(finishData.prizeOrig) || 0).toFixed(2));
-        const expensesOrig = Number((Number(finishData.expensesOrig) || 0).toFixed(2));
-        const outcome = (prizeGbp > 0 && prizeGbp > buyInGbp) ? 'WIN' : 'LOSE';
-        const finishedPlace = finishData.finishedPlace || null;
-        const totalEntries = finishData.totalEntries || null;
+        const prizeGbp = Number((Number(data.prizeGbp) || 0).toFixed(2));
+        const expensesGbp = Number((Number(data.expensesGbp) || 0).toFixed(2));
+        const buyInOrig = Number((currency === s.currency ? (Number(s.buyInOrig ?? s.buyIn) || 0) : (currency === 'USD' ? buyInGbp / fxRate : buyInGbp)).toFixed(2));
+        const prizeOrig = Number((Number(data.prizeOrig) || 0).toFixed(2));
+        const expensesOrig = Number((Number(data.expensesOrig) || 0).toFixed(2));
+        const finishedPlace = data.finishedPlace || null;
+        const totalEntries = data.totalEntries || null;
         const rankPct = (finishedPlace && totalEntries && finishedPlace <= totalEntries)
           ? Number(((finishedPlace / totalEntries) * 100).toFixed(2))
           : null;
+        const outcome = (prizeGbp > 0 && prizeGbp > buyInGbp) ? 'WIN' : 'LOSE';
 
-        let rec = null;
-        if (s.bankrollId) {
-          rec = bankrollRecords.find((r) => r.id === s.bankrollId && !r.deleted);
-        }
-        if (!rec) {
-          rec = bankrollRecords.find((r) => r.linkedSessionId === s.id && !r.deleted);
-        }
-
+        let rec = bankrollRecords.find((r) => (s.bankrollId && r.id === s.bankrollId) || r.linkedSessionId === s.id);
         const payload = {
           _schemaV2: true,
+          linkedSessionId: s.id,
           type: 'tournament',
           format: s.format || 'Online',
           date: s.date || todayISO(),
           location: normalizeLocation(s.venue),
-          tournament: (s.tournamentName || '').trim(),
+          tournament: s.tournamentName || '',
           currency,
-          fxRate: fx,
+          fxRate,
           buyInOrig,
           prizeOrig,
           expensesOrig,
@@ -1510,91 +1548,102 @@
           finishedPlace,
           totalEntries,
           rankPct,
-          lastHand: finishData.lastHand || '',
-          pokerRating: finishData.pokerRating ?? null,
-          mentalRating: finishData.mentalRating ?? null,
-          notes: finishData.notes || '',
-          linkedSessionId: s.id,
-          updatedAt: now
+          lastHand: data.lastHand || '',
+          pokerRating: data.pokerRating ?? null,
+          mentalRating: data.mentalRating ?? null,
+          notes: data.notes || '',
+          updatedAt: now,
+          deleted: false
         };
 
         if (rec) {
-          s.bankrollId = rec.id;
           Object.assign(rec, payload);
+          s.bankrollId = rec.id;
         } else {
-          const brId = generateId('br');
-          s.bankrollId = brId;
-          bankrollRecords.unshift({
-            id: brId,
-            ...payload,
-            createdAt: now,
-            deleted: false
-          });
+          rec = { id: generateId('br'), ...payload, createdAt: now };
+          s.bankrollId = rec.id;
+          bankrollRecords.unshift(rec);
         }
+      }
+
+      // ---------------------------------------------------------------------
+      // LIVE FX RATE (USD -> GBP) & GOOGLE DRIVE SYNC
+      // ---------------------------------------------------------------------
+      async function fetchUsdGbpRate() {
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/USD');
+          if (!res.ok) return;
+          const data = await res.json();
+          const rate = data && data.rates && Number(data.rates.GBP);
+          if (rate > 0) {
+            usdToGbpRate = rate;
+            try {
+              localStorage.setItem(STORAGE_FX_KEY, JSON.stringify({ rate, updatedAt: Date.now() }));
+            } catch (_) {}
+            if (!$('screen-setup').classList.contains('hidden')) updateSetupPreview();
+            if (!$('modal-br-form').classList.contains('hidden')) updateBrFormPreview();
+            if (!$('modal-finish-tourn').classList.contains('hidden')) updateFinishTournPreview();
+          }
+        } catch (_) {}
       }
 
       function mergeById(localArr, remoteArr) {
         const map = new Map();
-        const ingest = (item) => {
+        const add = (item) => {
           if (!item || !item.id) return;
           const existing = map.get(item.id);
-          const itemTime = Number(item.updatedAt || item.createdAt || 0);
           if (!existing) {
             map.set(item.id, item);
-          } else {
-            const exTime = Number(existing.updatedAt || existing.createdAt || 0);
-            if (itemTime > exTime) {
-              map.set(item.id, item);
-            } else if (itemTime === exTime && item.deleted && !existing.deleted) {
-              map.set(item.id, item);
-            }
+            return;
+          }
+          const tNew = Number(item.updatedAt || item.createdAt || 0);
+          const tOld = Number(existing.updatedAt || existing.createdAt || 0);
+          if (tNew > tOld || (tNew === tOld && item.deleted && !existing.deleted)) {
+            map.set(item.id, item);
           }
         };
-        (localArr || []).forEach(ingest);
-        (remoteArr || []).forEach(ingest);
+        (localArr || []).forEach(add);
+        (remoteArr || []).forEach(add);
         return Array.from(map.values());
       }
 
       function updateSyncStatusUI() {
-        const dots = [$('sync-dot-home'), $('sync-dot-br')];
-        dots.forEach((dot) => {
-          if (!dot) return;
-          dot.classList.remove('bg-slate-500', 'bg-amber-400', 'bg-emerald-400', 'bg-rose-500', 'animate-pulse');
-          if (!syncConfig.url) {
-            dot.classList.add('bg-slate-500');
-          } else if (syncState === 'syncing') {
-            dot.classList.add('bg-amber-400', 'animate-pulse');
-          } else if (syncState === 'synced') {
-            dot.classList.add('bg-emerald-400');
-          } else if (syncState === 'error') {
-            dot.classList.add('bg-rose-500');
-          } else {
-            dot.classList.add('bg-emerald-400');
-          }
-        });
-
+        const dots = [$('sync-dot-home'), $('sync-dot-br')].filter(Boolean);
         const statusEl = $('sync-status-text');
-        if (!statusEl) return;
-        const activeSessCount = sessions.filter((s) => !s.deleted).length;
-        const activeBrCount = bankrollRecords.filter((r) => !r.deleted).length;
+
+        let dotClass = 'bg-slate-500';
+        let statusMsg = 'Not connected';
 
         if (!syncConfig.url) {
-          statusEl.textContent = 'Not connected';
-          statusEl.className = 'text-[11px] font-semibold text-slate-400 text-center';
+          dotClass = 'bg-slate-500';
+          statusMsg = 'Not connected';
         } else if (syncState === 'syncing') {
-          statusEl.textContent = 'Syncing with Google Drive...';
-          statusEl.className = 'text-[11px] font-semibold text-amber-400 text-center';
+          dotClass = 'bg-amber-400 animate-pulse';
+          statusMsg = 'Syncing with Google Drive...';
         } else if (syncState === 'error') {
-          statusEl.textContent = syncLastError || 'Sync failed — check URL & internet';
-          statusEl.className = 'text-[11px] font-semibold text-rose-400 text-center';
-        } else if (syncConfig.lastSyncedAt) {
-          const t = new Date(syncConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          statusEl.textContent = `Synced at ${t} • ${activeSessCount} sessions, ${activeBrCount} bankroll`;
-          statusEl.className = 'text-[11px] font-semibold text-emerald-400 text-center';
+          dotClass = 'bg-rose-500';
+          statusMsg = syncLastError ? `Sync error: ${syncLastError}` : 'Sync failed';
+        } else if (syncState === 'synced' || syncConfig.lastSyncedAt) {
+          dotClass = 'bg-emerald-400';
+          const timeStr = syncConfig.lastSyncedAt
+            ? new Date(syncConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : '';
+          const activeSess = sessions.filter((s) => !s.deleted).length;
+          const activeBr = bankrollRecords.filter((r) => !r.deleted).length;
+          statusMsg = `Synced${timeStr ? ` at ${timeStr}` : ''} • ${activeSess} sessions, ${activeBr} bankroll`;
         } else {
-          statusEl.textContent = 'Ready to sync';
-          statusEl.className = 'text-[11px] font-semibold text-slate-300 text-center';
+          dotClass = 'bg-sky-400';
+          statusMsg = 'Ready to sync';
         }
+
+        dots.forEach((dot) => {
+          const isBr = dot.id === 'sync-dot-br';
+          dot.className = isBr
+            ? `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${dotClass}`
+            : `w-2 h-2 rounded-full ${dotClass}`;
+        });
+
+        if (statusEl) statusEl.textContent = statusMsg;
       }
 
       function scheduleAutoSync() {
@@ -1605,57 +1654,48 @@
       }
 
       async function syncWithDrive(silent = false) {
-        if (!syncConfig.url) {
-          if (!silent) showToast('Enter Apps Script URL first');
+        const url = (syncConfig.url || '').trim();
+        if (!url) {
+          if (!silent) showToast('Paste your Google Apps Script URL first');
           return;
         }
+
         syncState = 'syncing';
         syncLastError = '';
         updateSyncStatusUI();
 
         try {
-          const sep = syncConfig.url.includes('?') ? '&' : '?';
-          const getUrl = `${syncConfig.url}${sep}t=${Date.now()}`;
-          const getRes = await fetch(getUrl, { method: 'GET', redirect: 'follow' });
+          const sep = url.includes('?') ? '&' : '?';
+          const getRes = await fetch(`${url}${sep}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
           if (!getRes.ok) throw new Error(`GET HTTP ${getRes.status}`);
 
-          const rawText = await getRes.text();
-          let remoteData;
+          const remoteText = await getRes.text();
+          let remote = {};
           try {
-            remoteData = JSON.parse(rawText);
-          } catch (parseErr) {
-            throw new Error('Drive returned non-JSON (check Apps Script "Who has access: Anyone")');
+            remote = JSON.parse(remoteText || '{}');
+          } catch (_) {
+            throw new Error('Invalid JSON response from Drive');
           }
+          if (remote && remote.error) throw new Error(remote.error);
 
-          if (remoteData && remoteData.error) {
-            throw new Error(`Script error: ${remoteData.error}`);
-          }
+          const remoteSess = (remote.sessions || []).map(normalizeSession).filter(Boolean);
+          const remoteBr = (remote.bankrollRecords || remote.bankroll || []).map(normalizeBankrollRecord).filter(Boolean);
 
-          const remoteSessionsRaw = remoteData.sessions || remoteData.liveSessions || [];
-          const remoteBrRaw = remoteData.bankrollRecords || remoteData.bankroll || remoteData.records || [];
-
-          const remoteSessions = Array.isArray(remoteSessionsRaw)
-            ? remoteSessionsRaw.map(normalizeSession).filter(Boolean)
-            : [];
-          const remoteBr = Array.isArray(remoteBrRaw)
-            ? remoteBrRaw.map(normalizeBankrollRecord).filter(Boolean)
-            : [];
-
-          sessions = mergeById(sessions, remoteSessions);
+          sessions = mergeById(sessions, remoteSess);
           bankrollRecords = mergeById(bankrollRecords, remoteBr);
 
-          const payload = {
+          const payload = JSON.stringify({
             version: 2,
             updatedAt: Date.now(),
             sessions,
             bankrollRecords
-          };
+          });
 
-          const postRes = await fetch(syncConfig.url, {
+          const postRes = await fetch(url, {
             method: 'POST',
-            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
+            body: payload,
+            redirect: 'follow'
           });
           if (!postRes.ok) throw new Error(`POST HTTP ${postRes.status}`);
 
@@ -1664,62 +1704,134 @@
           saveStorage(false);
           updateSyncStatusUI();
           refreshActiveView();
+
           if (!silent) {
-            const brCount = bankrollRecords.filter((r) => !r.deleted).length;
-            showToast(`Synced (${brCount} bankroll entries)`);
+            const activeBr = bankrollRecords.filter((r) => !r.deleted).length;
+            showToast(`Synced (${activeBr} bankroll entries)`);
           }
         } catch (err) {
-          console.error('Sync error:', err);
           syncState = 'error';
-          syncLastError = err && err.message ? err.message : 'Sync failed — check URL & internet';
+          syncLastError = err && err.message ? err.message : 'Network error';
           updateSyncStatusUI();
-          if (!silent) showToast(syncLastError);
+          if (!silent) showToast(`Sync failed: ${syncLastError}`);
         }
       }
 
-      function refreshActiveView() {
-        if (!$('screen-home').classList.contains('hidden')) renderHomeSessions();
-        if (!$('screen-game').classList.contains('hidden')) renderGameDashboard();
-        if (!$('screen-bankroll').classList.contains('hidden')) renderBankrollScreen();
+      // ---------------------------------------------------------------------
+      // SCREEN 1: HOME, STATS & SESSIONS
+      // ---------------------------------------------------------------------
+      function getCashSessionBuyInBB(s) {
+        if (s.bbValueGbp > 0 && s.buyInGbp > 0) {
+          return Number(s.buyInGbp) / Number(s.bbValueGbp);
+        }
+        let total = Number(s.startingStack) || 0;
+        (s.history || []).forEach((item) => {
+          if (item.kind === 'topup') total += Number(item.addedBB) || 0;
+        });
+        return total;
       }
 
-      // ---------------------------------------------------------------------
-      // LIVE USD -> GBP EXCHANGE RATE
-      // ---------------------------------------------------------------------
-      async function fetchUsdGbpRate() {
-        try {
-          const res = await fetch('https://open.er-api.com/v6/latest/USD');
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data && data.rates && data.rates.GBP) {
-            usdToGbpRate = Number(data.rates.GBP);
-            localStorage.setItem(STORAGE_FX_KEY, JSON.stringify({ rate: usdToGbpRate, date: todayISO() }));
-            updateBrFormPreview();
-            updateSetupPreview();
-            updateFinishTournPreview();
+      function getCashSessionEndBB(s) {
+        if (s.status === 'finished' && typeof s.cashOutGbp === 'number' && !isNaN(s.cashOutGbp) && s.bbValueGbp > 0) {
+          return Number(s.cashOutGbp) / Number(s.bbValueGbp);
+        }
+        return Number(s.currentStack) || 0;
+      }
+
+      function renderHomeStats() {
+        $('home-stats-panel').classList.toggle('hidden', !homeStatsOpen);
+        $('chevron-home-stats').classList.toggle('rotate-180', homeStatsOpen);
+
+        document.querySelectorAll('.home-stats-filter-btn').forEach((btn) => {
+          const active = btn.dataset.homeStatsFilter === homeStatsFilter;
+          btn.className = active
+            ? 'home-stats-filter-btn py-1.5 rounded-lg text-xs font-extrabold bg-poker-elevated text-white transition'
+            : 'home-stats-filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 transition';
+        });
+
+        const filteredSessions = sessions.filter((s) => {
+          if (s.deleted) return false;
+          if (homeStatsFilter === 'cash') return s.type === 'cash';
+          if (homeStatsFilter === 'tournament') return s.type === 'tournament';
+          return true;
+        });
+
+        let fold = 0;
+        let call = 0;
+        let raise = 0;
+        let threeBet = 0;
+
+        filteredSessions.forEach((s) => {
+          const h = s.hudStats || {};
+          fold += Math.max(0, Number(h.fold) || 0);
+          call += Math.max(0, Number(h.call) || 0);
+          raise += Math.max(0, Number(h.raise) || 0);
+          threeBet += Math.max(0, Number(h.threeBet) || 0);
+        });
+
+        const totalHands = fold + call + raise + threeBet;
+        const vpip = totalHands > 0 ? ((call + raise + threeBet) / totalHands) * 100 : 0;
+        const pfr = totalHands > 0 ? ((raise + threeBet) / totalHands) * 100 : 0;
+        const threeBetPct = totalHands > 0 ? (threeBet / totalHands) * 100 : 0;
+
+        $('home-stat-hands').textContent = totalHands.toLocaleString('en-GB');
+        $('home-stat-vpip').textContent = `${vpip.toFixed(1)}%`;
+        $('home-stat-pfr').textContent = `${pfr.toFixed(1)}%`;
+        $('home-stat-3bet').textContent = `${threeBetPct.toFixed(1)}%`;
+
+        const sessLabel = filteredSessions.length === 1 ? 'session' : 'sessions';
+        $('home-stats-meta').textContent = `${filteredSessions.length} ${sessLabel}`;
+
+        const cashCard = $('home-stats-cash-bb-card');
+        if (homeStatsFilter === 'cash') {
+          cashCard.classList.remove('hidden');
+          let totalBuyInBB = 0;
+          let totalNetBB = 0;
+
+          filteredSessions.forEach((s) => {
+            const buyInBB = getCashSessionBuyInBB(s);
+            if (buyInBB > 0) {
+              const endBB = getCashSessionEndBB(s);
+              totalBuyInBB += buyInBB;
+              totalNetBB += (endBB - buyInBB);
+            }
+          });
+
+          const valEl = $('home-stats-cash-bb100');
+          const subEl = $('home-stats-cash-bb-sub');
+
+          if (totalBuyInBB > 0) {
+            const bbPer100 = (totalNetBB / totalBuyInBB) * 100;
+            const sign = bbPer100 > 0 ? '+' : '';
+            valEl.textContent = `${sign}${bbPer100.toFixed(1)}bb/100bb`;
+            valEl.className = `text-2xl font-black mt-1 ${bbPer100 > 0 ? 'text-emerald-400' : (bbPer100 < 0 ? 'text-rose-400' : 'text-white')}`;
+
+            const netSign = totalNetBB > 0 ? '+' : '';
+            const parts = [
+              `Net ${netSign}${totalNetBB.toFixed(1)} BB`,
+              `Buy-In ${totalBuyInBB.toFixed(0)} BB`
+            ];
+            if (totalHands > 0) {
+              const per100Hands = (totalNetBB / totalHands) * 100;
+              const hSign = per100Hands > 0 ? '+' : '';
+              parts.push(`${hSign}${per100Hands.toFixed(1)} bb/100h`);
+            }
+            subEl.textContent = parts.join(' • ');
+          } else {
+            valEl.textContent = '-';
+            valEl.className = 'text-2xl font-black text-slate-400 mt-1';
+            subEl.textContent = 'No cash game data yet';
           }
-        } catch (e) {}
+        } else {
+          cashCard.classList.add('hidden');
+        }
       }
 
-      // ---------------------------------------------------------------------
-      // CONFIRMATION MODAL
-      // ---------------------------------------------------------------------
-      function openConfirm(title, desc, onConfirm) {
-        $('confirm-title').textContent = title;
-        $('confirm-desc').textContent = desc;
-        confirmCallback = onConfirm;
-        $('modal-confirm').classList.remove('hidden');
-      }
-
-      function closeConfirm() {
-        $('modal-confirm').classList.add('hidden');
-        confirmCallback = null;
-      }
-
-      // ---------------------------------------------------------------------
-      // SCREEN 1: HOME & SESSIONS
-      // ---------------------------------------------------------------------
       function renderHomeSessions() {
+        renderHomeStats();
+        $('home-sessions-panel').classList.toggle('hidden', !homeSessionsOpen);
+        $('chevron-home-sessions').classList.toggle('rotate-180', homeSessionsOpen);
+
         const visible = sessions
           .filter((s) => !s.deleted)
           .sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
@@ -1812,6 +1924,7 @@
           card.addEventListener('click', (e) => {
             if (e.target.closest('.btn-del-session')) return;
             activeSessionId = card.dataset.sessionId;
+            stackFlowFilter = 'all';
             renderGameDashboard();
             showScreen('screen-game');
           });
@@ -2070,19 +2183,36 @@
         const isCash = s.type === 'cash';
         $('flow-count').textContent = `${items.filter((i) => i.kind === 'hand').length} hands`;
 
+        // Toggle visibility of Top Up filter (Cash Game only) and update active styles
+        const topupFilterBtn = $('btn-flow-filter-topup');
+        if (topupFilterBtn) topupFilterBtn.classList.toggle('hidden', !isCash);
+        if (!isCash && stackFlowFilter === 'topup') stackFlowFilter = 'all';
+
+        document.querySelectorAll('.flow-filter-btn').forEach((btn) => {
+          const active = btn.dataset.flowFilter === stackFlowFilter;
+          const hiddenCls = btn.id === 'btn-flow-filter-topup' && !isCash ? 'hidden ' : '';
+          btn.className = active
+            ? `flow-filter-btn ${hiddenCls}flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold border bg-poker-elevated border-slate-400/50 text-white transition whitespace-nowrap`
+            : `flow-filter-btn ${hiddenCls}flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold border bg-poker-card border-poker-border text-slate-400 transition whitespace-nowrap`;
+        });
+
         const rows = [];
 
-        // Starting Stack anchor row
-        const startLabel = isCash
-          ? `${fmtChips(s.startingStack)} BB (${fmtMoney(s.initialBuyInGbp ?? cashBBToGbp(s, s.startingStack))})`
-          : fmtChips(s.startingStack);
-        rows.push(`
-          <div class="px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-400">Starting Stack</span>
-            <span class="font-black text-white">${startLabel}</span>
-          </div>`);
+        // Starting Stack anchor row (shown on All)
+        if (stackFlowFilter === 'all') {
+          const startLabel = isCash
+            ? `${fmtChips(s.startingStack)} BB (${fmtMoney(s.initialBuyInGbp ?? cashBBToGbp(s, s.startingStack))})`
+            : fmtChips(s.startingStack);
+          rows.push(`
+            <div class="px-3.5 py-2.5 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-400">Starting Stack</span>
+              <span class="font-black text-white">${startLabel}</span>
+            </div>`);
+        }
 
         items.forEach((item, idx) => {
+          if (stackFlowFilter !== 'all' && item.kind !== stackFlowFilter) return;
+
           if (item.kind === 'level') {
             rows.push(`
               <div class="flex items-center gap-2 py-1">
@@ -2169,6 +2299,14 @@
               </div>
             </div>`);
         });
+
+        if (rows.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-6 text-center rounded-xl bg-poker-surface/60 border border-dashed border-poker-border text-xs font-semibold text-slate-500">
+              No matching actions
+            </div>`;
+          return;
+        }
 
         listEl.innerHTML = rows.join('');
 
@@ -3117,6 +3255,21 @@
         // Home buttons
         $('btn-new-tournament').addEventListener('click', () => openSetup('tournament'));
         $('btn-new-cash').addEventListener('click', () => openSetup('cash'));
+        $('btn-toggle-home-stats').addEventListener('click', () => {
+          homeStatsOpen = !homeStatsOpen;
+          renderHomeStats();
+        });
+        document.querySelectorAll('.home-stats-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            homeStatsFilter = btn.dataset.homeStatsFilter;
+            renderHomeStats();
+          });
+        });
+        $('btn-toggle-home-sessions').addEventListener('click', () => {
+          homeSessionsOpen = !homeSessionsOpen;
+          $('home-sessions-panel').classList.toggle('hidden', !homeSessionsOpen);
+          $('chevron-home-sessions').classList.toggle('rotate-180', homeSessionsOpen);
+        });
         $('btn-open-bankroll').addEventListener('click', () => {
           renderBankrollScreen();
           showScreen('screen-bankroll');
@@ -3210,6 +3363,7 @@
 
             sessions.unshift(newSession);
             activeSessionId = newSession.id;
+            stackFlowFilter = 'all';
             syncCashSessionToBankroll(newSession);
             saveStorage(true);
             renderGameDashboard();
@@ -3261,6 +3415,7 @@
 
           sessions.unshift(newSession);
           activeSessionId = newSession.id;
+          stackFlowFilter = 'all';
           saveStorage(true);
           renderGameDashboard();
           showScreen('screen-game');
@@ -3271,6 +3426,15 @@
           saveStorage(true);
           renderHomeSessions();
           showScreen('screen-home');
+        });
+
+        document.querySelectorAll('.flow-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.flowFilter;
+            stackFlowFilter = (stackFlowFilter === target && target !== 'all') ? 'all' : target;
+            const s = getActiveSession();
+            if (s) renderStackFlow(s);
+          });
         });
 
         $('btn-next-level').addEventListener('click', () => openBlindsModal('next'));
