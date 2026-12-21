@@ -132,11 +132,30 @@
           <button type="button" data-home-stats-filter="tournament" class="home-stats-filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 transition">Tournament</button>
         </div>
 
-        <!-- Cash Game Only: Profit/Loss per 100 BB -->
-        <div id="home-stats-cash-bb-card" class="hidden p-3 rounded-xl bg-poker-card border border-poker-border text-center">
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Cash Game Profit / 100 BB</div>
-          <div id="home-stats-cash-bb100" class="text-2xl font-black text-white mt-1">-</div>
-          <div id="home-stats-cash-bb-sub" class="text-[11px] font-semibold text-slate-400 mt-1"></div>
+        <!-- Cash Game Only: Separate Equal-Sized Cards for Per-Hand & Per-100BB Profit + Net BB & Total Buy-In -->
+        <div id="home-stats-cash-bb-card" class="hidden space-y-2">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-3 rounded-xl bg-poker-card border border-poker-border flex flex-col justify-center">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">BB / 100 Hands</div>
+              <div id="home-stats-cash-bb100h" class="text-lg sm:text-xl font-black text-white mt-1 tabular-nums">-</div>
+              <div id="home-stats-cash-bb1h" class="text-[11px] font-semibold text-slate-400 mt-0.5 tabular-nums">-</div>
+            </div>
+            <div class="p-3 rounded-xl bg-poker-card border border-poker-border flex flex-col justify-center">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">BB / 100 BB</div>
+              <div id="home-stats-cash-bb100" class="text-lg sm:text-xl font-black text-white mt-1 tabular-nums">-</div>
+              <div id="home-stats-cash-bb100-sub" class="text-[11px] font-semibold text-slate-400 mt-0.5">per 100bb buy-in</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="py-2.5 px-3 rounded-xl bg-poker-card border border-poker-border">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net BB</div>
+              <div id="home-stats-cash-netbb" class="text-sm font-black text-white mt-0.5 tabular-nums">-</div>
+            </div>
+            <div class="py-2.5 px-3 rounded-xl bg-poker-card border border-poker-border">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Buy-In</div>
+              <div id="home-stats-cash-buyinbb" class="text-sm font-black text-white mt-0.5 tabular-nums">-</div>
+            </div>
+          </div>
         </div>
 
         <!-- Aggregate Hand Stats: Hands, VPIP %, PFR %, 3-Bet % -->
@@ -1797,30 +1816,57 @@
             }
           });
 
-          const valEl = $('home-stats-cash-bb100');
-          const subEl = $('home-stats-cash-bb-sub');
+          const per100hEl = $('home-stats-cash-bb100h');
+          const per1hEl = $('home-stats-cash-bb1h');
+          const per100bbEl = $('home-stats-cash-bb100');
+          const per100bbSubEl = $('home-stats-cash-bb100-sub');
+          const netBbEl = $('home-stats-cash-netbb');
+          const buyInBbEl = $('home-stats-cash-buyinbb');
 
           if (totalBuyInBB > 0) {
             const bbPer100 = (totalNetBB / totalBuyInBB) * 100;
-            const sign = bbPer100 > 0 ? '+' : '';
-            valEl.textContent = `${sign}${bbPer100.toFixed(1)}bb/100bb`;
-            valEl.className = `text-2xl font-black mt-1 ${bbPer100 > 0 ? 'text-emerald-400' : (bbPer100 < 0 ? 'text-rose-400' : 'text-white')}`;
+            const bb100Sign = bbPer100 > 0 ? '+' : '';
+            const bb100Color = bbPer100 > 0 ? 'text-emerald-400' : (bbPer100 < 0 ? 'text-rose-400' : 'text-white');
+            per100bbEl.textContent = `${bb100Sign}${bbPer100.toFixed(1)} bb`;
+            per100bbEl.className = `text-lg sm:text-xl font-black mt-1 tabular-nums ${bb100Color}`;
+            per100bbSubEl.textContent = 'per 100bb buy-in';
 
-            const netSign = totalNetBB > 0 ? '+' : '';
-            const parts = [
-              `Net ${netSign}${totalNetBB.toFixed(1)} BB`,
-              `Buy-In ${totalBuyInBB.toFixed(0)} BB`
-            ];
             if (totalHands > 0) {
               const per100Hands = (totalNetBB / totalHands) * 100;
-              const hSign = per100Hands > 0 ? '+' : '';
-              parts.push(`${hSign}${per100Hands.toFixed(1)} bb/100h`);
+              const per1Hand = totalNetBB / totalHands;
+              const h100Sign = per100Hands > 0 ? '+' : '';
+              const h1Sign = per1Hand > 0 ? '+' : '';
+              const hColor = per100Hands > 0 ? 'text-emerald-400' : (per100Hands < 0 ? 'text-rose-400' : 'text-white');
+              per100hEl.textContent = `${h100Sign}${per100Hands.toFixed(1)} bb`;
+              per100hEl.className = `text-lg sm:text-xl font-black mt-1 tabular-nums ${hColor}`;
+              per1hEl.textContent = `${h1Sign}${per1Hand.toFixed(2)} bb / hand`;
+            } else {
+              per100hEl.textContent = '-';
+              per100hEl.className = 'text-lg sm:text-xl font-black text-slate-400 mt-1 tabular-nums';
+              per1hEl.textContent = '0 hands logged';
             }
-            subEl.textContent = parts.join(' • ');
+
+            const netSign = totalNetBB > 0 ? '+' : '';
+            const netColor = totalNetBB > 0 ? 'text-emerald-400' : (totalNetBB < 0 ? 'text-rose-400' : 'text-white');
+            netBbEl.textContent = `${netSign}${totalNetBB.toFixed(1)} BB`;
+            netBbEl.className = `text-sm font-black mt-0.5 tabular-nums ${netColor}`;
+
+            buyInBbEl.textContent = `${fmtChips(Math.round(totalBuyInBB * 10) / 10)} BB`;
+            buyInBbEl.className = 'text-sm font-black text-white mt-0.5 tabular-nums';
           } else {
-            valEl.textContent = '-';
-            valEl.className = 'text-2xl font-black text-slate-400 mt-1';
-            subEl.textContent = 'No cash game data yet';
+            per100hEl.textContent = '-';
+            per100hEl.className = 'text-lg sm:text-xl font-black text-slate-400 mt-1 tabular-nums';
+            per1hEl.textContent = 'No data yet';
+
+            per100bbEl.textContent = '-';
+            per100bbEl.className = 'text-lg sm:text-xl font-black text-slate-400 mt-1 tabular-nums';
+            per100bbSubEl.textContent = 'No data yet';
+
+            netBbEl.textContent = '-';
+            netBbEl.className = 'text-sm font-black text-slate-400 mt-0.5 tabular-nums';
+
+            buyInBbEl.textContent = '-';
+            buyInBbEl.className = 'text-sm font-black text-slate-400 mt-0.5 tabular-nums';
           }
         } else {
           cashCard.classList.add('hidden');
