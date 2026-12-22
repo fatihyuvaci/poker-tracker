@@ -204,6 +204,26 @@
       <div id="home-sessions-panel" class="hidden mt-2.5">
         <div id="sessions-list" class="space-y-2.5"></div>
       </div>
+
+      <!-- Import Hand History (.txt) Button -->
+      <div class="mt-3">
+        <button id="btn-open-import-hh" type="button" class="w-full px-4 py-3.5 rounded-2xl bg-poker-card border border-poker-border hover:bg-poker-elevated active:scale-[0.99] transition flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-poker-surface border border-poker-border flex items-center justify-center text-violet-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12" />
+              </svg>
+            </div>
+            <div class="text-left">
+              <div class="text-sm font-extrabold text-white tracking-tight">Import Hand History (.txt)</div>
+              <div class="text-[11px] font-semibold text-slate-400">PokerStars / Betfair &bull; GG Poker</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1065,6 +1085,101 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: IMPORT HAND HISTORY (.TXT)                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-import-hh" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-3 pt-6 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl bg-poker-card border border-poker-border p-4 space-y-3.5 shadow-2xl mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white">Import Hand History (.txt)</h3>
+          <div class="text-[11px] font-semibold text-slate-400">Tournament &amp; Cash Game Analyzer</div>
+        </div>
+        <button id="btn-close-import-hh" type="button" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- File Picker / Drop Zone -->
+      <label id="hh-dropzone" class="block w-full p-4 rounded-2xl bg-poker-surface border border-dashed border-poker-border hover:border-violet-400/60 cursor-pointer text-center transition">
+        <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <div class="text-xs font-extrabold text-white">Select .txt Hand History File(s)</div>
+        <div id="hh-file-status" class="text-[11px] font-semibold text-slate-400 mt-1">Supports multiple files (PokerStars, Betfair, GG Poker)</div>
+        <input id="input-hh-files" type="file" accept=".txt,text/plain" multiple class="hidden" />
+      </label>
+
+      <!-- Optional Nickname Override & Paste Toggle -->
+      <div class="space-y-2">
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label for="input-hh-nickname" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Hero Nickname (Optional — Auto-Detected)</label>
+            <input id="input-hh-nickname" type="text" autocomplete="off" placeholder="Auto (e.g. qqvpp / Hero)" class="w-full px-3 py-2 rounded-xl bg-poker-surface border border-poker-border text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400" />
+          </div>
+          <button id="btn-hh-toggle-paste" type="button" class="h-[34px] px-2.5 rounded-xl bg-poker-surface border border-poker-border text-[11px] font-bold text-slate-300 hover:bg-poker-elevated whitespace-nowrap">
+            Paste Text
+          </button>
+        </div>
+
+        <!-- Optional Paste Box -->
+        <div id="hh-paste-box" class="hidden space-y-2">
+          <textarea id="input-hh-paste" rows="4" placeholder="Paste raw hand history text here..." class="w-full p-2.5 rounded-xl bg-poker-surface border border-poker-border text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400"></textarea>
+          <button id="btn-hh-analyze-paste" type="button" class="w-full py-2 rounded-xl bg-violet-500/20 border border-violet-500/40 text-xs font-extrabold text-violet-300 hover:bg-violet-500/30">
+            Analyze Pasted Hands
+          </button>
+        </div>
+      </div>
+
+      <!-- Analysis Preview -->
+      <div id="hh-preview-area" class="hidden space-y-3">
+        <!-- Aggregate Summary -->
+        <div class="p-3 rounded-xl bg-poker-surface border border-poker-border space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="hh-summary-label" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Analysis Summary</span>
+            <span id="hh-detected-hero" class="text-[11px] font-bold text-violet-300"></span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="py-2 px-1 rounded-lg bg-poker-card border border-poker-border">
+              <div class="text-[9px] font-bold uppercase text-slate-400">Hands</div>
+              <div id="hh-sum-hands" class="text-sm font-black text-white mt-0.5 tabular-nums">0</div>
+            </div>
+            <div class="py-2 px-1 rounded-lg bg-poker-card border border-poker-border">
+              <div class="text-[9px] font-bold uppercase text-slate-400">VPIP</div>
+              <div id="hh-sum-vpip" class="text-sm font-black text-emerald-400 mt-0.5 tabular-nums">0.0%</div>
+            </div>
+            <div class="py-2 px-1 rounded-lg bg-poker-card border border-poker-border">
+              <div class="text-[9px] font-bold uppercase text-slate-400">PFR</div>
+              <div id="hh-sum-pfr" class="text-sm font-black text-sky-400 mt-0.5 tabular-nums">0.0%</div>
+            </div>
+            <div class="py-2 px-1 rounded-lg bg-poker-card border border-poker-border">
+              <div class="text-[9px] font-bold uppercase text-slate-400">3-Bet</div>
+              <div id="hh-sum-3bet" class="text-sm font-black text-violet-300 mt-0.5 tabular-nums">0.0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parsed Sessions List -->
+        <div id="hh-sessions-preview-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+
+        <!-- Optional Bankroll Sync Toggle -->
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-poker-surface border border-poker-border cursor-pointer select-none">
+          <input id="input-hh-add-bankroll" type="checkbox" class="w-4 h-4 rounded accent-emerald-500" />
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-200">Also add to Bankroll</div>
+            <div class="text-[10px] font-semibold text-slate-400">Sessions &amp; Stats are always updated automatically</div>
+          </div>
+        </label>
+
+        <button id="btn-hh-save" type="button" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm active:scale-[0.99] transition shadow-lg shadow-emerald-500/20">
+          Save to Sessions &amp; Stats
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL: GOOGLE DRIVE SYNC & BACKUP                                     -->
   <!-- ===================================================================== -->
   <div id="modal-sync" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 pt-10 overflow-y-auto">
@@ -1135,6 +1250,7 @@
       let topUpUnit = 'BB'; // BB | USD | GBP
       let finishUnit = 'BB'; // BB | USD | GBP
       let finishTournState = { currency: 'GBP', lastHand: '' };
+      let hhImportState = { sources: [], parsedSessions: [] };
       let confirmCallback = null;
 
       let brFilter = { type: 'all', format: 'all', range: 'all', from: '', to: '', lastGames: 0, historyFilter: 'all', ratingTier: 'all', sortBy: 'date_desc', visibleLimit: 30 };
@@ -1586,83 +1702,105 @@
       }
 
       // ---------------------------------------------------------------------
-      // LIVE FX RATE (USD -> GBP) & GOOGLE DRIVE SYNC
+      // FX RATE & GOOGLE DRIVE SYNC
       // ---------------------------------------------------------------------
       async function fetchUsdGbpRate() {
         try {
-          const res = await fetch('https://open.er-api.com/v6/latest/USD');
-          if (!res.ok) return;
-          const data = await res.json();
-          const rate = data && data.rates && Number(data.rates.GBP);
-          if (rate > 0) {
-            usdToGbpRate = rate;
-            try {
-              localStorage.setItem(STORAGE_FX_KEY, JSON.stringify({ rate, updatedAt: Date.now() }));
-            } catch (_) {}
-            if (!$('screen-setup').classList.contains('hidden')) updateSetupPreview();
-            if (!$('modal-br-form').classList.contains('hidden')) updateBrFormPreview();
-            if (!$('modal-finish-tourn').classList.contains('hidden')) updateFinishTournPreview();
+          const cached = JSON.parse(localStorage.getItem(STORAGE_FX_KEY) || 'null');
+          if (cached && Number(cached.rate) > 0 && (Date.now() - Number(cached.fetchedAt || 0)) < 6 * 3600 * 1000) {
+            usdToGbpRate = Number(cached.rate);
+            return;
           }
         } catch (_) {}
+
+        const endpoints = [
+          {
+            url: 'https://open.er-api.com/v6/latest/USD',
+            extract: (d) => d && d.rates && Number(d.rates.GBP)
+          },
+          {
+            url: 'https://api.frankfurter.app/latest?from=USD&to=GBP',
+            extract: (d) => d && d.rates && Number(d.rates.GBP)
+          }
+        ];
+
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep.url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const rate = ep.extract(data);
+            if (rate && Number.isFinite(rate) && rate > 0) {
+              usdToGbpRate = rate;
+              try {
+                localStorage.setItem(STORAGE_FX_KEY, JSON.stringify({ rate, fetchedAt: Date.now() }));
+              } catch (_) {}
+              if (!$('screen-setup').classList.contains('hidden')) updateSetupPreview();
+              if (!$('modal-br-form').classList.contains('hidden')) updateBrFormPreview();
+              if (!$('modal-finish-tourn').classList.contains('hidden')) updateFinishTournPreview();
+              return;
+            }
+          } catch (_) {}
+        }
       }
 
       function mergeById(localArr, remoteArr) {
         const map = new Map();
-        const add = (item) => {
+        const upsert = (item) => {
           if (!item || !item.id) return;
           const existing = map.get(item.id);
           if (!existing) {
             map.set(item.id, item);
             return;
           }
+          const tExist = Number(existing.updatedAt || existing.createdAt || 0);
           const tNew = Number(item.updatedAt || item.createdAt || 0);
-          const tOld = Number(existing.updatedAt || existing.createdAt || 0);
-          if (tNew > tOld || (tNew === tOld && item.deleted && !existing.deleted)) {
+          if (tNew > tExist) {
+            map.set(item.id, item);
+          } else if (tNew === tExist && item.deleted && !existing.deleted) {
             map.set(item.id, item);
           }
         };
-        (localArr || []).forEach(add);
-        (remoteArr || []).forEach(add);
+        (Array.isArray(localArr) ? localArr : []).forEach(upsert);
+        (Array.isArray(remoteArr) ? remoteArr : []).forEach(upsert);
         return Array.from(map.values());
       }
 
       function updateSyncStatusUI() {
-        const dots = [$('sync-dot-home'), $('sync-dot-br')].filter(Boolean);
+        const dotHome = $('sync-dot-home');
+        const dotBr = $('sync-dot-br');
         const statusEl = $('sync-status-text');
+        const hasUrl = Boolean(syncConfig.url && syncConfig.url.trim());
 
         let dotClass = 'bg-slate-500';
-        let statusMsg = 'Not connected';
+        let text = 'Not connected';
 
-        if (!syncConfig.url) {
+        const activeSessCount = sessions.filter((s) => !s.deleted).length;
+        const activeBrCount = bankrollRecords.filter((r) => !r.deleted).length;
+
+        if (!hasUrl) {
           dotClass = 'bg-slate-500';
-          statusMsg = 'Not connected';
+          text = 'Not connected';
         } else if (syncState === 'syncing') {
           dotClass = 'bg-amber-400 animate-pulse';
-          statusMsg = 'Syncing with Google Drive...';
+          text = 'Syncing with Google Drive...';
         } else if (syncState === 'error') {
           dotClass = 'bg-rose-500';
-          statusMsg = syncLastError ? `Sync error: ${syncLastError}` : 'Sync failed';
-        } else if (syncState === 'synced' || syncConfig.lastSyncedAt) {
+          text = syncLastError ? `Sync error: ${syncLastError}` : 'Sync failed';
+        } else if (syncState === 'synced' || syncConfig.lastSyncedAt > 0) {
           dotClass = 'bg-emerald-400';
           const timeStr = syncConfig.lastSyncedAt
             ? new Date(syncConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             : '';
-          const activeSess = sessions.filter((s) => !s.deleted).length;
-          const activeBr = bankrollRecords.filter((r) => !r.deleted).length;
-          statusMsg = `Synced${timeStr ? ` at ${timeStr}` : ''} • ${activeSess} sessions, ${activeBr} bankroll`;
+          text = `Synced${timeStr ? ` at ${timeStr}` : ''} • ${activeSessCount} sessions, ${activeBrCount} bankroll`;
         } else {
-          dotClass = 'bg-sky-400';
-          statusMsg = 'Ready to sync';
+          dotClass = 'bg-amber-400';
+          text = 'URL saved — tap Sync Now';
         }
 
-        dots.forEach((dot) => {
-          const isBr = dot.id === 'sync-dot-br';
-          dot.className = isBr
-            ? `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${dotClass}`
-            : `w-2 h-2 rounded-full ${dotClass}`;
-        });
-
-        if (statusEl) statusEl.textContent = statusMsg;
+        if (dotHome) dotHome.className = `w-2 h-2 rounded-full ${dotClass}`;
+        if (dotBr) dotBr.className = `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${dotClass}`;
+        if (statusEl) statusEl.textContent = text;
       }
 
       function scheduleAutoSync() {
@@ -1673,50 +1811,72 @@
       }
 
       async function syncWithDrive(silent = false) {
-        const url = (syncConfig.url || '').trim();
-        if (!url) {
-          if (!silent) showToast('Paste your Google Apps Script URL first');
+        const baseUrl = (syncConfig.url || '').trim();
+        if (!baseUrl) {
+          if (!silent) showToast('Enter your Google Apps Script URL first');
+          updateSyncStatusUI();
           return;
         }
+        if (syncState === 'syncing') return;
 
         syncState = 'syncing';
         syncLastError = '';
         updateSyncStatusUI();
 
         try {
-          const sep = url.includes('?') ? '&' : '?';
-          const getRes = await fetch(`${url}${sep}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-          if (!getRes.ok) throw new Error(`GET HTTP ${getRes.status}`);
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          const getRes = await fetch(`${baseUrl}${sep}t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!getRes.ok) throw new Error(`HTTP ${getRes.status}`);
 
-          const remoteText = await getRes.text();
-          let remote = {};
-          try {
-            remote = JSON.parse(remoteText || '{}');
-          } catch (_) {
-            throw new Error('Invalid JSON response from Drive');
+          const rawText = await getRes.text();
+          let remoteData = {};
+          if (rawText && rawText.trim()) {
+            remoteData = JSON.parse(rawText);
           }
-          if (remote && remote.error) throw new Error(remote.error);
+          if (remoteData && remoteData.error) {
+            throw new Error(remoteData.error);
+          }
 
-          const remoteSess = (remote.sessions || []).map(normalizeSession).filter(Boolean);
-          const remoteBr = (remote.bankrollRecords || remote.bankroll || []).map(normalizeBankrollRecord).filter(Boolean);
+          const remoteSessions = (Array.isArray(remoteData.sessions) ? remoteData.sessions : [])
+            .map(normalizeSession)
+            .filter(Boolean);
+          const remoteBrRaw = Array.isArray(remoteData.bankrollRecords)
+            ? remoteData.bankrollRecords
+            : (Array.isArray(remoteData.bankroll) ? remoteData.bankroll : []);
+          const remoteBr = remoteBrRaw.map(normalizeBankrollRecord).filter(Boolean);
 
-          sessions = mergeById(sessions, remoteSess);
+          sessions = mergeById(sessions, remoteSessions);
           bankrollRecords = mergeById(bankrollRecords, remoteBr);
 
-          const payload = JSON.stringify({
+          const payload = {
             version: 2,
             updatedAt: Date.now(),
             sessions,
             bankrollRecords
-          });
+          };
 
-          const postRes = await fetch(url, {
+          const postRes = await fetch(`${baseUrl}${sep}t=${Date.now()}`, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: payload,
-            redirect: 'follow'
+            body: JSON.stringify(payload)
           });
-          if (!postRes.ok) throw new Error(`POST HTTP ${postRes.status}`);
+          if (!postRes.ok) throw new Error(`Save HTTP ${postRes.status}`);
+
+          const postText = await postRes.text();
+          try {
+            const postJson = JSON.parse(postText);
+            if (postJson && postJson.ok === false) {
+              throw new Error(postJson.error || 'Drive write failed');
+            }
+          } catch (parseErr) {
+            if (parseErr && parseErr.message && parseErr.message !== 'Unexpected token' && !/JSON/i.test(parseErr.message)) {
+              throw parseErr;
+            }
+          }
 
           syncConfig.lastSyncedAt = Date.now();
           syncState = 'synced';
@@ -1726,14 +1886,819 @@
 
           if (!silent) {
             const activeBr = bankrollRecords.filter((r) => !r.deleted).length;
-            showToast(`Synced (${activeBr} bankroll entries)`);
+            const activeSess = sessions.filter((s) => !s.deleted).length;
+            showToast(`Synced (${activeSess} sessions, ${activeBr} bankroll)`);
           }
         } catch (err) {
+          console.error('Drive sync error:', err);
           syncState = 'error';
-          syncLastError = err && err.message ? err.message : 'Network error';
+          syncLastError = (err && err.message) ? err.message : 'Network error';
           updateSyncStatusUI();
           if (!silent) showToast(`Sync failed: ${syncLastError}`);
         }
+      }
+
+      // ---------------------------------------------------------------------
+      // HAND HISTORY (.TXT) PARSER & IMPORTER (POKERSTARS/BETFAIR & GG POKER)
+      // ---------------------------------------------------------------------
+      function parseHHNumber(raw) {
+        if (raw === null || raw === undefined) return 0;
+        const cleaned = String(raw).replace(/[,$£€\s]/g, '');
+        const n = parseFloat(cleaned);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function parseRomanOrInt(str) {
+        if (!str) return 1;
+        const s = String(str).trim().toUpperCase();
+        if (/^\d+$/.test(s)) return parseInt(s, 10) || 1;
+        const map = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+        let total = 0;
+        for (let i = 0; i < s.length; i++) {
+          const cur = map[s[i]] || 0;
+          const next = map[s[i + 1]] || 0;
+          if (!cur) return 1;
+          total += cur < next ? -cur : cur;
+        }
+        return total > 0 ? total : 1;
+      }
+
+      function cardsToNotation(cardStr) {
+        const parts = String(cardStr || '').trim().split(/\s+/);
+        if (parts.length !== 2) return '';
+        const order = 'AKQJT98765432';
+        const normCard = (c) => {
+          const m = c.match(/^(10|[2-9tjqka])([shdc])$/i);
+          if (!m) return null;
+          const r = m[1].toUpperCase() === '10' ? 'T' : m[1].toUpperCase();
+          return { r, s: m[2].toLowerCase(), idx: order.indexOf(r) };
+        };
+        const c1 = normCard(parts[0]);
+        const c2 = normCard(parts[1]);
+        if (!c1 || !c2 || c1.idx < 0 || c2.idx < 0) return '';
+        const first = c1.idx <= c2.idx ? c1 : c2;
+        const second = c1.idx <= c2.idx ? c2 : c1;
+        if (first.r === second.r) return `${first.r}${second.r}`;
+        return `${first.r}${second.r}${first.s === second.s ? 's' : 'o'}`;
+      }
+
+      function detectPositionFromSeats(activeSeats, btnSeat, heroSeat) {
+        if (!activeSeats.length || !heroSeat) return '';
+        const sorted = activeSeats.slice().sort((a, b) => a - b);
+        let btnIdx = sorted.indexOf(btnSeat);
+        if (btnIdx === -1) {
+          // Dead button: find seat closest clockwise before btnSeat
+          btnIdx = sorted.length - 1;
+          for (let i = 0; i < sorted.length; i++) {
+            if (sorted[i] < btnSeat) btnIdx = i;
+          }
+        }
+        const ordered = sorted.slice(btnIdx).concat(sorted.slice(0, btnIdx));
+        const heroPosIdx = ordered.indexOf(heroSeat);
+        if (heroPosIdx === -1) return '';
+        const n = ordered.length;
+        if (n === 2) return heroPosIdx === 0 ? 'BTN' : 'BB';
+        if (n === 3) return ['BTN', 'SB', 'BB'][heroPosIdx] || '';
+
+        // 4+ players: BTN, SB, BB, then early-to-late positions ending in CO
+        if (heroPosIdx === 0) return 'BTN';
+        if (heroPosIdx === 1) return 'SB';
+        if (heroPosIdx === 2) return 'BB';
+        const remCount = n - 3;
+        const remIdx = heroPosIdx - 3;
+        const posMaps = {
+          1: ['CO'],
+          2: ['UTG', 'CO'],
+          3: ['UTG', 'HJ', 'CO'],
+          4: ['UTG', 'LJ', 'HJ', 'CO'],
+          5: ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO'],
+          6: ['UTG', 'UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO']
+        };
+        const labels = posMaps[remCount];
+        if (labels) return labels[remIdx] || '';
+        if (remIdx === remCount - 1) return 'CO';
+        if (remIdx === remCount - 2) return 'HJ';
+        if (remIdx === remCount - 3) return 'LJ';
+        return remIdx === 0 ? 'UTG' : `UTG+${remIdx}`;
+      }
+
+      function parseSingleHand(block, manualNick, sourceName) {
+        const lines = block.replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 4) return null;
+
+        const header = lines[0];
+        let platform = 'Online';
+        if (/^(?:PokerStars|Betfair)/i.test(header)) platform = 'Pokerstars';
+        else if (/^Poker Hand #/i.test(header)) platform = 'GG Poker';
+        else if (/^Grosvenor/i.test(header)) platform = 'Grosvenor';
+
+        const handIdMatch = header.match(/Hand #([A-Za-z0-9]+)/i);
+        const handId = handIdMatch ? handIdMatch[1] : generateId('hh');
+
+        const isTournament = /Tournament #/i.test(header);
+        const tournIdMatch = header.match(/Tournament #(\d+)/i);
+        const tournamentId = tournIdMatch ? tournIdMatch[1] : '';
+
+        // Date & timestamp
+        let dateStr = todayISO();
+        let timestamp = Date.now();
+        const dtMatch = header.match(/(\d{4})[\/-](\d{2})[\/-](\d{2})\s+(\d{1,2}):(\d{2}):(\d{2})/);
+        if (dtMatch) {
+          dateStr = `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`;
+          const hh = String(dtMatch[4]).padStart(2, '0');
+          const parsedTs = Date.parse(`${dateStr}T${hh}:${dtMatch[5]}:${dtMatch[6]}Z`);
+          if (!isNaN(parsedTs)) timestamp = parsedTs;
+        }
+
+        // Currency detection
+        let currency = 'USD';
+        if (/GBP|£/i.test(header)) currency = 'GBP';
+        else if (/USD|\$/i.test(header)) currency = 'USD';
+
+        // Tournament name, buy-in, level & blinds
+        let tournamentName = '';
+        let buyInOrig = 0;
+        let level = 1;
+        let sb = 0;
+        let bb = 0;
+
+        if (isTournament) {
+          // Level & blinds: "Level I (30/60)" or "Level10(350/700(100))"
+          const lvlMatch = header.match(/Level\s*([IVXLCDM]+|\d+)\s*\(\s*[$£€]?([\d.,]+)\s*\/\s*[$£€]?([\d.,]+)/i);
+          if (lvlMatch) {
+            level = parseRomanOrInt(lvlMatch[1]);
+            sb = parseHHNumber(lvlMatch[2]);
+            bb = parseHHNumber(lvlMatch[3]);
+          }
+
+          // Portion between "Tournament #ID," and "Hold'em" / game type
+          const afterTourn = header.match(/Tournament #\d+,\s*(.+?)\s*(?:Hold'em|Omaha|Stud|Short Deck|NLH|PLO)/i);
+          if (afterTourn) {
+            const middle = afterTourn[1].trim();
+            // Sum $+ separated buy-in components (e.g. "$4.90+$0.60 USD" or "Mini Heater $2.50 [Bounty Turbo]")
+            const buyInSeq = middle.match(/([$£€])([\d.,]+(?:\s*\+\s*[$£€]?[\d.,]+)*)/);
+            if (buyInSeq) {
+              if (buyInSeq[1] === '£') currency = 'GBP';
+              else if (buyInSeq[1] === '$') currency = 'USD';
+              buyInOrig = buyInSeq[2]
+                .split('+')
+                .reduce((acc, part) => acc + parseHHNumber(part), 0);
+              buyInOrig = Number(buyInOrig.toFixed(2));
+            }
+            // If middle isn't purely "$X+$Y USD", keep it as tournament name
+            if (!/^[$£€][\d.,]+(?:\s*\+\s*[$£€]?[\d.,]+)*(?:\s*(?:USD|GBP|EUR))?$/i.test(middle)) {
+              tournamentName = middle;
+            }
+          }
+        } else {
+          // Cash game blinds: "($0.05/$0.10 USD)" or "(£0.25/£0.50)"
+          const cashBlinds = header.match(/\(\s*([$£€]?)([\d.,]+)\s*\/\s*[$£€]?([\d.,]+)(?:\s*(USD|GBP|EUR))?\s*\)/i);
+          if (cashBlinds) {
+            if (cashBlinds[1] === '£' || (cashBlinds[4] && cashBlinds[4].toUpperCase() === 'GBP')) currency = 'GBP';
+            else if (cashBlinds[1] === '$' || (cashBlinds[4] && cashBlinds[4].toUpperCase() === 'USD')) currency = 'USD';
+            sb = parseHHNumber(cashBlinds[2]);
+            bb = parseHHNumber(cashBlinds[3]);
+          }
+        }
+
+        // Detect Hero nickname & dealt cards from "Dealt to <name> [Xc Yc]"
+        let heroName = '';
+        let heroCards = '';
+        for (const line of lines) {
+          const dealtMatch = line.match(/^Dealt to (.+?)\s+\[([^\]]+)\]/);
+          if (dealtMatch) {
+            const candidate = dealtMatch[1].trim();
+            if (!manualNick || candidate.toLowerCase() === manualNick.toLowerCase()) {
+              heroName = candidate;
+              heroCards = cardsToNotation(dealtMatch[2]);
+              break;
+            }
+          }
+        }
+        if (!heroName) return null;
+
+        // Parse table button & seats
+        let btnSeat = 0;
+        const activeSeats = [];
+        let heroSeat = 0;
+        let heroStartChips = 0;
+
+        for (const line of lines) {
+          if (line.startsWith('*** HOLE CARDS ***')) break;
+          const tblMatch = line.match(/Seat #(\d+) is the button/i);
+          if (tblMatch) btnSeat = parseInt(tblMatch[1], 10);
+
+          const seatMatch = line.match(/^Seat (\d+):\s+(.+?)\s+\([$£€]?([\d.,]+)\s+in chips\)(.*)$/i);
+          if (seatMatch) {
+            const seatNum = parseInt(seatMatch[1], 10);
+            const pName = seatMatch[2].trim();
+            const chips = parseHHNumber(seatMatch[3]);
+            const tail = (seatMatch[4] || '').toLowerCase();
+            const isOutOfHand = tail.includes('out of hand') || tail.includes('sitting out');
+            if (!isOutOfHand || pName === heroName) {
+              activeSeats.push(seatNum);
+            }
+            if (pName === heroName) {
+              heroSeat = seatNum;
+              heroStartChips = chips;
+            }
+          }
+        }
+
+        const position = detectPositionFromSeats(activeSeats, btnSeat, heroSeat);
+
+        // Walk through streets for exact preflop HUD classification + exact chip accounting
+        let street = 'blinds'; // blinds | preflop | flop | turn | river | showdown | summary
+        let priorRaises = 0;
+        let heroOpened = false;
+        let heroVpip = false;
+        let heroPfr = false;
+        let heroThreeBet = false;
+
+        let anteTotal = 0;
+        let streetPut = 0;
+        let totalCommitted = 0;
+        let totalCollected = 0;
+        let uncalledReturned = 0;
+
+        const heroPrefix = `${heroName}: `;
+
+        for (const line of lines) {
+          if (line.startsWith('*** HOLE CARDS ***')) {
+            street = 'preflop';
+            continue;
+          }
+          if (line.startsWith('*** FLOP ***') || line.startsWith('*** FIRST FLOP ***')) {
+            totalCommitted += streetPut;
+            streetPut = 0;
+            street = 'flop';
+            continue;
+          }
+          if (line.startsWith('*** TURN ***') || line.startsWith('*** FIRST TURN ***')) {
+            totalCommitted += streetPut;
+            streetPut = 0;
+            street = 'turn';
+            continue;
+          }
+          if (line.startsWith('*** RIVER ***') || line.startsWith('*** FIRST RIVER ***')) {
+            totalCommitted += streetPut;
+            streetPut = 0;
+            street = 'river';
+            continue;
+          }
+          if (line.startsWith('*** SHOWDOWN ***') || line.startsWith('*** SHOW DOWN ***')) {
+            totalCommitted += streetPut;
+            streetPut = 0;
+            street = 'showdown';
+            continue;
+          }
+          if (line.startsWith('*** SUMMARY ***')) {
+            totalCommitted += streetPut;
+            streetPut = 0;
+            street = 'summary';
+            break;
+          }
+
+          // Uncalled bet returned to Hero
+          const uncalledMatch = line.match(/^Uncalled bet \(([$£€]?[\d.,]+)\) returned to (.+)$/i);
+          if (uncalledMatch) {
+            if (uncalledMatch[2].trim() === heroName) {
+              uncalledReturned += parseHHNumber(uncalledMatch[1]);
+            }
+            continue;
+          }
+
+          // Pot collected by Hero
+          const collMatch = line.match(/^(.+?)\s+collected\s+[$£€]?([\d.,]+)\s+from\s+/i);
+          if (collMatch) {
+            if (collMatch[1].trim() === heroName) {
+              totalCollected += parseHHNumber(collMatch[2]);
+            }
+            continue;
+          }
+
+          // Blinds & Antes (for Hero)
+          if (street === 'blinds') {
+            if (!line.startsWith(heroPrefix)) continue;
+            const act = line.slice(heroPrefix.length);
+            const anteM = act.match(/^posts the ante [$£€]?([\d.,]+)/i);
+            if (anteM) {
+              anteTotal += parseHHNumber(anteM[1]);
+              continue;
+            }
+            const bothBlindsM = act.match(/^posts small & big blinds [$£€]?([\d.,]+)/i);
+            if (bothBlindsM) {
+              const amt = parseHHNumber(bothBlindsM[1]);
+              const livePart = bb > 0 ? Math.min(amt, bb) : amt;
+              anteTotal += Math.max(0, amt - livePart);
+              streetPut += livePart;
+              continue;
+            }
+            const blindM = act.match(/^posts (?:small blind|big blind|straddle) [$£€]?([\d.,]+)/i);
+            if (blindM) {
+              const amt = parseHHNumber(blindM[1]);
+              streetPut += amt;
+              if (bb === 0 && /big blind/i.test(act)) bb = amt;
+              if (sb === 0 && /small blind/i.test(act)) sb = amt;
+              continue;
+            }
+            continue;
+          }
+
+          // Preflop & Postflop player actions
+          if (street === 'preflop' || street === 'flop' || street === 'turn' || street === 'river') {
+            if (line.startsWith('Dealt to ')) continue;
+
+            const isHeroLine = line.startsWith(heroPrefix);
+            if (isHeroLine) {
+              const act = line.slice(heroPrefix.length);
+              const raiseToM = act.match(/^raises [$£€]?[\d.,]+ to [$£€]?([\d.,]+)/i);
+              const callM = act.match(/^calls [$£€]?([\d.,]+)/i);
+              const betM = act.match(/^bets [$£€]?([\d.,]+)/i);
+
+              if (raiseToM) {
+                streetPut = parseHHNumber(raiseToM[1]);
+                if (street === 'preflop') {
+                  heroVpip = true;
+                  heroPfr = true;
+                  if (priorRaises === 1 && !heroOpened) heroThreeBet = true;
+                  if (priorRaises === 0) heroOpened = true;
+                  priorRaises++;
+                }
+              } else if (callM) {
+                streetPut += parseHHNumber(callM[1]);
+                if (street === 'preflop') {
+                  heroVpip = true;
+                }
+              } else if (betM) {
+                streetPut += parseHHNumber(betM[1]);
+                if (street === 'preflop') {
+                  heroVpip = true;
+                  heroPfr = true;
+                  if (priorRaises === 1 && !heroOpened) heroThreeBet = true;
+                  if (priorRaises === 0) heroOpened = true;
+                  priorRaises++;
+                }
+              }
+            } else if (street === 'preflop') {
+              // Track other players' preflop raises to identify 3-bet opportunities
+              if (/:\s*(?:raises|bets)\s+/i.test(line)) {
+                priorRaises++;
+              }
+            }
+          }
+        }
+
+        const totalPutIn = anteTotal + totalCommitted;
+        const netChips = Number((totalCollected + uncalledReturned - totalPutIn).toFixed(4));
+        const endChips = Math.max(0, Number((heroStartChips + netChips).toFixed(4)));
+
+        // Mutually exclusive HUD bucket matching existing Home Stats / Session HUD math
+        let hudBucket = 'fold';
+        if (heroThreeBet) hudBucket = 'threeBet';
+        else if (heroPfr) hudBucket = 'raise';
+        else if (heroVpip) hudBucket = 'call';
+
+        return {
+          handId,
+          platform,
+          type: isTournament ? 'tournament' : 'cash',
+          tournamentId,
+          tournamentName,
+          buyInOrig,
+          currency,
+          date: dateStr,
+          timestamp,
+          level,
+          sb: sb || (bb > 0 ? Number((bb / 2).toFixed(4)) : 0),
+          bb: bb || 1,
+          heroName,
+          cards: heroCards,
+          position,
+          startChips: heroStartChips,
+          endChips,
+          netChips,
+          hudBucket,
+          sourceName
+        };
+      }
+
+      function parseHandHistorySources(sources, manualNick) {
+        const splitRegex = /(?=^(?:PokerStars(?: [^\n:]+)? Hand #|Betfair(?: [^\n:]+)? Hand #|Poker Hand #|Grosvenor(?: [^\n:]+)? Hand #|Full Tilt Poker Game #|PartyPoker Hand #|888poker Hand #|Hand #))/m;
+        const grouped = new Map();
+        const seenHandIds = new Set();
+
+        sources.forEach((src) => {
+          const text = String(src.text || '').replace(/\r\n/g, '\n');
+          const blocks = text.split(splitRegex).map((b) => b.trim()).filter(Boolean);
+          blocks.forEach((block) => {
+            const parsed = parseSingleHand(block, manualNick, src.name);
+            if (!parsed) return;
+
+            const dedupKey = `${parsed.platform}_${parsed.handId}`;
+            if (seenHandIds.has(dedupKey)) return;
+            seenHandIds.add(dedupKey);
+
+            // Group tournaments by Tournament #, cash games by source + venue + date + stakes
+            const groupKey = parsed.type === 'tournament' && parsed.tournamentId
+              ? `tourn_${parsed.platform}_${parsed.tournamentId}`
+              : `cash_${parsed.platform}_${parsed.date}_${parsed.sb}_${parsed.bb}_${src.name}`;
+
+            if (!grouped.has(groupKey)) grouped.set(groupKey, []);
+            grouped.get(groupKey).push(parsed);
+          });
+        });
+
+        const parsedSessions = [];
+        grouped.forEach((hands, groupKey) => {
+          // Sort chronologically
+          hands.sort((a, b) => {
+            if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp;
+            return String(a.handId).localeCompare(String(b.handId));
+          });
+
+          const first = hands[0];
+          const last = hands[hands.length - 1];
+          const isCash = first.type === 'cash';
+          const hudStats = { fold: 0, call: 0, raise: 0, threeBet: 0 };
+
+          let totalNetChips = 0;
+          let totalTopUpChips = 0;
+
+          hands.forEach((h, idx) => {
+            hudStats[h.hudBucket] = (hudStats[h.hudBucket] || 0) + 1;
+            totalNetChips += h.netChips;
+            if (isCash && idx > 0) {
+              const prevEnd = hands[idx - 1].endChips;
+              const diff = h.startChips - prevEnd;
+              if (diff > 0.01) totalTopUpChips += diff;
+            }
+          });
+
+          const totalHands = hands.length;
+          const vpipPct = totalHands > 0 ? ((hudStats.call + hudStats.raise + hudStats.threeBet) / totalHands) * 100 : 0;
+          const pfrPct = totalHands > 0 ? ((hudStats.raise + hudStats.threeBet) / totalHands) * 100 : 0;
+          const threeBetPct = totalHands > 0 ? (hudStats.threeBet / totalHands) * 100 : 0;
+
+          const fxRate = first.currency === 'USD' ? usdToGbpRate : 1;
+          const bb = last.bb || first.bb || 1;
+          const sb = last.sb || first.sb || Number((bb / 2).toFixed(4));
+
+          // Build notable Stack Flow entries (keep biggest / played pots capped at 40 to keep storage light)
+          const notableHands = hands
+            .filter((h) => Math.abs(h.netChips) >= (h.bb * 3) || h.hudBucket !== 'fold')
+            .sort((a, b) => Math.abs(b.netChips / (b.bb || 1)) - Math.abs(a.netChips / (a.bb || 1)))
+            .slice(0, 40)
+            .sort((a, b) => a.timestamp - b.timestamp);
+
+          const flowHistory = notableHands.map((h) => {
+            const prevVal = isCash ? Number((h.startChips / (h.bb || 1)).toFixed(2)) : Math.round(h.startChips);
+            const newVal = isCash ? Number((h.endChips / (h.bb || 1)).toFixed(2)) : Math.round(h.endChips);
+            const deltaVal = isCash ? Number((h.netChips / (h.bb || 1)).toFixed(2)) : Math.round(h.netChips);
+            return {
+              id: generateId('hh'),
+              kind: 'hand',
+              outcome: h.netChips >= 0 ? 'win' : 'lose',
+              cards: h.cards,
+              position: h.position,
+              prevStack: prevVal,
+              newStack: newVal,
+              delta: deltaVal,
+              bb: h.bb,
+              level: h.level,
+              createdAt: h.timestamp
+            };
+          });
+
+          const importKey = isCash
+            ? `hh_${groupKey}_${first.handId}`
+            : `hh_${groupKey}`;
+
+          const existingSess = sessions.find((s) => !s.deleted && s.importKey === importKey);
+
+          if (isCash) {
+            const startBB = Number((first.startChips / bb).toFixed(2));
+            const topUpBB = Number((totalTopUpChips / bb).toFixed(2));
+            const totalBuyInBB = Number((startBB + topUpBB).toFixed(2));
+            const netBB = Number((totalNetChips / bb).toFixed(2));
+            const endBB = Math.max(0, Number((totalBuyInBB + netBB).toFixed(2)));
+            const bbValueGbp = bb * fxRate;
+            const buyInOrig = Number((totalBuyInBB * bb).toFixed(2));
+            const buyInGbp = Number((buyInOrig * fxRate).toFixed(2));
+            const cashOutGbp = Number((endBB * bbValueGbp).toFixed(2));
+
+            parsedSessions.push({
+              selected: true,
+              importKey,
+              isUpdate: Boolean(existingSess),
+              existingId: existingSess ? existingSess.id : null,
+              type: 'cash',
+              venue: first.platform,
+              heroName: first.heroName,
+              date: first.date,
+              currency: first.currency,
+              fxRate,
+              sb,
+              bb,
+              bbValueOrig: bb,
+              bbValueGbp,
+              startingStack: startBB,
+              currentStack: endBB,
+              avgStack: startBB,
+              buyInOrig,
+              buyInGbp,
+              cashOutGbp,
+              totalBuyInBB,
+              netBB,
+              hudStats,
+              totalHands,
+              vpipPct,
+              pfrPct,
+              threeBetPct,
+              history: flowHistory
+            });
+          } else {
+            const buyInOrig = first.buyInOrig || 0;
+            const buyInGbp = Number((buyInOrig * fxRate).toFixed(2));
+            const tName = first.tournamentName || (first.tournamentId ? `Tournament #${first.tournamentId}` : 'Tournament');
+
+            parsedSessions.push({
+              selected: true,
+              importKey,
+              isUpdate: Boolean(existingSess),
+              existingId: existingSess ? existingSess.id : null,
+              type: 'tournament',
+              venue: first.platform,
+              tournamentName: tName,
+              tournamentId: first.tournamentId,
+              heroName: first.heroName,
+              date: first.date,
+              currency: first.currency,
+              fxRate,
+              sb,
+              bb,
+              level: last.level || 1,
+              startingStack: Math.round(first.startChips),
+              currentStack: Math.round(last.endChips),
+              avgStack: Math.round(first.startChips),
+              buyInOrig,
+              buyInGbp,
+              hudStats,
+              totalHands,
+              vpipPct,
+              pfrPct,
+              threeBetPct,
+              history: flowHistory
+            });
+          }
+        });
+
+        return parsedSessions;
+      }
+
+      function openImportHHModal() {
+        hhImportState = { sources: [], parsedSessions: [] };
+        $('input-hh-files').value = '';
+        $('input-hh-nickname').value = '';
+        $('input-hh-paste').value = '';
+        $('input-hh-add-bankroll').checked = false;
+        $('hh-paste-box').classList.add('hidden');
+        $('hh-preview-area').classList.add('hidden');
+        $('hh-file-status').textContent = 'Supports multiple files (PokerStars, Betfair, GG Poker)';
+        $('modal-import-hh').classList.remove('hidden');
+      }
+
+      function runHHAnalysis() {
+        if (!hhImportState.sources.length) {
+          $('hh-preview-area').classList.add('hidden');
+          return;
+        }
+        const manualNick = $('input-hh-nickname').value.trim();
+        hhImportState.parsedSessions = parseHandHistorySources(hhImportState.sources, manualNick);
+
+        if (!hhImportState.parsedSessions.length) {
+          $('hh-preview-area').classList.add('hidden');
+          showToast(manualNick ? `No hands found for "${manualNick}"` : 'No valid hands detected in file');
+          return;
+        }
+
+        renderImportHHPreview();
+      }
+
+      function renderImportHHPreview() {
+        const list = hhImportState.parsedSessions;
+        $('hh-preview-area').classList.remove('hidden');
+
+        let sumFold = 0, sumCall = 0, sumRaise = 0, sum3Bet = 0;
+        const heroNames = new Set();
+
+        list.forEach((ps) => {
+          heroNames.add(ps.heroName);
+          if (!ps.selected) return;
+          sumFold += ps.hudStats.fold || 0;
+          sumCall += ps.hudStats.call || 0;
+          sumRaise += ps.hudStats.raise || 0;
+          sum3Bet += ps.hudStats.threeBet || 0;
+        });
+
+        const totalHands = sumFold + sumCall + sumRaise + sum3Bet;
+        const vpip = totalHands > 0 ? ((sumCall + sumRaise + sum3Bet) / totalHands) * 100 : 0;
+        const pfr = totalHands > 0 ? ((sumRaise + sum3Bet) / totalHands) * 100 : 0;
+        const tb = totalHands > 0 ? (sum3Bet / totalHands) * 100 : 0;
+
+        const selectedCount = list.filter((p) => p.selected).length;
+        $('hh-summary-label').textContent = `${selectedCount} / ${list.length} Session${list.length === 1 ? '' : 's'}`;
+        $('hh-detected-hero').textContent = `Hero: ${Array.from(heroNames).join(', ')}`;
+        $('hh-sum-hands').textContent = totalHands.toLocaleString('en-GB');
+        $('hh-sum-vpip').textContent = `${vpip.toFixed(1)}%`;
+        $('hh-sum-pfr').textContent = `${pfr.toFixed(1)}%`;
+        $('hh-sum-3bet').textContent = `${tb.toFixed(1)}%`;
+
+        const container = $('hh-sessions-preview-list');
+        container.innerHTML = list.map((ps, idx) => {
+          const isCash = ps.type === 'cash';
+          const badge = isCash
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-300">Cash</span>`
+            : `<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500/20 text-amber-300">Tournament</span>`;
+          const updateBadge = ps.isUpdate
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-sky-500/20 text-sky-300">Update</span>`
+            : '';
+          const sym = ps.currency === 'USD' ? '$' : '£';
+          const title = isCash
+            ? `${ps.venue} • ${sym}${fmtStake(ps.sb)}/${sym}${fmtStake(ps.bb)}`
+            : `${ps.venue} • ${ps.tournamentName}`;
+
+          let extraLine = '';
+          if (isCash) {
+            const bb100h = ps.totalHands > 0 ? (ps.netBB / ps.totalHands) * 100 : 0;
+            const netSign = ps.netBB > 0 ? '+' : '';
+            const netCls = ps.netBB > 0 ? 'text-emerald-400' : (ps.netBB < 0 ? 'text-rose-400' : 'text-slate-300');
+            extraLine = `
+              <div class="flex items-center justify-between text-[11px] font-bold mt-1.5 pt-1.5 border-t border-poker-border/50">
+                <span class="text-slate-400">Buy-In: ${fmtChips(ps.totalBuyInBB)} BB</span>
+                <span class="${netCls}">${netSign}${ps.netBB.toFixed(1)} BB (${bb100h > 0 ? '+' : ''}${bb100h.toFixed(1)} bb/100h)</span>
+              </div>`;
+          } else {
+            extraLine = `
+              <div class="flex items-center justify-between text-[11px] font-bold mt-1.5 pt-1.5 border-t border-poker-border/50 text-slate-400">
+                <span>${ps.buyInGbp > 0 ? `BI: ${fmtMoney(ps.buyInGbp)}` : 'Tournament'}</span>
+                <span>Stack: ${fmtChips(ps.startingStack)} → ${fmtChips(ps.currentStack)}</span>
+              </div>`;
+          }
+
+          return `
+            <label class="block p-3 rounded-xl bg-poker-surface border border-poker-border cursor-pointer">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" data-hh-idx="${idx}" ${ps.selected ? 'checked' : ''} class="hh-sess-check mt-0.5 w-4 h-4 rounded accent-emerald-500 shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${badge}
+                    ${updateBadge}
+                    <span class="text-[10px] font-bold text-slate-400">${escapeHtml(fmtDateDMY(ps.date))}</span>
+                  </div>
+                  <div class="text-xs font-extrabold text-white mt-1 truncate">${escapeHtml(title)}</div>
+                  <div class="grid grid-cols-4 gap-1 mt-2 text-center text-[11px]">
+                    <div class="py-1 rounded-lg bg-poker-card"><span class="text-slate-400 text-[9px] block">Hands</span><span class="font-black text-white">${ps.totalHands}</span></div>
+                    <div class="py-1 rounded-lg bg-poker-card"><span class="text-slate-400 text-[9px] block">VPIP</span><span class="font-black text-emerald-400">${ps.vpipPct.toFixed(1)}%</span></div>
+                    <div class="py-1 rounded-lg bg-poker-card"><span class="text-slate-400 text-[9px] block">PFR</span><span class="font-black text-sky-400">${ps.pfrPct.toFixed(1)}%</span></div>
+                    <div class="py-1 rounded-lg bg-poker-card"><span class="text-slate-400 text-[9px] block">3-Bet</span><span class="font-black text-violet-300">${ps.threeBetPct.toFixed(1)}%</span></div>
+                  </div>
+                  ${extraLine}
+                </div>
+              </div>
+            </label>`;
+        }).join('');
+
+        container.querySelectorAll('.hh-sess-check').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const i = parseInt(chk.dataset.hhIdx, 10);
+            if (!isNaN(i) && hhImportState.parsedSessions[i]) {
+              hhImportState.parsedSessions[i].selected = chk.checked;
+              renderImportHHPreview();
+            }
+          });
+        });
+
+        $('btn-hh-save').disabled = selectedCount === 0;
+        $('btn-hh-save').classList.toggle('opacity-50', selectedCount === 0);
+      }
+
+      function commitImportedHHSessions() {
+        const chosen = hhImportState.parsedSessions.filter((p) => p.selected);
+        if (!chosen.length) return;
+
+        const alsoAddBankroll = $('input-hh-add-bankroll').checked;
+        const now = Date.now();
+        let savedCount = 0;
+
+        chosen.forEach((ps, idx) => {
+          const isCash = ps.type === 'cash';
+          const existing = ps.existingId ? sessions.find((s) => s.id === ps.existingId && !s.deleted) : null;
+
+          const baseData = isCash
+            ? {
+                type: 'cash',
+                format: 'Online',
+                date: ps.date,
+                venue: ps.venue,
+                currency: ps.currency,
+                fxRate: ps.fxRate,
+                buyIn: ps.buyInOrig,
+                initialBuyInOrig: ps.buyInOrig,
+                initialBuyInGbp: ps.buyInGbp,
+                buyInOrig: ps.buyInOrig,
+                buyInGbp: ps.buyInGbp,
+                startingStack: ps.totalBuyInBB,
+                currentStack: ps.currentStack,
+                avgStack: ps.avgStack,
+                sb: ps.sb,
+                bb: ps.bb,
+                bbValueOrig: ps.bbValueOrig,
+                bbValueGbp: ps.bbValueGbp,
+                level: 1,
+                status: 'finished',
+                cashOutGbp: ps.cashOutGbp,
+                prize: ps.cashOutGbp,
+                hudStats: { ...ps.hudStats },
+                history: ps.history,
+                importKey: ps.importKey,
+                importedFromHH: true,
+                heroName: ps.heroName,
+                updatedAt: now + idx,
+                deleted: false
+              }
+            : {
+                type: 'tournament',
+                format: 'Online',
+                date: ps.date,
+                venue: ps.venue,
+                tournamentName: ps.tournamentName,
+                currency: ps.currency,
+                fxRate: ps.fxRate,
+                buyIn: ps.buyInOrig,
+                buyInOrig: ps.buyInOrig,
+                buyInGbp: ps.buyInGbp,
+                startingStack: ps.startingStack,
+                currentStack: ps.currentStack,
+                avgStack: ps.avgStack,
+                sb: ps.sb,
+                bb: ps.bb,
+                level: ps.level,
+                status: ps.currentStack === 0 ? 'out' : 'finished',
+                elimReason: '',
+                prize: 0,
+                prizeGbp: 0,
+                expensesGbp: 0,
+                finishedPlace: null,
+                totalEntries: null,
+                rankPct: null,
+                hudStats: { ...ps.hudStats },
+                history: ps.history,
+                importKey: ps.importKey,
+                importedFromHH: true,
+                heroName: ps.heroName,
+                updatedAt: now + idx,
+                deleted: false
+              };
+
+          let savedSess = null;
+          if (existing) {
+            Object.assign(existing, baseData);
+            savedSess = existing;
+          } else {
+            savedSess = {
+              id: generateId('sess'),
+              bankrollId: null,
+              ...baseData,
+              createdAt: now + idx
+            };
+            sessions.unshift(savedSess);
+          }
+
+          if (alsoAddBankroll && savedSess) {
+            if (isCash) {
+              syncCashSessionToBankroll(savedSess);
+            } else {
+              syncTournamentSessionToBankroll(savedSess, {
+                currency: ps.currency,
+                fxRate: ps.fxRate,
+                prizeOrig: 0,
+                expensesOrig: 0,
+                prizeGbp: 0,
+                expensesGbp: 0
+              });
+            }
+          }
+
+          savedCount++;
+        });
+
+        saveStorage(true);
+        $('modal-import-hh').classList.add('hidden');
+        homeStatsOpen = true;
+        homeSessionsOpen = true;
+        renderHomeSessions();
+        showToast(`Saved ${savedCount} session${savedCount === 1 ? '' : 's'} to Stats & Sessions`);
       }
 
       // ---------------------------------------------------------------------
@@ -3322,6 +4287,77 @@
         });
         $('btn-open-sync-home').addEventListener('click', openSyncModal);
         $('btn-open-sync-br').addEventListener('click', openSyncModal);
+
+        // Hand History (.txt) Import Modal
+        $('btn-open-import-hh').addEventListener('click', openImportHHModal);
+        $('btn-close-import-hh').addEventListener('click', () => $('modal-import-hh').classList.add('hidden'));
+        $('btn-hh-toggle-paste').addEventListener('click', () => {
+          $('hh-paste-box').classList.toggle('hidden');
+          if (!$('hh-paste-box').classList.contains('hidden')) {
+            $('input-hh-paste').focus();
+          }
+        });
+
+        const loadHHFiles = (fileList) => {
+          const files = Array.from(fileList || []).filter((f) => f && f.size > 0);
+          if (!files.length) return;
+          Promise.all(
+            files.map(
+              (f) =>
+                new Promise((resolve) => {
+                  const reader = new FileReader();
+                  reader.onload = () => resolve({ name: f.name, text: String(reader.result || '') });
+                  reader.onerror = () => resolve({ name: f.name, text: '' });
+                  reader.readAsText(f);
+                })
+            )
+          ).then((loaded) => {
+            hhImportState.sources = loaded.filter((x) => x.text.trim().length > 0);
+            $('hh-file-status').textContent = `${hhImportState.sources.length} file${hhImportState.sources.length === 1 ? '' : 's'} loaded`;
+            runHHAnalysis();
+          });
+        };
+
+        $('input-hh-files').addEventListener('change', (e) => {
+          loadHHFiles(e.target.files);
+          e.target.value = '';
+        });
+
+        const dropzone = $('hh-dropzone');
+        ['dragenter', 'dragover'].forEach((evt) => {
+          dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-violet-400', 'bg-poker-elevated/40');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-violet-400', 'bg-poker-elevated/40');
+          });
+        });
+        dropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files) {
+            loadHHFiles(e.dataTransfer.files);
+          }
+        });
+
+        $('btn-hh-analyze-paste').addEventListener('click', () => {
+          const txt = $('input-hh-paste').value.trim();
+          if (!txt) {
+            showToast('Paste hand history text first');
+            return;
+          }
+          hhImportState.sources = [{ name: `pasted_${todayISO()}.txt`, text: txt }];
+          $('hh-file-status').textContent = 'Pasted text loaded';
+          runHHAnalysis();
+        });
+
+        $('input-hh-nickname').addEventListener('input', () => {
+          if (hhImportState.sources.length) runHHAnalysis();
+        });
+
+        $('btn-hh-save').addEventListener('click', commitImportedHHSessions);
 
         // Setup screen
         $('btn-setup-back').addEventListener('click', () => {
